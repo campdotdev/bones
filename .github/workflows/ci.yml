@@ -77,9 +77,9 @@ jobs:
         with:
           cache: true
 
-      - name: Install Playwright Chromium
+      - name: Install Playwright browsers
         working-directory: packages/bones
-        run: vp exec playwright install --with-deps chromium
+        run: vp exec playwright install --with-deps chromium firefox webkit
 
       - name: Run browser tests
         run: vp run --filter @camp.dev/bones test -- --run --project browser

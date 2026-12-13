@@ -1,161 +1,148 @@
 import { afterEach, expect, test } from "vite-plus/test";
+import { expectColor } from "./expect-color.ts";
 import "../../src/css/bones.css";
 
-// ---------------------------------------------------------------------------
-// The shapes the visual baselines cover, pinned by computed style so the
-// contract stays green independent of screenshot harvesting: a multi-line
-// element is N line heights tall, an img with no src becomes a box, a padded
-// leaf keeps its bar inside its padding, and data-bones-length sets a width.
-// ---------------------------------------------------------------------------
-
 afterEach(() => {
-  document.body.innerHTML = "";
+  document.body.replaceChildren();
 });
 
-function mount(html: string): HTMLElement {
-  document.body.insertAdjacentHTML("beforeend", html);
-  return document.body.lastElementChild as HTMLElement;
+function mount(content: string) {
+  document.body.innerHTML = `<article data-bones aria-busy="true" style="width:320px;font:16px/24px sans-serif">${content}</article>`;
+  return document.querySelector("article")!;
 }
 
-test("a data-bones-lines element is N line heights tall and block-level", () => {
+function bar(element: Element) {
+  return getComputedStyle(element, "::before");
+}
+
+test("only a busy, opted-in region paints, including a standalone field", () => {
+  document.body.innerHTML = `<span data-bones aria-busy="true"></span><span aria-busy="true"></span><span data-bones></span><span data-bones aria-busy="false"></span>`;
+  const [field, ...others] = document.querySelectorAll("span");
+  expect(field.offsetWidth).toBeGreaterThan(0);
+  for (const other of others) expect(other.offsetWidth).toBe(0);
+  field.removeAttribute("data-bones");
+  expect(field.offsetWidth).toBe(0);
+});
+
+test("a field reveals its value immediately, including zero, and stays visible during refresh", () => {
+  const root = mount('<h2 style="color: tomato"></h2><span></span>');
+  const [title, count] = root.children;
+  expect(bar(title).content).toBe('""');
+  title.textContent = "Available";
+  expect(bar(title).content).toBe("none");
+  expect(getComputedStyle(title).color).toBe("rgb(255, 99, 71)");
+  expect(bar(count).content).toBe('""');
+  count.textContent = "0";
+  root.ariaBusy = "false";
+  root.ariaBusy = "true";
+  expect(bar(count).content).toBe("none");
+  count.textContent = "";
+  expect(bar(count).content).toBe('""');
+  root.removeAttribute("aria-busy");
+  expect(bar(count).content).toBe("none");
+});
+
+test("only empty text fields and explicitly marked custom fields get bars", () => {
+  const root = mount(`<h1></h1><h2></h2><h3></h3><h4></h4><h5></h5><h6></h6>
+    <span><!-- comment --></span><p></p><dd></dd><time></time><div data-bone="text"></div>`);
+  for (const field of root.children) expect(bar(field).content).toBe('""');
+  root.innerHTML = `<span> </span><span data-bone="text">known</span><div></div><ul></ul>
+    <p>Price: <sup>$</sup>129</p><img alt=""><input><button><span></span></button>
+    <div role="status"><span></span></div><span aria-hidden="true"></span>
+    <span data-bone="off"></span><div data-bone="off"><span></span></div>`;
+  for (const field of root.querySelectorAll("*"))
+    expect(bar(field).content, field.outerHTML).not.toBe('""');
+  const button = root.querySelector("button")!;
+  button.focus();
+  expect(document.activeElement).toBe(button);
+});
+
+test("opting out on a region or ancestor excludes the entire subtree", () => {
+  const root = mount('<span></span><div data-bones aria-busy="true"><span></span></div>');
+  root.dataset.bone = "off";
+  for (const field of root.querySelectorAll("span")) expect(bar(field).content).toBe("none");
+  delete root.dataset.bone;
+  for (const field of root.querySelectorAll("span")) expect(bar(field).content).toBe('""');
+});
+
+test("each nested region follows its own busy state", () => {
+  const root = mount(`<span></span><section data-bones><span></span></section>`);
+  const [outer, inner] = root.querySelectorAll("span");
+  expect(bar(outer).content).toBe('""');
+  expect(bar(inner).content).toBe("none");
+  inner.parentElement!.ariaBusy = "true";
+  root.ariaBusy = "false";
+  expect(bar(outer).content).toBe("none");
+  expect(bar(inner).content).toBe('""');
+});
+
+test("a heading keeps its width, position and alignment, even with a custom bar width", () => {
+  const root = mount('<h2 style="position:sticky;text-align:center;--bone-width:50%"></h2>');
+  const title = root.querySelector("h2")!;
+  expect(title.offsetWidth).toBe(320);
+  expect(getComputedStyle(title).position).toBe("sticky");
+  expect(getComputedStyle(title).textAlign).toBe("center");
+  expect(bar(title).width).toBe("160px");
+  title.style.setProperty("--bone-width", "800px");
+  expect(bar(title).width).toBe("320px");
+});
+
+test("an in-flow inline bar respects percentage padding and stays inside a flex badge", () => {
   const root = mount(
-    `<div aria-busy="true" style="font: 16px/1.5 sans-serif"><p data-bones-lines="3" style="margin: 0"></p></div>`,
+    `<div style="display:flex"><span style="padding:5%;--bone-width:48px"></span></div>`,
   );
+  const pill = root.querySelector("span")!;
+  expect(pill.offsetWidth).toBe(80);
+  expect(pill.offsetHeight).toBe(56);
+  expect(bar(pill).width).toBe("48px");
+  expect(parseFloat(bar(pill).height)).toBeLessThan(24);
+});
+
+test("paragraphs reserve one line per row with no lookup table or host size override", () => {
+  const root = mount('<p style="margin:0;--bone-width:75%"></p>');
   const p = root.querySelector("p")!;
-  const style = getComputedStyle(p);
-  expect(style.display).toBe("block");
-  expect(p.getBoundingClientRect().height).toBeCloseTo(3 * 24, 0);
-  // The stylesheet sets a single mask-repeat for a three-layer mask-image;
-  // Chromium's computed style expands the shorthand's single value to one
-  // per layer instead of reporting it back verbatim.
-  expect(getComputedStyle(p, "::before").maskRepeat).toBe("repeat-y, repeat-y, repeat-y");
-});
-
-test("an out-of-range line count still paints where attr() is supported", () => {
-  const root = mount(
-    `<div aria-busy="true" style="font: 16px/1.5 sans-serif"><p data-bones-lines="12" style="margin: 0"></p></div>`,
-  );
-  const p = root.querySelector("p")!;
-  if (CSS.supports("x: attr(x type(*))")) {
-    expect(p.getBoundingClientRect().height).toBeCloseTo(12 * 24, 0);
-  } else {
-    expect(p.getBoundingClientRect().height).toBeCloseTo(24, 0);
+  expect(p.offsetHeight).toBe(24);
+  for (const count of [3, 12]) {
+    p.style.setProperty("--bone-lines", String(count));
+    expect(p.offsetHeight).toBe(count * 24);
+    expect(bar(p).width).toBe("240px");
+    expect(p.offsetWidth).toBe(320);
   }
+  p.textContent = "One line";
+  expect(p.offsetHeight).toBe(24);
 });
 
-test("an img with no src becomes a sized box with no alt rendering", () => {
+test("a block paints its own shape only until a child arrives", () => {
   const root = mount(
-    `<div aria-busy="true"><img alt="Pikachu" width="64" height="64" /> <img alt="Pikachu" src="" width="64" height="64" /></div>`,
+    `<div data-bone="block" style="width:64px;aspect-ratio:1;border-radius:50%;--bone-animation:none"></div>`,
   );
-  for (const img of root.querySelectorAll("img")) {
-    const style = getComputedStyle(img);
-    expect(style.display).toBe("inline-block");
-    expect(style.content.startsWith('url("data:image/gif;base64,')).toBe(true);
-    const rect = img.getBoundingClientRect();
-    expect(rect.width).toBe(64);
-    expect(rect.height).toBe(64);
+  const box = root.querySelector("div")!;
+  expect(box.offsetHeight).toBe(64);
+  expect(getComputedStyle(box).borderRadius).toBe("50%");
+  expectColor(getComputedStyle(box).backgroundColor, [0, 0, 0, 0.15]);
+  expect(bar(box).content).toBe("none");
+  const img = new Image(64, 64);
+  box.append(img);
+  expect(getComputedStyle(box).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+  expect(getComputedStyle(img).objectPosition).toBe("50% 50%");
+  expect(getComputedStyle(img).visibility).toBe("visible");
+});
+
+test("bars inherit local color, theme overrides, and motion settings", () => {
+  const root = mount(`<span style="color:rgb(10, 120, 30);--bone-animation:none"></span>
+    <section style="--bone-animation:bone-pulse;--bone-duration:3s"><p></p><div data-bone="block"></div></section>
+    <h2></h2>`);
+  const field = root.querySelector("span")!;
+  expectColor(bar(field).backgroundColor, [10, 120, 30, 0.15]);
+  root.style.setProperty("--bone-base", "red");
+  expectColor(bar(field).backgroundColor, [255, 0, 0, 1]);
+  expect(bar(field).animationName).toBe("none");
+  for (const target of [
+    bar(root.querySelector("p")!),
+    getComputedStyle(root.querySelector("div")!),
+  ]) {
+    expect(target.animationName).toBe("bone-pulse");
+    expect(target.animationDuration).toBe("3s");
   }
-});
-
-test("outside a busy region an img with no src is left alone", () => {
-  const root = mount(`<div><img alt="Pikachu" width="64" height="64" /></div>`);
-  expect(getComputedStyle(root.querySelector("img")!).content).toBe("normal");
-});
-
-const PILL =
-  "display: inline-block; font: 12px/1.6 sans-serif; padding: 0.2em 0.6em; border-radius: 999px; background: #eee";
-
-test("a padded inline-block leaf in a flex row keeps its content width and its bar stays inside the padding", () => {
-  const root = mount(
-    `<div aria-busy="true" style="width: 320px; font: 16px/1.5 sans-serif">
-       <div style="display: flex; gap: 6px"><span style="${PILL}"></span><span style="${PILL}"></span></div>
-     </div>`,
-  );
-  const [pill] = root.querySelectorAll("span");
-  const probe = mount(
-    `<span style="${PILL}"><span style="display: inline-block; width: 4ch"></span></span>`,
-  );
-  // 4ch of content plus the pill's own padding, not 85% of the row.
-  expect(pill.getBoundingClientRect().width).toBeLessThan(0.5 * 320);
-  expect(pill.getBoundingClientRect().width).toBeCloseTo(probe.getBoundingClientRect().width, 0);
-  const bar = getComputedStyle(pill, "::after");
-  expect(bar.paddingLeft).toBe(getComputedStyle(pill).paddingLeft);
-  expect(bar.paddingTop).toBe(getComputedStyle(pill).paddingTop);
-  expect(bar.boxSizing).toBe("content-box");
-  expect(bar.clipPath).toContain("content-box");
-});
-
-test("a block leaf still takes its share of the width", () => {
-  const root = mount(
-    `<div aria-busy="true" style="width: 320px; font: 16px/1.5 sans-serif"><h3 style="margin: 0"></h3></div>`,
-  );
-  expect(root.querySelector("h3")!.getBoundingClientRect().width).toBeCloseTo(0.85 * 320, 0);
-});
-
-test("data-bones-length sets the width in characters on block and inline-block leaves", () => {
-  const root = mount(
-    `<div aria-busy="true" style="width: 320px; font: 16px/1.5 sans-serif">
-       <h3 style="margin: 0; font: 16px/1.5 sans-serif" data-bones-length="9"></h3>
-       <span style="${PILL}" data-bones-length="7"></span>
-       <span data-bones-length="12"></span>
-     </div>`,
-  );
-  // Probes sit in <body>, whose default font is a serif; match the fixture's.
-  const ch = (n: number, style = "font: 16px/1.5 sans-serif") => {
-    const probe = mount(`<span style="display: inline-block; width: ${n}ch; ${style}"></span>`);
-    return probe.getBoundingClientRect().width;
-  };
-  expect(root.querySelector("h3")!.getBoundingClientRect().width).toBeCloseTo(ch(9), 0);
-  const [pill, inline] = root.querySelectorAll("span");
-  const pad = parseFloat(getComputedStyle(pill).paddingLeft);
-  expect(pill.getBoundingClientRect().width).toBeCloseTo(
-    ch(7, "font: 12px/1.6 sans-serif") + 2 * pad,
-    0,
-  );
-  // width does nothing on an inline box; the empty leaf's ::before carries it.
-  expect(inline.getBoundingClientRect().width).toBeCloseTo(ch(12), 0);
-});
-
-test("a page reset that zeroes padding on ::after does not pull the bar out of the padding", () => {
-  const reset = document.createElement("style");
-  reset.textContent = "*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }";
-  document.head.append(reset);
-  try {
-    const root = mount(
-      `<div aria-busy="true" style="font: 16px/1.5 sans-serif"><span style="${PILL}"></span></div>`,
-    );
-    const pill = root.querySelector("span")!;
-    const bar = getComputedStyle(pill, "::after");
-    expect(bar.paddingLeft).toBe(getComputedStyle(pill).paddingLeft);
-    expect(bar.boxSizing).toBe("content-box");
-  } finally {
-    reset.remove();
-  }
-});
-
-test("a length on an element outside a busy region does not reach a busy region nested below it", () => {
-  const root = mount(
-    `<div data-bones-length="30" style="width: 320px; font: 16px/1.5 sans-serif">
-       <div aria-busy="true"><h3 style="margin: 0" data-bones-lines="2"></h3><span></span></div>
-     </div>`,
-  );
-  const probe = mount(
-    `<span style="display: inline-block; width: 4ch; font: 16px/1.5 sans-serif"></span>`,
-  );
-  expect(root.querySelector("span")!.getBoundingClientRect().width).toBeCloseTo(
-    probe.getBoundingClientRect().width,
-    0,
-  );
-});
-
-test("a line count outside a busy region does not reach a busy region nested below it", () => {
-  // The bone inside is explicit: an ancestor with data-bones-lines exempts
-  // its descendants from inference, so an inferred leaf would paint nothing
-  // here and the inherited count would not show.
-  const root = mount(
-    `<div data-bones-lines="5" style="width: 320px; font: 16px/1.5 sans-serif">
-       <div aria-busy="true"><p data-bones-type="text" style="margin: 0"></p></div>
-     </div>`,
-  );
-  expect(root.querySelector("p")!.getBoundingClientRect().height).toBeCloseTo(24, 0);
+  expect(bar(root.querySelector("h2")!).animationName).toBe("bone-shimmer");
 });
