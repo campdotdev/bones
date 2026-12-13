@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, test } from "vite-plus/test";
 import { MovesPanel } from "./moves-panel";
 
@@ -55,6 +55,28 @@ describe("MovesPanel", () => {
     expect(container.querySelectorAll("tbody tr").length).toBe(LOADING_ROWS);
     expect(screen.getByText("Move")).toBeDefined();
     expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  test("keeps the game selector in place as filters load and switches games", () => {
+    const { rerender } = render(<MovesPanel />);
+    const game = screen.getByRole("combobox", { name: "Game" }) as HTMLSelectElement;
+    expect(game.disabled).toBe(true);
+    const games = [
+      moves[0],
+      {
+        ...moves[1],
+        versionDetails: [{ ...moves[1].versionDetails[0], versionGroup: "yellow" }],
+      },
+    ];
+    rerender(<MovesPanel moves={games} />);
+    expect(game.disabled).toBe(true);
+    rerender(<MovesPanel moves={games} moveDetails={moveDetails} />);
+    expect(screen.getByRole("combobox")).toBe(game);
+    expect(game.disabled).toBe(false);
+    expect(screen.getByText("vine whip")).toBeDefined();
+    fireEvent.change(game, { target: { value: "red-blue" } });
+    expect(screen.getByText("tackle")).toBeDefined();
+    expect(screen.queryByText("vine whip")).toBeNull();
   });
 
   test("stays busy while only the move details are pending", () => {

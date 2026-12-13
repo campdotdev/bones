@@ -12,8 +12,16 @@ export function EvolutionChainCard({
 
   return (
     <div className={styles.card} {...rest}>
-      <div className={styles.label}>Evolution Chain</div>
-      <div className={styles.chains}>
+      <div className={styles.label}>
+        Evolution Chain
+        {branches.length > 1 && <span>{branches.length} paths</span>}
+      </div>
+      <div
+        className={styles.chains}
+        role="region"
+        aria-label="Evolution paths"
+        tabIndex={chain ? 0 : undefined}
+      >
         {branches.map((branch, bi) => (
           <div key={bi} className={styles.branch}>
             {(branch ?? Array.from({ length: 3 })).map((item, si) => (

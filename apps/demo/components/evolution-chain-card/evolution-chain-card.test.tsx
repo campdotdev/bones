@@ -46,10 +46,22 @@ describe("EvolutionChainCard", () => {
     expect(screen.queryByText("→")).toBeNull();
   });
 
+  test("keeps every branch in one keyboard-accessible region", () => {
+    const first = { name: "eevee", spriteUrl: "", trigger: "" };
+    const stages = ["flareon", "jolteon"].map((name) => [first, { ...first, name }]);
+    render(<EvolutionChainCard chain={{ stages }} />);
+    expect(screen.getByText("2 paths")).toBeDefined();
+    const paths = screen.getByRole("region", { name: "Evolution paths" });
+    expect(paths.tabIndex).toBe(0);
+    expect(paths.textContent).toContain("flareon");
+    expect(paths.textContent).toContain("jolteon");
+  });
+
   test("renders a three-stage shell with no data", () => {
     const { container } = render(<EvolutionChainCard data-bones aria-busy="true" />);
     expect(container.firstElementChild?.getAttribute("aria-busy")).toBe("true");
     expect(screen.getAllByText("→").length).toBe(2);
+    expect(screen.getByRole("region").tabIndex).toBe(-1);
     expect(container.querySelectorAll("[data-bone='block']").length).toBe(3);
     expect(container.querySelectorAll("img").length).toBe(0);
   });

@@ -33,6 +33,7 @@ describe("TypeDefenseCard", () => {
     render(<TypeDefenseCard typeDefense={typeDefense} />);
     expect(screen.getByText(/normal/i)).toBeDefined();
     expect(screen.getByText(/rock/i)).toBeDefined();
+    expect(screen.getByText("None")).toBeDefined();
   });
 
   test("renders immune section when applicable", () => {
@@ -45,14 +46,15 @@ describe("TypeDefenseCard", () => {
     expect(screen.getByText("Immune to")).toBeDefined();
   });
 
-  test("renders three placeholder groups with twelve empty pills and readable labels", () => {
+  test("reserves all four groups and eighteen types while loading", () => {
     const { container } = render(<TypeDefenseCard data-bones aria-busy="true" />);
     expect(container.firstElementChild?.getAttribute("aria-busy")).toBe("true");
     expect(screen.getByText("Weak to")).toBeDefined();
     expect(screen.getByText("Resistant to")).toBeDefined();
     expect(screen.getByText("Neutral")).toBeDefined();
     const pills = container.querySelectorAll("span:empty");
-    expect(pills.length).toBe(12);
+    expect(screen.getByText("Immune to")).toBeDefined();
+    expect(pills.length).toBe(18);
     for (const pill of pills) expect(pill.textContent).toBe("");
   });
 });

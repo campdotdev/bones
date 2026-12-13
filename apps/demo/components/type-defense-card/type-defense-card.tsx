@@ -35,28 +35,32 @@ export function TypeDefenseCard({
           items: typeDefense.immuneTo.map((t) => ({ type: t, text: `${t} 0x` })),
         },
         { label: "Neutral", items: typeDefense.neutral.map((t) => ({ type: t, text: t })) },
-      ].filter((g) => g.items.length > 0)
+      ]
     : [
         { label: "Weak to", items: Array.from({ length: 3 }) },
         { label: "Resistant to", items: Array.from({ length: 4 }) },
-        { label: "Neutral", items: Array.from({ length: 5 }) },
+        { label: "Immune to", items: Array.from({ length: 1 }) },
+        { label: "Neutral", items: Array.from({ length: 10 }) },
       ];
 
   return (
     <div className={styles.card} {...rest}>
       <div className={styles.label}>Type Defense</div>
-      {groups.map((group) => (
-        <div key={group.label} className={styles.group}>
-          <div className={styles.groupLabel}>{group.label}</div>
-          <div className={styles.pills}>
-            {group.items.map((item, i) => (
-              <TypeBadge key={item?.type ?? i} type={item?.type} className={styles.pill}>
-                {item?.text}
-              </TypeBadge>
-            ))}
+      <div className={styles.groups}>
+        {groups.map((group) => (
+          <div key={group.label} className={styles.group}>
+            <div className={styles.groupLabel}>{group.label}</div>
+            <div className={styles.pills}>
+              {group.items.length === 0 && "None"}
+              {group.items.map((item, i) => (
+                <TypeBadge key={item?.type ?? i} type={item?.type} className={styles.pill}>
+                  {item?.text}
+                </TypeBadge>
+              ))}
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   );
 }

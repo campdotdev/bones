@@ -62,7 +62,7 @@
 }
 
 .detailDescription {
-  --bone-lines: 3;
+  min-block-size: 3lh;
   color: var(--muted);
   font-size: 0.95rem;
   line-height: 1.7;

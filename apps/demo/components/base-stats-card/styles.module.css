@@ -67,5 +67,8 @@
 }
 
 .total span:last-child {
+  min-inline-size: 3ch;
+  --bone-width: 3ch;
+  text-align: right;
   color: var(--value-color);
 }

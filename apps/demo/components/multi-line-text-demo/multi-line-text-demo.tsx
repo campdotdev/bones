@@ -8,7 +8,8 @@ export function MultiLineTextDemo() {
       title="Multi-Line Text"
       description={
         <>
-          Set <code>--bone-lines: 4</code> on the excerpt to reserve four lines while it loads.
+          The excerpt uses <code>min-block-size</code> to reserve more lines on narrow cards. Bones
+          fills that space while the text loads.
         </>
       }
     >

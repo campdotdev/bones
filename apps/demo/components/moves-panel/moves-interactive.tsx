@@ -82,26 +82,29 @@ export function MovesInteractive({ moves, moveDetails, ...rest }: MovesInteracti
       aria-busy={moves && moveDetails ? undefined : "true"}
       {...rest}
     >
-      {versionGroups.length > 0 && (
-        <div className={styles.gamePills}>
-          {versionGroups.map((item) => (
-            <button
-              key={item}
-              disabled={!moveDetails}
-              className={`${styles.pill} ${item === activeGame ? styles.pillActive : ""}`}
-              onClick={() => {
-                setActiveGame(item);
-                setActiveMethod("level-up");
-              }}
-            >
-              {item.replace(/-/g, " ")}
-            </button>
-          ))}
-        </div>
+      {(!moves || versionGroups.length > 0) && (
+        <label className={styles.game}>
+          Game
+          <select
+            value={activeGame}
+            disabled={!moveDetails}
+            onChange={(event) => {
+              setActiveGame(event.target.value);
+              setActiveMethod("level-up");
+            }}
+          >
+            {!moves && <option value="">Loading games…</option>}
+            {versionGroups.map((item) => (
+              <option key={item} value={item}>
+                {item.replace(/-/g, " ")}
+              </option>
+            ))}
+          </select>
+        </label>
       )}
 
-      {availableMethods.length > 0 && (
-        <div className={styles.methodTabs}>
+      {(!moves || availableMethods.length > 0) && (
+        <div className={styles.methodTabs} data-bone="block">
           {availableMethods.map((item) => (
             <button
               key={item}
@@ -118,53 +121,55 @@ export function MovesInteractive({ moves, moveDetails, ...rest }: MovesInteracti
       {moves && filteredMoves.length === 0 ? (
         <p className={styles.empty}>No moves for this method in the selected game.</p>
       ) : (
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th className={styles.thLeft}>{activeMethod === "level-up" ? "Lv." : "#"}</th>
-              <th className={styles.thLeft}>Move</th>
-              <th className={styles.thLeft}>Type</th>
-              <th className={styles.thLeft}>Cat.</th>
-              <th className={styles.thRight}>Pwr</th>
-              <th className={styles.thRight}>Acc</th>
-              <th className={styles.thRight}>PP</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(moves ? filteredMoves : Array.from<FilteredMove | undefined>({ length: 10 })).map(
-              (item, i) => (
-                <tr key={item ? `${item.name}-${i}` : i}>
-                  <td className={styles.tdMuted}>
-                    <span>
-                      {item &&
-                        (activeMethod === "machine"
-                          ? moveDetails && (item.detail?.machineNumbers[activeGame] ?? "—")
-                          : item.level || "—")}
-                    </span>
-                  </td>
-                  <td className={styles.tdName}>
-                    <span>{item?.name.replace(/-/g, " ")}</span>
-                  </td>
-                  <td>
-                    <TypeBadge type={item?.detail?.type} className={styles.moveType} />
-                  </td>
-                  <td className={styles.tdMuted}>
-                    <span>{item && moveDetails && (item.detail?.damageClass ?? "—")}</span>
-                  </td>
-                  <td className={styles.tdRight}>
-                    <span>{item && moveDetails && (item.detail?.power ?? "—")}</span>
-                  </td>
-                  <td className={styles.tdRight}>
-                    <span>{item && moveDetails && (item.detail?.accuracy ?? "—")}</span>
-                  </td>
-                  <td className={styles.tdRight}>
-                    <span>{item && moveDetails && (item.detail?.pp ?? "—")}</span>
-                  </td>
-                </tr>
-              ),
-            )}
-          </tbody>
-        </table>
+        <div className={styles.tableScroll}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th className={styles.thLeft}>{activeMethod === "level-up" ? "Lv." : "#"}</th>
+                <th className={styles.thLeft}>Move</th>
+                <th className={styles.thLeft}>Type</th>
+                <th className={styles.thLeft}>Cat.</th>
+                <th className={styles.thRight}>Pwr</th>
+                <th className={styles.thRight}>Acc</th>
+                <th className={styles.thRight}>PP</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(moves ? filteredMoves : Array.from<FilteredMove | undefined>({ length: 10 })).map(
+                (item, i) => (
+                  <tr key={item ? `${item.name}-${i}` : i}>
+                    <td className={styles.tdMuted}>
+                      <span>
+                        {item &&
+                          (activeMethod === "machine"
+                            ? moveDetails && (item.detail?.machineNumbers[activeGame] ?? "—")
+                            : item.level || "—")}
+                      </span>
+                    </td>
+                    <td className={styles.tdName}>
+                      <span>{item?.name.replace(/-/g, " ")}</span>
+                    </td>
+                    <td>
+                      <TypeBadge type={item?.detail?.type} className={styles.moveType} />
+                    </td>
+                    <td className={styles.tdMuted}>
+                      <span>{item && moveDetails && (item.detail?.damageClass ?? "—")}</span>
+                    </td>
+                    <td className={styles.tdRight}>
+                      <span>{item && moveDetails && (item.detail?.power ?? "—")}</span>
+                    </td>
+                    <td className={styles.tdRight}>
+                      <span>{item && moveDetails && (item.detail?.accuracy ?? "—")}</span>
+                    </td>
+                    <td className={styles.tdRight}>
+                      <span>{item && moveDetails && (item.detail?.pp ?? "—")}</span>
+                    </td>
+                  </tr>
+                ),
+              )}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );

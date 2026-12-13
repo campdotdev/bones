@@ -6,6 +6,8 @@
 }
 
 .label {
+  display: flex;
+  justify-content: space-between;
   font-size: 0.625rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -16,16 +18,21 @@
 
 .chains {
   display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+  justify-content: safe center;
+  overflow-x: auto;
+  gap: 1rem;
 }
 
 .branch {
+  flex: none;
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 0.5rem;
-  flex-wrap: wrap;
+}
+
+.branch + .branch {
+  border-inline-start: 1px solid var(--card-border);
+  padding-inline-start: 1rem;
 }
 
 .stageGroup {
@@ -43,6 +50,9 @@
 }
 
 .trigger {
+  --bone-width: 5ch;
+  max-inline-size: 12ch;
+  text-align: center;
   font-size: 0.625rem;
   text-transform: capitalize;
 }
