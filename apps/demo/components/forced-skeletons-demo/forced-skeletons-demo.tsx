@@ -9,9 +9,9 @@ export async function ForcedSkeletonsDemo() {
   return (
     <DemoSection
       title="Forced Skeletons"
-      description="Render a component with aria-busy and no data to see its skeleton. Toggle to swap the loaded grid for that skeleton."
+      description="Toggle between a populated grid and the same grid with data-bones, aria-busy and empty fields."
     >
-      <SkeletonToggle skeleton={<PokemonGrid aria-busy="true" />}>
+      <SkeletonToggle skeleton={<PokemonGrid data-bones aria-busy="true" />}>
         <PokemonGrid pokemon={pokemon} />
       </SkeletonToggle>
     </DemoSection>

@@ -71,12 +71,13 @@ describe("PokemonHero", () => {
   });
 
   test("renders the shell with no data", () => {
-    const { container } = render(<PokemonHero aria-busy="true" />);
+    const { container } = render(<PokemonHero data-bones aria-busy="true" />);
     expect(container.firstElementChild?.getAttribute("aria-busy")).toBe("true");
     expect(container.querySelector("h1")?.textContent).toBe("");
     // name, number, two type badges
     expect(container.querySelectorAll("span").length).toBe(4);
-    expect(container.querySelector("[data-bones-lines='1']")).not.toBeNull();
-    expect((screen.getByAltText("Pokemon") as HTMLImageElement).src.startsWith("data:")).toBe(true);
+    expect(container.querySelectorAll("p:empty").length).toBe(2);
+    expect(container.querySelector('[data-bone="block"]:empty')).not.toBeNull();
+    expect(container.querySelector("img")).toBeNull();
   });
 });

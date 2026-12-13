@@ -1,7 +1,6 @@
 import Image from "next/image";
 import type { ComponentProps } from "react";
 import type { PokemonData, SpeciesData } from "@/lib/pokeapi";
-import { TRANSPARENT_PIXEL } from "@/lib/pixel";
 import { TypeBadge } from "@/components/type-badge/type-badge";
 import styles from "./styles.module.css";
 
@@ -12,14 +11,16 @@ export function PokemonHero({
 }: { pokemon?: PokemonData; species?: SpeciesData } & ComponentProps<"div">) {
   return (
     <div className={styles.hero} {...rest}>
-      <div className={styles.imageBox}>
-        <Image
-          className={styles.artwork}
-          src={pokemon?.artwork ?? TRANSPARENT_PIXEL}
-          alt={pokemon?.name ?? "Pokemon"}
-          width={475}
-          height={475}
-        />
+      <div className={styles.imageBox} data-bone="block">
+        {pokemon && (
+          <Image
+            className={styles.artwork}
+            src={pokemon.artwork}
+            alt={pokemon.name}
+            width={475}
+            height={475}
+          />
+        )}
       </div>
       <div className={styles.info}>
         <h1 className={styles.name}>
@@ -38,9 +39,7 @@ export function PokemonHero({
             pokemon &&
             `${species.genus} · ${pokemon.height / 10} m · ${pokemon.weight / 10} kg`}
         </p>
-        <p className={styles.description} data-bones-lines="1">
-          {species?.description}
-        </p>
+        <p className={styles.description}>{species?.description}</p>
       </div>
     </div>
   );

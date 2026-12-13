@@ -21,8 +21,8 @@ describe("MultiLineTextDemo", () => {
     expect(headings.length).toBe(2);
   });
 
-  test("renders the busy preview with a four-line excerpt", () => {
+  test("renders the busy preview with an empty excerpt", () => {
     const { container } = render(<MultiLineTextDemo />);
-    expect(container.querySelector('[aria-busy="true"] [data-bones-lines="4"]')).not.toBeNull();
+    expect(container.querySelector('[data-bones][aria-busy="true"] p:empty')).not.toBeNull();
   });
 });

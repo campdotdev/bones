@@ -46,12 +46,12 @@ describe("TypeDefenseCard", () => {
   });
 
   test("renders three placeholder groups with twelve empty pills and readable labels", () => {
-    const { container } = render(<TypeDefenseCard aria-busy="true" />);
+    const { container } = render(<TypeDefenseCard data-bones aria-busy="true" />);
     expect(container.firstElementChild?.getAttribute("aria-busy")).toBe("true");
     expect(screen.getByText("Weak to")).toBeDefined();
     expect(screen.getByText("Resistant to")).toBeDefined();
     expect(screen.getByText("Neutral")).toBeDefined();
-    const pills = container.querySelectorAll("span:not([data-bones-auto])");
+    const pills = container.querySelectorAll("span:empty");
     expect(pills.length).toBe(12);
     for (const pill of pills) expect(pill.textContent).toBe("");
   });

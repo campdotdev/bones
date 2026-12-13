@@ -8,24 +8,23 @@ export function AnimationsDemo() {
       title="Animations"
       description={
         <>
-          Bones shimmer by default. Set <code>data-bones-animate</code> on any parent element to
-          switch to <code>pulse</code> or <code>none</code>. Use it on <code>&lt;body&gt;</code> for
-          the whole app, or scope it to individual sections.
+          Use <code>--bone-animation</code> to choose <code>bone-shimmer</code>,{" "}
+          <code>bone-pulse</code> or <code>none</code> on a field or any parent.
         </>
       }
     >
       <div className={styles.animationDemos}>
-        <div className={styles.animationDemo} data-bones-animate="none">
+        <div className={styles.animationDemo} style={{ "--bone-animation": "none" }}>
           <h3>Static</h3>
-          <PokemonCard aria-busy="true" />
+          <PokemonCard data-bones aria-busy="true" />
         </div>
-        <div className={styles.animationDemo} data-bones-animate="shimmer">
+        <div className={styles.animationDemo} style={{ "--bone-animation": "bone-shimmer" }}>
           <h3>Shimmer</h3>
-          <PokemonCard aria-busy="true" />
+          <PokemonCard data-bones aria-busy="true" />
         </div>
-        <div className={styles.animationDemo} data-bones-animate="pulse">
+        <div className={styles.animationDemo} style={{ "--bone-animation": "bone-pulse" }}>
           <h3>Pulse</h3>
-          <PokemonCard aria-busy="true" />
+          <PokemonCard data-bones aria-busy="true" />
         </div>
       </div>
     </DemoSection>

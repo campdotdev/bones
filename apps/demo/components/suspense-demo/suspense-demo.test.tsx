@@ -45,6 +45,8 @@ describe("SuspenseDemo", () => {
   test("renders the fallback as twelve skeleton cards while the list is pending", () => {
     pokeapi.pending = true;
     const { container } = render(<SuspenseDemo />);
-    expect(container.querySelectorAll('[aria-busy="true"] img[alt="Pokemon"]').length).toBe(12);
+    expect(
+      container.querySelectorAll('[data-bones][aria-busy="true"] [data-bone="block"]:empty').length,
+    ).toBe(12);
   });
 });

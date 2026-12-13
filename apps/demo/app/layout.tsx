@@ -17,7 +17,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     <html lang="en">
-      <body data-bones-animate={animate}>
+      <body
+        style={{
+          "--bone-animation":
+            animate === "none" ? "none" : animate === "pulse" ? "bone-pulse" : "bone-shimmer",
+        }}
+      >
         {children}
         {!isCompareFrame && <BonesDevTool />}
       </body>

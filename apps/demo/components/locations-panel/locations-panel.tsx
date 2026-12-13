@@ -58,9 +58,7 @@ function romanToNum(r: string): number {
 }
 
 export function LocationsPanel({ locations }: { locations?: EncounterLocation[] }) {
-  if (!locations) return null;
-
-  if (locations.length === 0) {
+  if (locations?.length === 0) {
     return (
       <p className={styles.empty}>
         No encounter locations found. This Pokemon may only be available as a starter, gift, or
@@ -71,24 +69,36 @@ export function LocationsPanel({ locations }: { locations?: EncounterLocation[] 
 
   const grouped: Record<string, Record<string, EncounterLocation[]>> = {};
 
-  for (const loc of locations) {
+  for (const loc of locations ?? []) {
     const gen = VERSION_TO_GENERATION[loc.version] ?? "?";
     if (!grouped[gen]) grouped[gen] = {};
     if (!grouped[gen][loc.version]) grouped[gen][loc.version] = [];
     grouped[gen][loc.version].push(loc);
   }
 
-  const generations = Object.entries(grouped).sort(([a], [b]) => romanToNum(a) - romanToNum(b));
+  const generations = locations
+    ? Object.entries(grouped)
+        .sort(([a], [b]) => romanToNum(a) - romanToNum(b))
+        .map(([gen, versions]) => ({
+          label: `Generation ${gen}`,
+          rows: Object.entries(versions).map(([version, locs]) => ({
+            version: version.replace(/-/g, " "),
+            text: locs.map((l) => l.location).join(", "),
+          })),
+        }))
+    : [{ label: undefined, rows: Array.from<undefined>({ length: 3 }) }];
 
   return (
-    <div className={styles.panel}>
-      {generations.map(([gen, versions]) => (
-        <div key={gen} className={styles.genGroup}>
-          <div className={styles.genHeader}>Generation {gen}</div>
-          {Object.entries(versions).map(([version, locs]) => (
-            <div key={version} className={styles.entry}>
-              <span className={styles.versionLabel}>{version.replace(/-/g, " ")}</span>
-              <span className={styles.locationText}>{locs.map((l) => l.location).join(", ")}</span>
+    <div className={styles.panel} data-bones aria-busy={!locations}>
+      {generations.map(({ label, rows }) => (
+        <div key={label ?? "pending"} className={styles.genGroup}>
+          <div className={styles.genHeader}>
+            <span>{label}</span>
+          </div>
+          {rows.map((row, index) => (
+            <div key={row?.version ?? index} className={styles.entry}>
+              <span className={styles.versionLabel}>{row?.version}</span>
+              <span className={styles.locationText}>{row?.text}</span>
             </div>
           ))}
         </div>

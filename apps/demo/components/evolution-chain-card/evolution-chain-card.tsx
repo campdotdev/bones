@@ -12,9 +12,7 @@ export function EvolutionChainCard({
 
   return (
     <div className={styles.card} {...rest}>
-      <div className={styles.label} data-bones-auto="off">
-        Evolution Chain
-      </div>
+      <div className={styles.label}>Evolution Chain</div>
       <div className={styles.chains}>
         {branches.map((branch, bi) => (
           <div key={bi} className={styles.branch}>
@@ -22,7 +20,7 @@ export function EvolutionChainCard({
               <div key={item?.name ?? si} className={styles.stageGroup}>
                 {si > 0 && (
                   <div className={styles.arrow}>
-                    <span data-bones-auto="off">→</span>
+                    <span>→</span>
                     <span className={styles.trigger}>{item?.trigger}</span>
                   </div>
                 )}
@@ -30,7 +28,7 @@ export function EvolutionChainCard({
                   className={styles.stage}
                   data-current={item?.name === currentName ? "true" : undefined}
                 >
-                  <div className={styles.sprite} data-bones-type="block">
+                  <div className={styles.sprite} data-bone="block">
                     {item && <Image src={item.spriteUrl} alt={item.name} width={96} height={96} />}
                   </div>
                   <span className={styles.stageName}>{item?.name}</span>

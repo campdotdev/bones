@@ -25,7 +25,7 @@ export function ThemingDemo() {
           }}
         >
           <h3>Warm</h3>
-          <PokemonCard aria-busy="true" />
+          <PokemonCard data-bones aria-busy="true" />
         </div>
         <div
           className={styles.themeDemo}
@@ -38,7 +38,7 @@ export function ThemingDemo() {
           }}
         >
           <h3>Cool</h3>
-          <PokemonCard aria-busy="true" />
+          <PokemonCard data-bones aria-busy="true" />
         </div>
         <div
           className={styles.themeDemo}
@@ -51,7 +51,7 @@ export function ThemingDemo() {
           }}
         >
           <h3>Dark</h3>
-          <PokemonCard aria-busy="true" />
+          <PokemonCard data-bones aria-busy="true" />
         </div>
       </div>
     </DemoSection>

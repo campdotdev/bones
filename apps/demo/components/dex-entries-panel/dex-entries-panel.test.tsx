@@ -20,14 +20,14 @@ describe("DexEntriesPanel", () => {
   });
 
   test("renders three placeholder generations with three empty entries each", () => {
-    const { container } = render(<DexEntriesPanel aria-busy="true" />);
+    const { container } = render(<DexEntriesPanel data-bones aria-busy="true" />);
     expect(container.firstElementChild?.getAttribute("aria-busy")).toBe("true");
     expect(container.querySelectorAll("span").length).toBe(3 + 9 * 2);
     expect(container.textContent).toBe("");
   });
 
   test("forwards inert so a skeleton's controls leave the tab order", () => {
-    const { container } = render(<DexEntriesPanel aria-busy="true" inert />);
+    const { container } = render(<DexEntriesPanel data-bones aria-busy="true" inert />);
     expect(container.firstElementChild?.hasAttribute("inert")).toBe(true);
   });
 });

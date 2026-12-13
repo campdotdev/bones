@@ -23,22 +23,23 @@ export default function CompareHomePage() {
         title="Streaming with Suspense"
         description={
           <>
-            The fallback is the same component with <code>aria-busy</code> and no data. It renders
-            as skeletons while the list streams in, then the real grid swaps in when it resolves.
+            The fallback uses the same component with <code>data-bones</code>,{" "}
+            <code>aria-busy</code> and empty fields. It renders as skeletons while the list streams
+            in, then the real grid swaps in when it resolves.
           </>
         }
         hint="Refresh the page to see the skeleton → content transition."
       >
-        <PokemonGrid aria-busy="true" />
+        <PokemonGrid data-bones aria-busy="true" />
       </DemoSection>
 
       {/* ForcedSkeletonsDemo skeleton equivalent */}
       <DemoSection
         title="Forced Skeletons"
-        description="Render a component with aria-busy and no data to see its skeleton. Toggle to swap the loaded grid for that skeleton."
+        description="Toggle between a populated grid and the same grid with data-bones, aria-busy and empty fields."
       >
-        <SkeletonToggle skeleton={<PokemonGrid aria-busy="true" />}>
-          <PokemonGrid aria-busy="true" />
+        <SkeletonToggle skeleton={<PokemonGrid data-bones aria-busy="true" />}>
+          <PokemonGrid data-bones aria-busy="true" />
         </SkeletonToggle>
       </DemoSection>
 

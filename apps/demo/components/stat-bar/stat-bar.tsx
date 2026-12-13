@@ -14,7 +14,7 @@ export function StatBar({ stat, ...rest }: { stat?: Stat } & ComponentProps<"div
         <div
           className={styles.statBarFill}
           style={{ width: stat ? `${pct}%` : "60%" }}
-          data-bones-type="block"
+          data-bone={stat ? undefined : "block"}
         />
       </div>
     </div>

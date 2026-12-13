@@ -26,9 +26,15 @@ export function TabsSection({
           id: "moves",
           label: "Moves",
           content: (
-            <Suspense fallback={<MovesPanel aria-busy="true" inert />}>
-              <Await promise={Promise.all([moves, moveDetails])}>
-                {([movesData, details]) => <MovesPanel moves={movesData} moveDetails={details} />}
+            <Suspense fallback={<MovesPanel />}>
+              <Await promise={moves}>
+                {(movesData) => (
+                  <Suspense fallback={<MovesPanel moves={movesData} />}>
+                    <Await promise={moveDetails}>
+                      {(details) => <MovesPanel moves={movesData} moveDetails={details} />}
+                    </Await>
+                  </Suspense>
+                )}
               </Await>
             </Suspense>
           ),
@@ -37,7 +43,7 @@ export function TabsSection({
           id: "dex-entries",
           label: "Dex Entries",
           content: (
-            <Suspense fallback={<DexEntriesPanel aria-busy="true" inert />}>
+            <Suspense fallback={<DexEntriesPanel data-bones aria-busy="true" inert />}>
               <Await promise={flavorTextEntries}>
                 {(entries) => <DexEntriesPanel entries={entries} />}
               </Await>

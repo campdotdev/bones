@@ -44,22 +44,13 @@ export function TypeDefenseCard({
 
   return (
     <div className={styles.card} {...rest}>
-      <div className={styles.label} data-bones-auto="off">
-        Type Defense
-      </div>
+      <div className={styles.label}>Type Defense</div>
       {groups.map((group) => (
         <div key={group.label} className={styles.group}>
-          <div className={styles.groupLabel} data-bones-auto="off">
-            {group.label}
-          </div>
+          <div className={styles.groupLabel}>{group.label}</div>
           <div className={styles.pills}>
             {group.items.map((item, i) => (
-              <TypeBadge
-                key={item?.type ?? i}
-                type={item?.type}
-                className={styles.pill}
-                data-bones-length="7"
-              >
+              <TypeBadge key={item?.type ?? i} type={item?.type} className={styles.pill}>
                 {item?.text}
               </TypeBadge>
             ))}

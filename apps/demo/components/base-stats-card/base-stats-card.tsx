@@ -22,23 +22,19 @@ export function BaseStatsCard({
 
   return (
     <div className={styles.card} {...rest}>
-      <div className={styles.label} data-bones-auto="off">
-        Base Stats
-      </div>
+      <div className={styles.label}>Base Stats</div>
       <div className={styles.stats}>
         {STAT_KEYS.map((key) => {
           const stat = statsByName?.[key];
           const pct = stat ? (stat.value / 255) * 100 : 0;
           return (
             <div key={key} className={styles.row}>
-              <span className={styles.name} data-bones-auto="off">
-                {STAT_LABELS[key]}
-              </span>
+              <span className={styles.name}>{STAT_LABELS[key]}</span>
               <div className={styles.track}>
                 <div
                   className={styles.fill}
                   style={{ width: stat ? `${pct}%` : "60%" }}
-                  data-bones-type="block"
+                  data-bone={stat ? undefined : "block"}
                 />
               </div>
               <span className={styles.value}>{stat && String(stat.value)}</span>
@@ -47,7 +43,7 @@ export function BaseStatsCard({
         })}
       </div>
       <div className={styles.total}>
-        <span data-bones-auto="off">Total</span>
+        <span>Total</span>
         <span>{pokemon && String(total)}</span>
       </div>
     </div>

@@ -52,6 +52,7 @@
 }
 
 .table {
+  --bone-width: 3ch;
   width: 100%;
   border-collapse: collapse;
   font-size: 0.6875rem;
@@ -87,6 +88,7 @@
 }
 
 .tdName {
+  --bone-width: 9ch;
   color: var(--fg);
   text-transform: capitalize;
 }

@@ -20,12 +20,12 @@ describe("InfoCard", () => {
 
   test("renders an empty value for every label with no data, and keeps labels readable", () => {
     const { container } = render(
-      <InfoCard title="Training" labels={["Catch Rate", "Base Exp"]} aria-busy="true" />,
+      <InfoCard title="Training" labels={["Catch Rate", "Base Exp"]} data-bones aria-busy="true" />,
     );
     expect(container.firstElementChild?.getAttribute("aria-busy")).toBe("true");
-    expect(screen.getByText("Training").getAttribute("data-bones-auto")).toBe("off");
-    expect(screen.getByText("Catch Rate").getAttribute("data-bones-auto")).toBe("off");
-    const values = container.querySelectorAll("span:not([data-bones-auto])");
+    expect(screen.getByText("Training")).toBeDefined();
+    expect(screen.getByText("Catch Rate")).toBeDefined();
+    const values = container.querySelectorAll("span:empty");
     expect(values.length).toBe(2);
     for (const value of values) expect(value.textContent).toBe("");
   });

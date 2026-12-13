@@ -5,7 +5,8 @@ export function HeroSection() {
     <section className={styles.hero}>
       <h1>bones</h1>
       <p className={styles.heroSubtitle}>
-        Automatic skeleton loaders for any stack. One stylesheet, one custom element.
+        Automatic skeleton loaders for any stack. One stylesheet fills in empty fields while data
+        loads.
       </p>
       <div className={styles.heroLinks}>
         <a href="https://bones.lovo.sh" className={styles.heroLink}>

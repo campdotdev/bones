@@ -22,14 +22,16 @@ describe("AnimationsDemo", () => {
 
   test("renders three busy PokemonCard shells", () => {
     const { container } = render(<AnimationsDemo />);
-    expect(container.querySelectorAll('[aria-busy="true"] img[alt="Pokemon"]').length).toBe(3);
+    expect(
+      container.querySelectorAll('[data-bones][aria-busy="true"] [data-bone="block"]:empty').length,
+    ).toBe(3);
   });
 
-  test("applies the three data-bones-animate values", () => {
+  test("applies the three --bone-animation values", () => {
     const { container } = render(<AnimationsDemo />);
-    const values = [...container.querySelectorAll("[data-bones-animate]")].map((el) =>
-      el.getAttribute("data-bones-animate"),
+    const values = [...container.querySelectorAll<HTMLElement>("[style]")].map((el) =>
+      el.style.getPropertyValue("--bone-animation"),
     );
-    expect(values).toEqual(["none", "shimmer", "pulse"]);
+    expect(values).toEqual(["none", "bone-shimmer", "bone-pulse"]);
   });
 });

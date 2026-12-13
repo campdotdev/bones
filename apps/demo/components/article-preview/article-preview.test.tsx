@@ -32,10 +32,10 @@ describe("ArticlePreview", () => {
     expect(heading?.textContent).toBe("");
   });
 
-  test("marks the excerpt as four lines and keeps the dot readable", () => {
-    const { container } = render(<ArticlePreview aria-busy="true" />);
-    expect(container.querySelector("p")?.getAttribute("data-bones-lines")).toBe("4");
-    expect(container.querySelector("[data-bones-auto='off']")?.textContent).toBe("·");
+  test("leaves the excerpt empty and keeps the dot readable", () => {
+    const { container } = render(<ArticlePreview data-bones aria-busy="true" />);
+    expect(container.querySelector("[data-bones] p:empty")).not.toBeNull();
+    expect(screen.getByText("·")).toBeDefined();
     expect(container.firstElementChild?.getAttribute("aria-busy")).toBe("true");
   });
 });

@@ -8,13 +8,12 @@ export function MultiLineTextDemo() {
       title="Multi-Line Text"
       description={
         <>
-          Put <code>data-bones-lines</code> on a paragraph and the stylesheet paints that many bars
-          in the one element, with a shorter last line.
+          Set <code>--bone-lines: 4</code> on the excerpt to reserve four lines while it loads.
         </>
       }
     >
       <div className={styles.articleDemos}>
-        <ArticlePreview aria-busy="true" />
+        <ArticlePreview data-bones aria-busy="true" />
         <ArticlePreview
           article={{
             title: "Understanding React Server Components",

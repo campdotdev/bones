@@ -19,7 +19,10 @@
         border-radius: 8px;
         padding: 1.25rem;
       }
-      .card img {
+      .avatar {
+        flex: 0 0 72px;
+        height: 72px;
+        overflow: hidden;
         border-radius: 50%;
       }
       .card h2 {
@@ -29,6 +32,16 @@
       .card p {
         margin: 0.25rem 0;
         font-size: 0.9rem;
+      }
+      .details {
+        flex: 1;
+        min-width: 0;
+      }
+      #role {
+        --bone-width: 14ch;
+      }
+      #bio {
+        --bone-lines: 2;
       }
       button {
         margin-top: 1.5rem;
@@ -40,13 +53,13 @@
       }
     </style>
   </head>
-  <body data-bones-animate="shimmer">
-    <article class="card">
-      <img id="avatar" width="72" height="72" alt="" />
-      <div>
+  <body>
+    <article class="card" data-bones>
+      <div class="avatar" data-bone="block"></div>
+      <div class="details">
         <h2 id="name"></h2>
         <p id="role"></p>
-        <p id="bio" data-bones-lines="2"></p>
+        <p id="bio"></p>
       </div>
     </article>
     <p>
@@ -58,7 +71,8 @@
           <option value="4000">4 s</option>
         </select></label
       >
-      <button id="reload" type="button">Reload</button>
+      <button id="reload" type="button">Replay first load</button>
+      <button id="refresh" type="button">Refresh existing data</button>
     </p>
     <script type="module" src="/src/main.ts"></script>
   </body>

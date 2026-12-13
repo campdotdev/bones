@@ -11,13 +11,14 @@ export function SuspenseDemo() {
       title="Streaming with Suspense"
       description={
         <>
-          The fallback is the same component with <code>aria-busy</code> and no data. It renders as
-          skeletons while the list streams in, then the real grid swaps in when it resolves.
+          The fallback uses the same component with <code>data-bones</code>, <code>aria-busy</code>{" "}
+          and empty fields. It renders as skeletons while the list streams in, then the real grid
+          swaps in when it resolves.
         </>
       }
       hint="Refresh the page to see the skeleton → content transition."
     >
-      <Suspense fallback={<PokemonGrid aria-busy="true" />}>
+      <Suspense fallback={<PokemonGrid data-bones aria-busy="true" />}>
         <Await promise={delay(fetchPokemonList(12), 3000)}>
           {(pokemon) => <PokemonGrid pokemon={pokemon} />}
         </Await>

@@ -5,6 +5,7 @@ import { TypeDefenseCard } from "@/components/type-defense-card/type-defense-car
 import { InfoCard } from "@/components/info-card/info-card";
 import { EvolutionChainCard } from "@/components/evolution-chain-card/evolution-chain-card";
 import { DetailTabs } from "@/components/detail-tabs/detail-tabs";
+import { LocationsPanel } from "@/components/locations-panel/locations-panel";
 import { MovesPanel } from "@/components/moves-panel/moves-panel";
 import { DexEntriesPanel } from "@/components/dex-entries-panel/dex-entries-panel";
 import styles from "@/app/pokemon/[id]/page.module.css";
@@ -24,33 +25,36 @@ export default function ComparePokemonPage() {
         </Link>
       </div>
 
-      <PokemonHero aria-busy="true" />
+      <PokemonHero data-bones aria-busy="true" />
 
       <div className={styles.bentoGrid}>
         <div className={styles.bentoRow1}>
-          <BaseStatsCard aria-busy="true" />
-          <TypeDefenseCard aria-busy="true" />
+          <BaseStatsCard data-bones aria-busy="true" />
+          <TypeDefenseCard data-bones aria-busy="true" />
         </div>
 
         <div className={styles.bentoRow2}>
           <InfoCard
             title="Training"
             labels={["EV Yield", "Catch Rate", "Base Exp", "Growth"]}
+            data-bones
             aria-busy="true"
           />
           <InfoCard
             title="Breeding"
             labels={["Egg Groups", "Gender", "Egg Cycles", "Friendship"]}
+            data-bones
             aria-busy="true"
           />
           <InfoCard
             title="Pokedex Data"
             labels={["Species", "Generation", "Habitat", "Shape"]}
+            data-bones
             aria-busy="true"
           />
         </div>
 
-        <EvolutionChainCard currentName="" aria-busy="true" />
+        <EvolutionChainCard currentName="" data-bones aria-busy="true" />
       </div>
 
       <DetailTabs
@@ -58,17 +62,17 @@ export default function ComparePokemonPage() {
           {
             id: "moves",
             label: "Moves",
-            content: <MovesPanel aria-busy="true" inert />,
+            content: <MovesPanel />,
           },
           {
             id: "dex-entries",
             label: "Dex Entries",
-            content: <DexEntriesPanel aria-busy="true" inert />,
+            content: <DexEntriesPanel data-bones aria-busy="true" inert />,
           },
           {
             id: "locations",
             label: "Locations",
-            content: null,
+            content: <LocationsPanel />,
           },
         ]}
       />

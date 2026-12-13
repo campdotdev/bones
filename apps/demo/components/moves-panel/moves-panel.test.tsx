@@ -38,8 +38,6 @@ const moveDetails = {
   },
 };
 
-// MovesInteractive's loading layout: 25 game pills, 4 method tabs, and 10
-// table rows.
 const LOADING_ROWS = 10;
 
 describe("MovesPanel", () => {
@@ -55,17 +53,25 @@ describe("MovesPanel", () => {
     const { container } = render(<MovesPanel />);
     expect(container.firstElementChild?.getAttribute("aria-busy")).toBe("true");
     expect(container.querySelectorAll("tbody tr").length).toBe(LOADING_ROWS);
-    expect(container.querySelector("thead")?.getAttribute("data-bones-auto")).toBe("off");
+    expect(screen.getByText("Move")).toBeDefined();
+    expect(screen.queryByRole("button")).toBeNull();
   });
 
   test("stays busy while only the move details are pending", () => {
-    const { container } = render(<MovesPanel moves={moves} />);
-    expect(container.firstElementChild?.getAttribute("aria-busy")).toBe("true");
+    const { container, rerender } = render(<MovesPanel />);
+    rerender(<MovesPanel moves={moves} />);
+    expect(container.querySelector('[data-bones][aria-busy="true"]')).not.toBeNull();
     expect(screen.getByText("tackle")).toBeDefined();
+    expect(container.querySelectorAll("tbody tr").length).toBe(2);
+    expect(container.querySelectorAll("tbody span:empty").length).toBe(10);
+    rerender(<MovesPanel moves={moves} moveDetails={moveDetails} />);
+    expect(container.querySelector("tbody span:empty")).toBeNull();
+    expect(screen.getByText("40")).toBeDefined();
   });
 
-  test("forwards inert so a skeleton's buttons leave the tab order", () => {
-    const { container } = render(<MovesPanel aria-busy="true" inert />);
-    expect(container.firstElementChild?.hasAttribute("inert")).toBe(true);
+  test("a completed empty list does not render placeholder rows", () => {
+    render(<MovesPanel moves={[]} moveDetails={{}} />);
+    expect(screen.getByText(/No moves/)).toBeDefined();
+    expect(screen.queryByRole("table")).toBeNull();
   });
 });

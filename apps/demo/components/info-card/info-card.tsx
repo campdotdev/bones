@@ -16,15 +16,11 @@ export function InfoCard({
 
   return (
     <div className={styles.card} {...rest}>
-      <div className={styles.label} data-bones-auto="off">
-        {title}
-      </div>
+      <div className={styles.label}>{title}</div>
       <div className={styles.rows}>
         {labels.map((label) => (
           <div key={label} className={styles.row}>
-            <span className={styles.rowLabel} data-bones-auto="off">
-              {label}
-            </span>
+            <span className={styles.rowLabel}>{label}</span>
             <span className={styles.rowValue}>{valuesByLabel?.[label]}</span>
           </div>
         ))}

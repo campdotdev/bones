@@ -38,8 +38,8 @@ describe("StatBar", () => {
   });
 
   test("the fill is an explicit block so it paints as a box, not a text bar", () => {
-    const { container } = render(<StatBar aria-busy="true" />);
-    const fill = container.querySelector("[data-bones-type='block']") as HTMLElement;
+    const { container } = render(<StatBar data-bones aria-busy="true" />);
+    const fill = container.querySelector("[data-bone='block']") as HTMLElement;
     expect(fill.style.width).toBe("60%");
     expect(container.firstElementChild?.getAttribute("aria-busy")).toBe("true");
   });

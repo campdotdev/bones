@@ -45,17 +45,17 @@ describe("PokemonCard", () => {
     expect(img.src).toBe("https://example.com/pikachu.png");
   });
 
-  test("renders the shell with no data: empty name, two badge slots, a placeholder image", () => {
+  test("renders the shell with no data: empty name, two badge slots, an empty image box", () => {
     const { container } = render(<PokemonCard />);
     expect(container.querySelector("h3")?.textContent).toBe("");
     expect(container.querySelectorAll("span").length).toBe(2);
     expect(container.textContent).toBe("");
-    const img = screen.getByAltText("Pokemon") as HTMLImageElement;
-    expect(img.src.startsWith("data:image/gif")).toBe(true);
+    expect(container.querySelector('[data-bone="block"]:empty')).not.toBeNull();
+    expect(container.querySelector("img")).toBeNull();
   });
 
   test("forwards aria-busy to its root so the stylesheet paints it", () => {
-    const { container } = render(<PokemonCard aria-busy="true" />);
+    const { container } = render(<PokemonCard data-bones aria-busy="true" />);
     expect(container.firstElementChild?.getAttribute("aria-busy")).toBe("true");
     expect(container.querySelector("a")).toBeNull();
   });

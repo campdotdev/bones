@@ -46,6 +46,8 @@ describe("ForcedSkeletonsDemo", () => {
     const { container } = render(Component);
     fireEvent.click(screen.getByRole("button", { name: "Force Skeletons" }));
     expect(screen.queryByText("bulbasaur")).toBeNull();
-    expect(container.querySelectorAll('[aria-busy="true"] img').length).toBe(12);
+    expect(
+      container.querySelectorAll('[data-bones][aria-busy="true"] [data-bone="block"]:empty').length,
+    ).toBe(12);
   });
 });

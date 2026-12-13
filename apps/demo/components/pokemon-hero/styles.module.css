@@ -40,6 +40,7 @@
 }
 
 .number {
+  --bone-width: 4ch;
   font-weight: 400;
   color: var(--label-color);
 }

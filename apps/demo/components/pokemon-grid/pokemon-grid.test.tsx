@@ -9,11 +9,10 @@ afterEach(cleanup);
 
 describe("PokemonGrid", () => {
   test("renders twelve card shells with no data and carries aria-busy on its root", () => {
-    const { container } = render(<PokemonGrid aria-busy="true" />);
+    const { container } = render(<PokemonGrid data-bones aria-busy="true" />);
     expect(container.firstElementChild?.getAttribute("aria-busy")).toBe("true");
-    // Every card renders an image with the "Pokemon" fallback alt text when
-    // it has no data, so this counts how many of the 12 slots became cards.
-    expect(container.querySelectorAll('img[alt="Pokemon"]').length).toBe(12);
+    expect(container.querySelectorAll('[data-bones] [data-bone="block"]:empty').length).toBe(12);
+    expect(container.querySelectorAll("[data-bones]").length).toBe(1);
     expect(container.textContent).toBe("");
   });
 

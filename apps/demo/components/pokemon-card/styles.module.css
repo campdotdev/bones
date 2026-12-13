@@ -19,6 +19,13 @@
   transform: translateY(-2px);
 }
 
+.cardImage img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: inherit;
+}
+
 .cardImage {
   display: block;
   width: 100%;
@@ -29,6 +36,7 @@
 }
 
 .cardName {
+  --bone-width: 9ch;
   font-size: 1rem;
   font-weight: 600;
   text-transform: capitalize;

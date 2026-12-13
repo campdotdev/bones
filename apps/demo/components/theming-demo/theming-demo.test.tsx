@@ -22,6 +22,8 @@ describe("ThemingDemo", () => {
 
   test("renders three PokemonCard skeletons", () => {
     const { container } = render(<ThemingDemo />);
-    expect(container.querySelectorAll('[aria-busy="true"] img[alt="Pokemon"]').length).toBe(3);
+    expect(
+      container.querySelectorAll('[data-bones][aria-busy="true"] [data-bone="block"]:empty').length,
+    ).toBe(3);
   });
 });

@@ -68,15 +68,15 @@ describe("PokemonDetailView", () => {
   test("renders skeleton state when no pokemon provided", () => {
     const { container } = render(<PokemonDetailView />);
     expect(container.querySelector("h1")?.textContent).toBe("");
-    expect(container.querySelector("p")?.getAttribute("data-bones-lines")).toBe("3");
+    expect(container.querySelector("p")?.textContent).toBe("");
   });
 
-  test("renders six stat rows and a three-line description with no data", () => {
-    const { container } = render(<PokemonDetailView aria-busy="true" />);
+  test("renders six stat rows and an empty description with no data", () => {
+    const { container } = render(<PokemonDetailView data-bones aria-busy="true" />);
     expect(container.firstElementChild?.getAttribute("aria-busy")).toBe("true");
     const stats = screen.getByRole("heading", { name: "Base Stats" }).closest("section");
-    expect(stats?.querySelectorAll("[data-bones-type='block']").length).toBe(6);
-    expect(container.querySelector("[data-bones-lines='3']")).not.toBeNull();
-    expect(container.querySelectorAll("h2[data-bones-auto='off']").length).toBe(2);
+    expect(stats?.querySelectorAll("[data-bone='block']").length).toBe(6);
+    expect(container.querySelector("[data-bones] p:empty")).not.toBeNull();
+    expect(screen.getByText("Description")).toBeDefined();
   });
 });

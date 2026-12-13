@@ -119,7 +119,7 @@ export default async function PokemonPage({ params }: { params: Promise<{ id: st
         </Link>
       </div>
 
-      <Suspense fallback={<PokemonHero aria-busy="true" />}>
+      <Suspense fallback={<PokemonHero data-bones aria-busy="true" />}>
         <Await promise={Promise.all([pokemonPromise, speciesPromise])}>
           {([pokemon, species]) => <PokemonHero pokemon={pokemon} species={species} />}
         </Await>
@@ -127,12 +127,12 @@ export default async function PokemonPage({ params }: { params: Promise<{ id: st
 
       <div className={styles.bentoGrid}>
         <div className={styles.bentoRow1}>
-          <Suspense fallback={<BaseStatsCard aria-busy="true" />}>
+          <Suspense fallback={<BaseStatsCard data-bones aria-busy="true" />}>
             <Await promise={pokemonPromise}>
               {(pokemon) => <BaseStatsCard pokemon={pokemon} />}
             </Await>
           </Suspense>
-          <Suspense fallback={<TypeDefenseCard aria-busy="true" />}>
+          <Suspense fallback={<TypeDefenseCard data-bones aria-busy="true" />}>
             <Await promise={typeDefensePromise}>
               {(typeDefense) => <TypeDefenseCard typeDefense={typeDefense} />}
             </Await>
@@ -145,6 +145,7 @@ export default async function PokemonPage({ params }: { params: Promise<{ id: st
               <InfoCard
                 title="Training"
                 labels={["EV Yield", "Catch Rate", "Base Exp", "Growth"]}
+                data-bones
                 aria-busy="true"
               />
             }
@@ -164,6 +165,7 @@ export default async function PokemonPage({ params }: { params: Promise<{ id: st
               <InfoCard
                 title="Breeding"
                 labels={["Egg Groups", "Gender", "Egg Cycles", "Friendship"]}
+                data-bones
                 aria-busy="true"
               />
             }
@@ -183,6 +185,7 @@ export default async function PokemonPage({ params }: { params: Promise<{ id: st
               <InfoCard
                 title="Pokedex Data"
                 labels={["Species", "Generation", "Habitat", "Shape"]}
+                data-bones
                 aria-busy="true"
               />
             }
@@ -199,7 +202,7 @@ export default async function PokemonPage({ params }: { params: Promise<{ id: st
           </Suspense>
         </div>
 
-        <Suspense fallback={<EvolutionChainCard currentName={id} aria-busy="true" />}>
+        <Suspense fallback={<EvolutionChainCard currentName={id} data-bones aria-busy="true" />}>
           <Await promise={evolutionPromise}>
             {(chain) => <EvolutionChainCard chain={chain} currentName={id} />}
           </Await>
