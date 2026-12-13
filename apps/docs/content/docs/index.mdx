@@ -8,19 +8,15 @@ Bones uses the markup you already render. Add `data-bones` to a region and set `
 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 comparison-grid">
 <div>
 
-```jsx title="PokemonCard.jsx"
-function PokemonCard({ pokemon, loading }) {
+```jsx title="ProfileCard.jsx"
+function ProfileCard({ profile }) {
   return (
-    <article data-bones aria-busy={loading}>
-      <div className="art" data-bone="block">
-        {pokemon && <img src={pokemon.sprite} alt={pokemon.name} width={120} height={120} />}
+    <article data-bones aria-busy={!profile}>
+      <div className="avatar" data-bone="block">
+        {profile && <img src={profile.photo} alt="" width={72} height={72} />}
       </div>
-      <h3>{pokemon?.name}</h3>
-      <div className="types">
-        {(pokemon?.types ?? [null, null]).map((type, i) => (
-          <span key={type ?? i}>{type}</span>
-        ))}
-      </div>
+      <h3>{profile?.name}</h3>
+      <span>{profile?.role}</span>
     </article>
   );
 }
@@ -28,15 +24,15 @@ function PokemonCard({ pokemon, loading }) {
 
 </div>
 <div className="not-prose flex items-center justify-center p-6 rounded-xl border border-fd-border bg-fd-card">
-  <DemoPokemonCard />
+  <DemoProfileCard />
 </div>
 </div>
 
-The card reserves a square for the artwork with CSS. The empty box shows a skeleton until the image element mounts. The heading and badges get their size from the surrounding text.
+The card reserves a 72-pixel circle for the photo. The empty box shows a skeleton until the image mounts. Select **Show profile** to fill the fields.
 
 ## How fields reveal their data
 
-Each bar belongs to an empty field. If the name arrives before the types, the heading shows it immediately. When the request finishes, clear the busy state to remove any remaining bars.
+Each bar belongs to an empty field. If the name arrives before the role, the heading shows it immediately. When the request finishes, clear the busy state to remove any remaining bars.
 
 The same rule works during refresh. Keeping the existing data in the DOM keeps it visible. Clearing a value makes its bar reappear while the region is busy.
 

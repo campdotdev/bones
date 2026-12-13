@@ -1,0 +1,36 @@
+.preview {
+  width: min(100%, 220px);
+  text-align: center;
+}
+.card {
+  padding: 1.5rem 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--fd-color-border);
+}
+.avatar {
+  width: 72px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  margin: 0 auto 1rem;
+}
+.card h3 {
+  font-weight: 600;
+  --bone-width: 11ch;
+}
+.card span {
+  color: var(--fd-color-muted-foreground);
+  font-size: 0.875rem;
+  --bone-width: 14ch;
+}
+.preview button {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  border-radius: 8px;
+  padding: 0.45rem 0.875rem;
+  border: 1px solid var(--fd-color-border);
+  cursor: pointer;
+}
+.preview button:hover {
+  background: var(--fd-color-muted);
+}
