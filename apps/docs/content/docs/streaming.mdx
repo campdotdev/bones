@@ -3,13 +3,13 @@ title: Streaming
 description: Bones works with whatever streams your HTML.
 ---
 
-A streamed page shows skeletons on first paint. The shell renders each slow region with `aria-busy="true"`, and whatever fills the region later removes it. The stylesheet needs nothing else, so any streaming mechanism works unchanged.
+A streamed page shows skeletons on first paint. The shell renders each slow region with `data-bones aria-busy="true"`, and whatever fills the region later removes it. The stylesheet needs nothing else, so any streaming mechanism works unchanged.
 
 ## With a framework
 
-React and Next.js: the Suspense fallback is the component with `aria-busy="true"` and no data, and React's streaming renderer swaps the content in. See [Getting started](/getting-started).
+In React and Next.js, the Suspense fallback is the component with `data-bones aria-busy="true"` and no data, and React's streaming renderer swaps the content in. See [Getting started](/getting-started).
 
-Astro server islands, Turbo Streams, and htmx each render a placeholder and replace it later. Put `aria-busy="true"` and `inert` on the placeholder.
+Astro server islands, Turbo Streams, and htmx each render a placeholder and replace it later. Put `data-bones aria-busy="true"` on the region and leave its fields empty.
 
 ## Without a framework
 
@@ -26,9 +26,9 @@ Browsers render streamed HTML in order. To fill a region near the top of the pag
 </head>
 <body>
   <h1>Dashboard</h1>
-  <section aria-busy="true" inert data-slot="stats">
+  <section data-bones aria-busy="true" data-slot="stats">
     <h2>This week</h2>
-    <p>Deploy counts and commit totals load here.</p>
+    <p></p>
   </section>
   <script nonce="…">
     function swap(id) {
@@ -37,7 +37,6 @@ Browsers render streamed HTML in order. To fill a region near the top of the pag
       if (!b) { if (t) t.remove(); return; }
       if (t) { b.replaceChildren(t.content); t.remove(); }
       b.removeAttribute("aria-busy");
-      b.removeAttribute("inert");
     }
   </script>
 ```
@@ -50,11 +49,11 @@ Browsers render streamed HTML in order. To fill a region near the top of the pag
 <script nonce="…">swap("stats")</script>
 ```
 
-**A failure.** Call `swap` with no template and the region keeps its placeholder children; add a marker if you want to style it:
+**A failure.** Call `swap` with no template and the region keeps its placeholder children. Show an error message in the empty field.
 
 {/* prettier-ignore */}
 ```html
-<script nonce="…">document.querySelector('[data-slot="stats"]').dataset.error = ""; swap("stats")</script>
+<script nonce="…">document.querySelector('[data-slot="stats"] p').textContent = "Stats unavailable."; swap("stats")</script>
 ```
 
 **Notes.**

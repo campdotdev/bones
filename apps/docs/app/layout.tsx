@@ -11,8 +11,7 @@ export const metadata: Metadata = {
     template: "%s | bones",
     default: "Bones: automatic skeleton loaders for any stack.",
   },
-  description:
-    "One stylesheet, one custom element. Set aria-busy and the content becomes its own skeleton.",
+  description: "Use one stylesheet to show skeletons in empty fields while your data loads.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

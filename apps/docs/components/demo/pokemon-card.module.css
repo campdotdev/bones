@@ -48,6 +48,13 @@
   border-radius: 8px;
 }
 
+.cardImage img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+}
+
 .cardName {
   font-size: 1rem;
   font-weight: 600;
@@ -71,17 +78,6 @@
   padding: 0.2em 0.6em;
   border-radius: 999px;
   background: var(--fd-color-border);
-}
-
-.badge:empty {
-  min-width: 4.5em;
-  background: rgba(255, 255, 255, 0.06);
-}
-
-@media (prefers-color-scheme: light) {
-  .badge:empty {
-    background: rgba(0, 0, 0, 0.06);
-  }
 }
 
 .normal {

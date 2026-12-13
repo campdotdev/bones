@@ -1,84 +1,76 @@
 ---
 title: Styling
-description: Customize skeletons with CSS custom properties.
+description: Fit bars to your typography and customize motion and color.
 ---
 
-All skeleton visuals are controlled by CSS custom properties. Override them globally or scope them to a specific section.
+## Size an empty field
 
-## CSS custom properties
-
-| Property           | Default                       | Description                                                             |
-| ------------------ | ----------------------------- | ----------------------------------------------------------------------- |
-| `--bone-base`      | the text color at 12% opacity | Skeleton background color                                               |
-| `--bone-highlight` | the text color at 6% opacity  | Highlight color (for shimmer)                                           |
-| `--bone-radius`    | `4px`                         | Border radius of skeleton bars. Must have a unit; write `0px`, not `0`. |
-| `--bone-duration`  | `1.5s`                        | Animation duration                                                      |
-
-The color defaults derive from the text color in effect at the skeleton, so bones contrast with whatever background the text around them is readable on. A `#333`-on-white article gets translucent dark bars. The same markup inside a dark card with light text gets translucent light bars.
-
-## Theming
-
-Override properties on any container to theme a section:
-
-```tsx
-<div
-  style={{
-    "--bone-base": "#f5e6d3",
-    "--bone-highlight": "#faf0e6",
-    "--bone-radius": "8px",
-  }}
->
-  <UserCard aria-busy="true" />
-</div>
-```
-
-Or use a CSS class:
+Set `--bone-width` on the field. A width in `ch` scales with the font. A percentage works well when the container has a known width.
 
 ```css
-.warm-skeleton {
-  --bone-base: #f5e6d3;
-  --bone-highlight: #faf0e6;
+.profile h2 {
+  --bone-width: min(14ch, 90%);
+}
+
+.profile .bio {
+  --bone-lines: 3;
+}
+
+@media (width < 36rem) {
+  .profile .bio {
+    --bone-lines: 5;
+  }
 }
 ```
 
-## Dark mode
+Use a paragraph for multiline text. The bar sits inside the field's padding. The width and line count stop affecting layout as soon as text arrives.
 
-Dark mode needs no configuration. Because bones derive from the text color, a dark theme's light text produces light bones, whether the theme comes from `prefers-color-scheme` or a class-based toggle.
+## Reserve space for media
 
-To give dark mode different bones anyway, override the properties in your dark styles:
+Give the wrapper a size and a shape. Insert the image when its source is available.
+
+```jsx
+<div className="avatar" data-bone="block">
+  {user?.avatar && <img src={user.avatar} alt="" width={64} height={64} />}
+</div>
+```
 
 ```css
-.dark {
-  --bone-base: rgba(255, 255, 255, 0.2);
-  --bone-highlight: rgba(255, 255, 255, 0.1);
+.avatar {
+  width: 64px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
 }
 ```
 
-One case needs a manual override: text that depends on its background for contrast, such as white text over a hero image. If the image is part of what loads, the derived white bone can vanish against the page behind it. Set `--bone-base` on that section to a color that works without the image.
+The block disappears when the wrapper gains a child. To wait for image decoding, insert the image after it has decoded.
 
-## Animations
+## Theme a section
 
-Bones shimmer by default. Set `data-bones-animate` on an element to change the animation for the bones inside it. The attribute also works on a bone itself and on the `aria-busy` element of an automatic region.
+The default colors come from each field's text color. A dark card with light text gets light bars. To use your own palette, set both colors on the card.
 
-- `shimmer` - horizontal highlight sweep (the default)
-- `pulse` - gentle opacity fade (also kicks in automatically for `prefers-reduced-motion: reduce`)
-- `none` - no animation
-
-```tsx
-{/* Pulse one section */}
-<div data-bones-animate="pulse">
-  <UserCard aria-busy="true" />
-</div>
-
-{/* Keep every skeleton in the app still */}
-<body data-bones-animate="none">
+```css
+.profile {
+  --bone-base: #dce2e9;
+  --bone-highlight: #edf1f5;
+  --bone-radius: 6px;
+}
 ```
 
-Speed is controlled by `--bone-duration`. Shimmer colors use `--bone-base` and `--bone-highlight`.
+## Change the animation
 
-## Accessibility
+Set `--bone-animation` to `bone-shimmer`, `bone-pulse`, or `none`. The closest declaration wins.
 
-- Bones only paint under `aria-busy="true"`, which is the attribute assistive technology already reads.
-- Add `inert` beside `aria-busy` on a fallback that renders links or controls, so the skeleton leaves the tab order.
-- `pulse` replaces `shimmer` for users who prefer reduced motion. `none` stays still.
-- Skeleton pseudo-elements have `pointer-events: none`.
+```css
+:root {
+  --bone-animation: bone-pulse;
+  --bone-duration: 2s;
+}
+
+.sidebar {
+  --bone-animation: none;
+}
+```
+
+Reduced motion and forced colors both stop animation. See the [reference](/api/attributes) for defaults.

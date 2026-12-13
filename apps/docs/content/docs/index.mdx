@@ -1,71 +1,29 @@
 ---
 title: Introduction
-description: Automatic skeleton loaders for any stack.
+description: Show skeletons in empty fields with one stylesheet.
 ---
 
-<div className="flex flex-wrap gap-2 not-prose mb-8 -mt-8">
-  <span className="rounded-full bg-green-500/10 px-3 py-1 text-xs font-mono text-green-600 dark:text-green-400">
-    ~5.7 kB gzipped
-  </span>
-  <span className="rounded-full bg-blue-500/10 px-3 py-1 text-xs font-mono text-blue-600 dark:text-blue-400">
-    0 dependencies
-  </span>
-  <span className="rounded-full bg-purple-500/10 px-3 py-1 text-xs font-mono text-purple-600 dark:text-purple-400">
-    Any stack
-  </span>
-</div>
-
-Set `aria-busy="true"` on a region and its content becomes a skeleton. No skeleton components, no placeholder markup, no JavaScript. The stylesheet infers a text bar for every leaf and a box for every image or control, and a handful of `data-bones-*` attributes adjust the result when inference gets something wrong.
-
-```html
-<section aria-busy="true">
-  <img src="/avatar.png" width="64" height="64" alt="" />
-  <h2>Sasha Greenfield</h2>
-  <p>Collects tape loops, birdsong, and the hum of old refrigerators.</p>
-</section>
-```
-
-## The problem with skeleton components
-
-Every async component tends to grow a matching skeleton component. The two look alike but share no code, so they fall out of sync. Add a field, update both. Rename a class, both. A dashboard with three async components means three copies of the UI that contribute nothing except loading state.
-
-## One component, both states
-
-Write the component so it renders its shell with no data, and forward its props to the root. The skeleton is then the component with `aria-busy` and nothing else, in a Suspense fallback, a Storybook story, or a visual test.
+Bones uses the markup you already render. Add `data-bones` to a region and set `aria-busy` while it loads. The stylesheet fills empty text fields and marked boxes. Labels, buttons, and data you already have stay visible.
 
 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 comparison-grid">
 <div>
 
-```tsx title="PokemonCard.tsx"
-function PokemonCard({ pokemon, ...rest }: { pokemon?: Pokemon } & ComponentProps<"div">) {
+```jsx title="PokemonCard.jsx"
+function PokemonCard({ pokemon, loading }) {
   return (
-    <div className="card" {...rest}>
-      <img
-        className="card-image"
-        src={pokemon?.sprite}
-        alt={pokemon?.name ?? "Pokemon"}
-        width={120}
-        height={120}
-      />
-      <h3 className="card-name">{pokemon?.name}</h3>
-      <div className="card-types">
-        {(pokemon?.types ?? Array.from({ length: 2 })).map((type, i) => (
-          <span key={type ?? i} className="badge">
-            {type}
-          </span>
+    <article data-bones aria-busy={loading}>
+      <div className="art" data-bone="block">
+        {pokemon && <img src={pokemon.sprite} alt={pokemon.name} width={120} height={120} />}
+      </div>
+      <h3>{pokemon?.name}</h3>
+      <div className="types">
+        {(pokemon?.types ?? [null, null]).map((type, i) => (
+          <span key={type ?? i}>{type}</span>
         ))}
       </div>
-    </div>
+    </article>
   );
 }
-
-async function Card() {
-  return <PokemonCard pokemon={await fetchPokemon()} />;
-}
-
-<Suspense fallback={<PokemonCard aria-busy="true" />}>
-  <Card />
-</Suspense>;
 ```
 
 </div>
@@ -74,43 +32,14 @@ async function Card() {
 </div>
 </div>
 
-## Key ideas
+The card reserves a square for the artwork with CSS. The empty box shows a skeleton until the image element mounts. The heading and badges get their size from the surrounding text.
 
-- The stylesheet is the API. Attributes are inert until a region is busy, so you annotate real markup once.
-- Works in any stack: server-rendered HTML, React Server Components, htmx, Turbo, a plain `fetch`.
-- No JavaScript ships. Timing for a request you run yourself and a swap script for a bare streaming server are short recipes in these docs, not exports.
-- Bones derive their color from the text color, so they contrast on any background.
+## How fields reveal their data
 
-## Nested and independent loading
+Each bar belongs to an empty field. If the name arrives before the types, the heading shows it immediately. When the request finishes, clear the busy state to remove any remaining bars.
 
-Every component inside one `<Suspense>` boundary shows bones until the slowest promise resolves. For independent loading, give each its own boundary:
+The same rule works during refresh. Keeping the existing data in the DOM keeps it visible. Clearing a value makes its bar reappear while the region is busy.
 
-```tsx
-async function User() {
-  return <UserCard user={await fetchUser()} />;
-}
-async function StatsSection() {
-  return <Stats stats={await fetchStats()} />;
-}
-async function Feed() {
-  return <ActivityFeed feed={await fetchFeed()} />;
-}
+## Where to start
 
-function Dashboard() {
-  return (
-    <>
-      <Suspense fallback={<UserCard aria-busy="true" />}>
-        <User />
-      </Suspense>
-      <Suspense fallback={<Stats aria-busy="true" />}>
-        <StatsSection />
-      </Suspense>
-      <Suspense fallback={<ActivityFeed aria-busy="true" />}>
-        <Feed />
-      </Suspense>
-    </>
-  );
-}
-```
-
-Each async child suspends its own boundary, so the three fetches run at once and each section swaps in as its data lands.
+[Set up your first card](/getting-started), [customize its appearance](/styling), or [use it with Suspense and lists](/examples). Bones ships no JavaScript and needs no framework.

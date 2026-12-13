@@ -17,21 +17,12 @@ const MOCK_POKEMON: Pokemon = {
   types: ["ground"],
 };
 
-// next/image refuses an empty src; the stylesheet's block rule hides
-// whatever this pixel would show.
-const TRANSPARENT_PIXEL =
-  "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
-
 function PokemonCard({ pokemon }: { pokemon?: Pokemon }) {
   return (
     <div className={styles.card}>
-      <Image
-        className={styles.cardImage}
-        src={pokemon?.sprite ?? TRANSPARENT_PIXEL}
-        alt={pokemon?.name ?? "Pokemon"}
-        width={120}
-        height={120}
-      />
+      <div className={styles.cardImage} data-bone="block">
+        {pokemon && <Image src={pokemon.sprite} alt={pokemon.name} width={120} height={120} />}
+      </div>
       <h3 className={styles.cardName}>{pokemon?.name}</h3>
       <div className={styles.cardTypes}>
         {(pokemon?.types ?? Array.from({ length: 2 })).map((type, i) => (
@@ -53,12 +44,7 @@ export function DemoPokemonCard() {
         <div style={{ opacity: 1 - blend }}>
           <PokemonCard pokemon={MOCK_POKEMON} />
         </div>
-        <div
-          className={styles.cardOverlay}
-          aria-busy="true"
-          data-bones-animate="shimmer"
-          style={{ opacity: blend }}
-        >
+        <div className={styles.cardOverlay} aria-busy="true" data-bones style={{ opacity: blend }}>
           <PokemonCard />
         </div>
       </div>
@@ -66,6 +52,7 @@ export function DemoPokemonCard() {
         <span className={styles.sliderLabel}>Loaded</span>
         <input
           type="range"
+          aria-label="Skeleton preview opacity"
           min={0}
           max={1}
           step={0.01}
