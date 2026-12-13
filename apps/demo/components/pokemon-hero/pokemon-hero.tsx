@@ -10,7 +10,7 @@ export function PokemonHero({
   ...rest
 }: { pokemon?: PokemonData; species?: SpeciesData } & ComponentProps<"div">) {
   return (
-    <div className={styles.hero} {...rest}>
+    <div className={styles.hero} data-compare="Hero" {...rest}>
       <div className={styles.imageBox} data-bone="block">
         {pokemon && (
           <Image
@@ -25,7 +25,7 @@ export function PokemonHero({
       <div className={styles.info}>
         <h1 className={styles.name}>
           <span>{pokemon?.name}</span>
-          <span className={styles.number}>
+          <span className={styles.number} data-compare="Number">
             {pokemon && `#${String(pokemon.id).padStart(3, "0")}`}
           </span>
         </h1>
@@ -39,7 +39,9 @@ export function PokemonHero({
             pokemon &&
             `${species.genus} · ${pokemon.height / 10} m · ${pokemon.weight / 10} kg`}
         </p>
-        <p className={styles.description}>{species?.description}</p>
+        <p className={styles.description} data-compare="Description">
+          {species?.description}
+        </p>
       </div>
     </div>
   );

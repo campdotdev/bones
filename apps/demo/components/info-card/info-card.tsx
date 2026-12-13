@@ -15,7 +15,7 @@ export function InfoCard({
   const valuesByLabel = rows ? Object.fromEntries(rows.map((r) => [r.label, r.value])) : null;
 
   return (
-    <div className={styles.card} {...rest}>
+    <div className={styles.card} data-compare={title} {...rest}>
       <div className={styles.label}>{title}</div>
       <div className={styles.rows}>
         {labels.map((label) => (

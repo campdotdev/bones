@@ -44,7 +44,7 @@ export function TypeDefenseCard({
       ];
 
   return (
-    <div className={styles.card} {...rest}>
+    <div className={styles.card} data-compare="Type defense" {...rest}>
       <div className={styles.label}>Type Defense</div>
       <div className={styles.groups}>
         {groups.map((group) => (

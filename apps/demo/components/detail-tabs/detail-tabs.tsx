@@ -14,10 +14,12 @@ export function DetailTabs({ tabs }: { tabs: Tab[] }) {
 
   return (
     <div>
-      <div className={styles.tabBar}>
+      <div className={styles.tabBar} data-compare="Detail tabs">
         {tabs.map((tab) => (
           <button
             key={tab.id}
+            data-tab={tab.id}
+            aria-pressed={tab.id === activeTab}
             className={`${styles.tab} ${tab.id === activeTab ? styles.tabActive : ""}`}
             onClick={() => setActiveTab(tab.id)}
           >

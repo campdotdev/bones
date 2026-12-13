@@ -14,7 +14,7 @@ export function DemoSection({
   children: ReactNode;
 }) {
   return (
-    <section className={styles.demoSection}>
+    <section className={styles.demoSection} data-compare={title}>
       <SectionHeader title={title} description={description} hint={hint} />
       {children}
     </section>

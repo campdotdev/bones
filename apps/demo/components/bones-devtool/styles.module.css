@@ -27,7 +27,9 @@
   bottom: 20px;
   right: 20px;
   z-index: 9999;
-  width: 280px;
+  width: min(280px, 100vw - 40px);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
   background: oklch(15% 0 0);
   border: 1px solid oklch(25% 0 0);
   border-radius: 12px;
@@ -307,4 +309,36 @@
 
 .stopButton:hover {
   opacity: 0.9;
+}
+
+.overlay {
+  position: fixed;
+  left: 0;
+  width: 100%;
+  border: none;
+  pointer-events: none;
+  z-index: 9998;
+}
+
+.changes {
+  font-size: 11px;
+  margin-block: 0.75rem;
+  max-block-size: 9rem;
+  overflow-y: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.changes p {
+  color: oklch(75% 0 0);
+}
+
+.changes > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.changes span:last-child {
+  text-align: right;
 }

@@ -11,7 +11,7 @@ export function EvolutionChainCard({
   const branches = chain?.stages ?? [undefined];
 
   return (
-    <div className={styles.card} {...rest}>
+    <div className={styles.card} data-compare="Evolution chain" {...rest}>
       <div className={styles.label}>
         Evolution Chain
         {branches.length > 1 && <span>{branches.length} paths</span>}

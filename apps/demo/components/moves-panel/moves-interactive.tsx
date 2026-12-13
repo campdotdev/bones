@@ -83,7 +83,7 @@ export function MovesInteractive({ moves, moveDetails, ...rest }: MovesInteracti
       {...rest}
     >
       {(!moves || versionGroups.length > 0) && (
-        <label className={styles.game}>
+        <label className={styles.game} data-compare="Game filter">
           Game
           <select
             value={activeGame}
@@ -123,7 +123,7 @@ export function MovesInteractive({ moves, moveDetails, ...rest }: MovesInteracti
       ) : (
         <div className={styles.tableScroll}>
           <table className={styles.table}>
-            <thead>
+            <thead data-compare="Moves header">
               <tr>
                 <th className={styles.thLeft}>{activeMethod === "level-up" ? "Lv." : "#"}</th>
                 <th className={styles.thLeft}>Move</th>

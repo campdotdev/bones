@@ -21,7 +21,7 @@ export function BaseStatsCard({
   const statsByName = pokemon ? Object.fromEntries(pokemon.stats.map((s) => [s.name, s])) : null;
 
   return (
-    <div className={styles.card} {...rest}>
+    <div className={styles.card} data-compare="Base stats" {...rest}>
       <div className={styles.label}>Base Stats</div>
       <div className={styles.stats}>
         {STAT_KEYS.map((key) => {
