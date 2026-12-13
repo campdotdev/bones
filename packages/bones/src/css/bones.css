@@ -36,12 +36,20 @@
         border-radius: var(--bone-radius, 4px);
       }
 
-      /* Repeat one stripe per line of the paragraph's own type. */
+      /* Stretch the bar across the paragraph's content box. Keep the
+         display default below the component's own styles. */
+      @layer bones {
+        &:is(p):not([data-bone="block"], [hidden]) {
+          display: grid;
+        }
+      }
+
       &:is(p):not([data-bone="block"])::before {
         display: block;
         border-radius: 0;
         inline-size: var(--bone-width, 100%);
-        block-size: calc(max(1, var(--bone-lines, 1)) * 1lh);
+        block-size: auto;
+        min-block-size: calc(max(1, var(--bone-lines, 1)) * 1lh);
         --bones-r: clamp(0.01px, var(--bone-radius, 4px), 0.5ex);
         --bones-stripe: linear-gradient(
           transparent calc(0.5lh - 0.5ex),

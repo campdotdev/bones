@@ -146,3 +146,60 @@ test("bars inherit local color, theme overrides, and motion settings", () => {
   }
   expect(bar(root.querySelector("h2")!).animationName).toBe("bone-shimmer");
 });
+
+test("paragraph bars follow a responsive minimum and keep the next field in place", () => {
+  const root = mount(`<style>
+    article { container-type: inline-size }
+    .bio { margin: 0; min-block-size: 3lh }
+    @container (min-width: 400px) { .bio { min-block-size: 2lh } }
+  </style><p class="bio"></p><button>Follow</button>`);
+  const p = root.querySelector("p")!;
+  const button = root.querySelector("button")!;
+
+  for (const [width, lines] of [
+    [320, 3],
+    [480, 2],
+  ]) {
+    root.style.width = width + "px";
+    p.textContent = "";
+    const top = button.getBoundingClientRect().top;
+    expect(bar(p).height).toBe(lines * 24 + "px");
+    p.textContent = "Short bio";
+    expect(button.getBoundingClientRect().top).toBe(top);
+    p.innerHTML = "One<br>Two<br>Three<br>Four";
+    expect(p.offsetHeight).toBe(96);
+  }
+});
+
+test("extra loading lines can exceed a paragraph's minimum", () => {
+  const p = mount('<p style="min-height:48px;--bone-lines:4"></p>').querySelector("p")!;
+  expect(bar(p).height).toBe("96px");
+  p.textContent = "Ready";
+  expect(p.offsetHeight).toBe(48);
+});
+
+test("a padded badge reserves its own minimum without adding the padding twice", () => {
+  const root = mount(`<div style="display:flex">
+    <span style="box-sizing:border-box;min-inline-size:120px;padding:0 12px;text-align:center"></span>
+    <button>Details</button>
+  </div>`);
+  const badge = root.querySelector("span")!;
+  const button = root.querySelector("button")!;
+  const left = button.getBoundingClientRect().left;
+  expect(badge.offsetWidth).toBe(120);
+  badge.textContent = "Fire";
+  expect(button.getBoundingClientRect().left).toBe(left);
+});
+
+test("paragraphs fill the content box without counting padding or borders twice", () => {
+  const root =
+    mount(`<p style="box-sizing:border-box;min-block-size:96px;padding:10px;border:2px solid"></p>
+    <p hidden></p><p style="display:inline"></p>`);
+  const [p, hidden, inline] = root.querySelectorAll("p");
+  expect(bar(p).height).toBe("72px");
+  expect(p.offsetHeight).toBe(96);
+  p.textContent = "Done";
+  expect(p.offsetHeight).toBe(96);
+  expect(hidden.offsetHeight).toBe(0);
+  expect(getComputedStyle(inline).display).toBe("inline");
+});
