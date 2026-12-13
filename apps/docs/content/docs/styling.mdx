@@ -3,9 +3,37 @@ title: Styling
 description: Fit bars to your typography and customize motion and color.
 ---
 
-## Size an empty field
+## Keep nearby content in place
 
-Set `--bone-width` on the field. A width in `ch` scales with the font. A percentage works well when the container has a known width.
+Reserve space on the component so it keeps the same minimum size while loading and after the data arrives. Choose a size that fits typical values. Longer text can still expand the field.
+
+```css
+.profile {
+  container-type: inline-size;
+}
+
+.profile .bio {
+  min-block-size: 3lh;
+}
+
+@container (min-width: 30rem) {
+  .profile .bio {
+    min-block-size: 2lh;
+  }
+}
+
+.profile .badge {
+  display: inline-block;
+  min-inline-size: 8ch;
+  text-align: center;
+}
+```
+
+The paragraph shows three bars on a narrow card and two on a wide one. Each bar occupies one line of the paragraph’s own text. Bones fills the space inside the padding. The badge keeps its width even when a short label arrives.
+
+## Size only the skeleton
+
+If the field can shrink when the data arrives, set a loading estimate on the field.
 
 ```css
 .profile h2 {
@@ -15,15 +43,9 @@ Set `--bone-width` on the field. A width in `ch` scales with the font. A percent
 .profile .bio {
   --bone-lines: 3;
 }
-
-@media (width < 36rem) {
-  .profile .bio {
-    --bone-lines: 5;
-  }
-}
 ```
 
-Use a paragraph for multiline text. The bar sits inside the field's padding. The width and line count stop affecting layout as soon as text arrives.
+`--bone-lines` sets the minimum number of bars in an empty paragraph. If the paragraph reserves more space, the bars fill it. Use `--bone-width` for a bar narrower than the default `8ch`, such as a three-digit count.
 
 ## Reserve space for media
 

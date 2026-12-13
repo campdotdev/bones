@@ -68,13 +68,17 @@ Use `data-bone="text"` on other text fields, `data-bone="block"` on a sized box,
 }
 
 .bio {
-  --bone-lines: 3;
+  min-block-size: 3lh;
 }
 
 h2 {
   --bone-width: min(14ch, 90%);
 }
 ```
+
+To keep the next element in place, reserve space on the field itself. Here, `3lh` gives the biography at least three lines in both states. Bones fills the empty paragraph with bars. Longer text can still expand it.
+
+For a loading-only estimate, use `--bone-lines: 3` on a paragraph or `--bone-width: 6ch` on a short label. These settings stop affecting the field as soon as it has content.
 
 Set `--bone-base`, `--bone-highlight`, `--bone-radius`, and `--bone-duration` on any ancestor. Choose `bone-shimmer`, `bone-pulse`, or `none` with `--bone-animation`. Bones stops animating under reduced motion and forced colors.
 

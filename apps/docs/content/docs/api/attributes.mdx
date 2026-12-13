@@ -32,12 +32,14 @@ Bones checks `:empty` on each field. Text, including spaces and line breaks, and
 
 Text bars use the field's `::before`. A block marker takes precedence on a text element. Images and controls get no automatic placeholders. Buttons, selects, textareas, status messages, and elements with `aria-hidden="true"` stop inference in the surrounding region.
 
+An empty paragraph uses `display: grid` in the `bones` cascade layer to stretch its bars over the available height. An unlayered `display` rule takes precedence and can prevent the bars from stretching. See [how to reserve space](/styling#keep-nearby-content-in-place).
+
 ## CSS properties
 
 | Property           | Default                           | Effect                                                                   |
 | ------------------ | --------------------------------- | ------------------------------------------------------------------------ |
 | `--bone-width`     | `8ch`, or `100%` for paragraphs   | Width of the bar, capped by available space                              |
-| `--bone-lines`     | `1`                               | Number of lines in an empty paragraph. Use a positive integer.           |
+| `--bone-lines`     | `1`                               | Minimum line count for an empty paragraph. Use a positive integer.       |
 | `--bone-base`      | Current text color at 15% opacity | Fill color                                                               |
 | `--bone-highlight` | Current text color at 7% opacity  | Shimmer highlight                                                        |
 | `--bone-radius`    | `4px`                             | Radius of the text bar ends. Use a length such as `0px` for square ends. |

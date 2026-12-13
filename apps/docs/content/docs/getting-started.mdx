@@ -40,11 +40,11 @@ You should see bars in the heading, biography, and date. The label stays visible
 
 ```css
 .bio {
-  --bone-lines: 3;
+  min-block-size: 3lh;
 }
 ```
 
-The empty paragraph now occupies three lines at its own line height. Once populated, it wraps normally.
+The paragraph now shows three bars. The unit `lh` equals one line of text at the paragraph’s line height. A short biography keeps the date in place. A longer one can wrap onto more lines.
 
 ## Fill the fields
 
