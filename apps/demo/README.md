@@ -1,0 +1,33 @@
+# Bones Playground
+
+Run `vp install` and `vp run demo` from the repository root. Open the local URL printed by Next.js.
+
+## Inspect an example
+
+1. Select an example or press `/` to search. The URL fragment links to the example.
+2. In **Compare**, use the **Loading** menu to change the right pane. **Replay** runs through loading, partial data, and completion using local fixtures. **Refreshing** keeps the previous values visible.
+3. Select a device width or use the ruler to set a custom width. **Preview** shows one copy. **Overlay** lets you adjust the opacity of the loaded reference.
+4. Expand **Layout changes** to compare each named element’s position and size relative to its pane. The report measures two rendered states. It cannot detect intermediate movement or calculate cumulative layout shift.
+5. Open **Source** to inspect the example, its full file, shared helpers, and styles. The preview supplies the busy region. The `data-check` attributes identify elements for the report. Bones ignores them.
+
+Use **All integrations** to filter by how much markup an example needs. **Unsupported** examples deliberately include a case the stylesheet cannot infer. Try **Unmarked slots** to compare two versions of a shadcn card.
+
+## Run the checks
+
+From the repository root, run the unit tests and build the demo before running browser tests.
+
+```sh
+vp run --filter bones-demo test -- --run
+vp run --filter bones-demo build
+cd apps/demo
+vp exec playwright install chromium firefox webkit
+vp run test:browser
+```
+
+To test an existing server, run `PLAYGROUND_URL=http://localhost:3000 vp run test:browser` from this directory. The browser suite checks the real stylesheet against every example. It also checks the dashboard at several viewport widths, reduced motion, and the playground controls.
+
+## Add an example
+
+Export a named function from a file under [examples](examples). Register it in [the catalog](lib/catalog.ts). Render the same component for every data state and use a unique `data-check` label for each element you want to measure. Keep the initial loading state empty where the data belongs.
+
+The [UI components](components/ui) come from the [shadcn/ui registry](https://ui.shadcn.com/r/styles/new-york-v4/card.json) with a local class name helper. See the [MIT license](components/ui/LICENSE). The examples use local copies of [Unsplash photographs](https://unsplash.com/license) and fictional customer records.

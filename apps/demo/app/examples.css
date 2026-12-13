@@ -1,0 +1,390 @@
+/* These are the application styles for both previews. */
+.sample {
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.sample h2 {
+  font-size: 20px;
+  line-height: 1.35;
+  letter-spacing: -0.65px;
+  font-weight: 630;
+}
+.sample h3 {
+  font-size: 15px;
+  line-height: 1.45;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+.sample .stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.sample .example-card {
+  background: var(--paper);
+  padding: clamp(15px, 5.25cqw, 29px);
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  box-shadow:
+    0 2px 4px #20203007,
+    0 1px 2px #20203004;
+}
+.sample .inset-panel {
+  border: 1px solid var(--line);
+  padding: 12px;
+  border-radius: 10px;
+}
+.sample .notice {
+  display: grid;
+  gap: 15px;
+  justify-items: center;
+  text-align: center;
+  color: var(--subtle);
+}
+.sample .notice button,
+.sample .sales button {
+  color: var(--active);
+  font-weight: 550;
+  font-size: 13px;
+}
+.sample .notice button:hover,
+.sample .sales button:hover {
+  text-decoration: underline;
+}
+.sample .dashboard {
+  gap: 0;
+}
+.date-range {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 2px #10102406;
+  border-radius: 7px;
+  height: 31px;
+  padding: 0 9px;
+  white-space: nowrap;
+}
+.date-range svg {
+  color: var(--subtle);
+  width: 14px;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 23px 0 17px;
+}
+.metrics > div + div {
+  border-inline-start: 1px solid var(--line);
+  padding-inline-start: clamp(12px, 5cqw, 38px);
+}
+.metrics .muted {
+  font-weight: 450;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+.metric {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.metric > span:first-child {
+  --bone-width: 5.8ch;
+  font-size: clamp(22px, 6.25cqw, 34px);
+  font-weight: 620;
+  line-height: 1.25;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+.metrics > div:last-child .metric > span:first-child {
+  --bone-width: 4.3ch;
+}
+.growth {
+  --bone-width: 4ch;
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  color: var(--success);
+  background: var(--positive);
+  font-size: 11px;
+  font-weight: 560;
+  line-height: 20px;
+  padding: 0 6px;
+  border-radius: 6px;
+}
+.growth:empty {
+  background: none;
+  color: var(--ink);
+  padding: 0;
+}
+.plot {
+  width: 100%;
+  height: clamp(120px, 32cqw, 200px);
+  border-radius: 8px;
+  color: var(--accent);
+}
+.plot:empty {
+  color: var(--subtle);
+}
+.plot svg {
+  height: 100%;
+  width: 100%;
+  overflow: visible;
+}
+.ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--subtle);
+  margin-top: 7px;
+}
+.sales {
+  border-top: 1px solid var(--line);
+  margin-top: 20px;
+  padding-top: 19px;
+}
+.sales .sale {
+  margin-top: 16px;
+}
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+.sample [data-slot="avatar"] {
+  width: 36px;
+  height: 36px;
+}
+.byline {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.5;
+}
+.byline span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.byline span:first-child {
+  font-size: 13.5px;
+  letter-spacing: -0.15px;
+  font-weight: 560;
+  --bone-width: 12ch;
+}
+.byline span + span {
+  font-size: 12px;
+  color: var(--subtle);
+  --bone-width: 17ch;
+}
+.sale:nth-child(3) .byline span:first-child {
+  --bone-width: 10ch;
+}
+.sale:nth-child(4) .byline span:first-child {
+  --bone-width: 14ch;
+}
+.amount {
+  font-size: 13.5px;
+  font-weight: 560;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  --bone-width: 7ch;
+}
+.sale:nth-child(n + 3) .amount {
+  --bone-width: 6ch;
+}
+.photo {
+  aspect-ratio: 16/9;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.products,
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+  gap: 14px;
+}
+.product {
+  gap: 9px;
+  padding: 12px;
+}
+.product .photo {
+  aspect-ratio: 1;
+}
+.product h3 {
+  font-size: 14px;
+}
+.product button {
+  margin-top: auto;
+}
+.profile .photo {
+  aspect-ratio: 3;
+}
+.profile [data-slot="avatar"] {
+  height: 68px;
+  width: 68px;
+  outline: 4px solid var(--paper);
+  margin-top: -54px;
+  margin-inline-start: 12px;
+}
+.profile strong {
+  font-weight: 520;
+  --bone-width: 3ch;
+}
+.sample .input-frame {
+  min-block-size: 36px;
+  border-radius: 6px;
+}
+.sample .two-lines,
+.story h2 {
+  min-block-size: 2lh;
+}
+.sample .three-lines,
+.story p {
+  min-block-size: 3lh;
+}
+.story p {
+  line-height: 1.65;
+}
+.story h2 {
+  font-family: Georgia, serif;
+  font-size: clamp(25px, 7cqw, 38px);
+  line-height: 1.2;
+  letter-spacing: -1px;
+}
+.orders {
+  table-layout: fixed;
+  min-inline-size: 355px;
+  --bone-width: 6ch;
+  font-size: 13px;
+}
+.orders :is(th, td) {
+  padding-inline: 4px;
+}
+.orders :is(th, td):first-child {
+  width: 19%;
+}
+.orders :is(th, td):last-child {
+  width: 25%;
+}
+.orders [data-slot="badge"] {
+  min-block-size: calc(1lh + 6px);
+  vertical-align: middle;
+}
+.orders :is(th, td):nth-child(2) {
+  width: 33%;
+  --bone-width: 12ch;
+}
+.orders [data-slot="badge"] {
+  --bone-width: 4ch;
+}
+.sample summary {
+  font-weight: 550;
+}
+.sample details p {
+  margin-top: 10px;
+  color: var(--subtle);
+}
+.sample dialog {
+  width: min(90vw, 340px);
+}
+.sample .padded {
+  padding: 3% 5%;
+  border-radius: 99px;
+  background: var(--soft);
+  --bone-width: 7ch;
+}
+.sample .surface-0 {
+  background: white;
+  color: #181921;
+}
+.sample .surface-1 {
+  background: #242533;
+  color: white;
+}
+.sample .surface-2 {
+  background: #eeecff;
+  color: #5948b6;
+}
+.currency::before {
+  content: "$";
+  color: var(--success);
+}
+.compact {
+  padding: 10px;
+  min-block-size: calc(2lh + 22px);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  line-height: 1.25;
+}
+.large {
+  font-size: 24px;
+  line-height: 1.45;
+  min-block-size: 3lh;
+}
+@container (width < 390px) {
+  .metric {
+    flex-direction: column;
+    align-items: start;
+    gap: 4px;
+  }
+  .growth {
+    min-height: 20px;
+  }
+  .sample .story p {
+    min-block-size: 5lh;
+  }
+  .sample .two-lines {
+    min-block-size: 3lh;
+  }
+  .sample .three-lines {
+    min-block-size: 4lh;
+  }
+}
+@container (width < 315px) {
+  .sample h2 {
+    font-size: 17px;
+  }
+  .sample .date-range {
+    padding: 0 6px;
+    gap: 4px;
+  }
+  .date-range svg:first-child {
+    display: none;
+  }
+  .byline span + span {
+    font-size: 11px;
+  }
+  .amount {
+    font-size: 12px;
+  }
+  .identity {
+    gap: 7px;
+  }
+  .sample [data-slot="avatar"] {
+    width: 30px;
+    height: 30px;
+  }
+  .sample .between {
+    gap: 6px;
+  }
+  .sample .profile [data-slot="avatar"] {
+    margin-top: -35px;
+  }
+  .sample .row {
+    flex-wrap: wrap;
+  }
+  .ticks {
+    font-size: 10px;
+  }
+}

@@ -1,0 +1,165 @@
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { once } from "node:events";
+import next from "next";
+import { chromium, firefox, webkit } from "playwright";
+
+// Exercise the production CSS, including Tailwind's reset and generated classes.
+async function serve() {
+  if (process.env.PLAYGROUND_URL) return { url: process.env.PLAYGROUND_URL, close() {} };
+  const app = next({ dev: false });
+  await app.prepare();
+  const server = createServer(app.getRequestHandler());
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  return {
+    url: `http://127.0.0.1:${server.address().port}`,
+    async close() {
+      server.close();
+      await app.close();
+    },
+  };
+}
+
+async function check(browser, url) {
+  const page = await browser.newPage({ viewport: { width: 1360, height: 900 } });
+  const errors = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+  page.setDefaultTimeout(10000);
+  await page.goto(url);
+  await page.waitForFunction(
+    () => parseInt(document.querySelector(".pane-title small")?.textContent) > 0,
+  );
+  await page.evaluate(() => document.fonts.ready);
+  const button = (name) => page.getByRole("button", { name, exact: true });
+  const state = page.getByLabel("Loading state");
+  const preview = page.locator(".layers .sample").first();
+  const cases = await page
+    .locator('nav[aria-label="Examples"] a')
+    .evaluateAll((links) => links.map((a) => [a.hash, a.textContent]));
+  assert(cases.length >= 25);
+  for (const [hash, title] of cases) {
+    await page.evaluate((hash) => {
+      location.hash = hash;
+    }, hash);
+    await page.waitForFunction(
+      (title) => document.querySelector("h1")?.textContent === title,
+      title,
+    );
+    assert.equal(await state.inputValue(), "Loading", title);
+    // Test actual paint. Empty nodes alone are insufficient evidence that the selector works.
+    const paint = await preview.evaluate((root) => {
+      const elements = [...root.querySelectorAll("*")];
+      const bars = elements.filter(
+        (el) => getComputedStyle(el, "::before").content === '""' && el.matches(":empty"),
+      );
+      const blocks = elements.filter(
+        (el) =>
+          el.matches('[data-bone="block"]:empty') &&
+          getComputedStyle(el).animationName === "bone-shimmer",
+      );
+      return {
+        count: bars.length + blocks.length,
+        controls: bars.filter((el) =>
+          el.closest("button, input, select, textarea, [role=status], [data-bone=off]"),
+        ).length,
+      };
+    });
+    assert(paint.count > 0, `No bars or blocks in ${title}`);
+    assert.equal(paint.controls, 0, title);
+    if (hash === "#unmarked-slots") {
+      const titles = await preview
+        .locator('[data-slot="card-title"]')
+        .evaluateAll((nodes) => nodes.map((n) => getComputedStyle(n, "::before").content));
+      assert.deepEqual(titles, ["none", '""']);
+    }
+    if (hash === "#data-table") {
+      const heights = await page
+        .locator(".orders")
+        .evaluateAll((tables) => tables.map((table) => table.offsetHeight));
+      assert.equal(heights[0], heights[1], "Table row heights must stay stable");
+    }
+    if (hash === "#nested-requests") {
+      await preview.getByText("Resolve members").click();
+      assert.equal(await preview.locator("[data-bones]").getAttribute("aria-busy"), "false");
+      assert.equal(await preview.getAttribute("aria-busy"), "true");
+    }
+    for (const phase of ["Partial", "Loaded", "Refreshing", "Empty", "Error"]) {
+      await state.selectOption(phase);
+      const busy = ["Partial", "Refreshing"].includes(phase);
+      assert.equal(await preview.getAttribute("aria-busy"), String(busy), title + " " + phase);
+      if (phase === "Loaded")
+        assert.equal(await preview.locator("[data-bone=block]:empty").count(), 0, title);
+    }
+    await state.selectOption("Loading");
+  }
+
+  await page.evaluate(() => {
+    location.hash = "#dashboard";
+  });
+  await page.getByRole("heading", { name: "Dashboard" }).waitFor();
+  for (const width of [320, 390, 800, 1024, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const dimensions = await page.evaluate(() => ({
+      sizes: [...document.querySelectorAll(".frame")].map((el) => [
+        el.offsetWidth,
+        el.offsetHeight,
+      ]),
+      overflow: document.documentElement.scrollWidth > innerWidth,
+    }));
+    assert.deepEqual(
+      dimensions.sizes[0],
+      dimensions.sizes[1],
+      `Dashboard pane sizes at ${width}px`,
+    );
+    assert.equal(dimensions.overflow, false, `Page overflow at ${width}px`);
+  }
+  await button("Mobile").click();
+  assert.equal(await preview.evaluate((el) => el.offsetWidth), 375);
+  await button("Custom").click();
+  await page.getByRole("slider").fill("315");
+  assert.equal(await preview.evaluate((el) => el.offsetWidth), 315);
+  await button("Responsive").click();
+  await button("Overlay").click();
+  await page.getByLabel("Overlay opacity").fill("72");
+  assert.equal(
+    await page.locator(".overlay").evaluate((el) => getComputedStyle(el).opacity),
+    "0.72",
+  );
+  await button("Preview").click();
+  assert.equal(await page.locator(".sample").count(), 1);
+  const animation = () =>
+    preview.locator(".plot").evaluate((el) => getComputedStyle(el).animationName);
+  await page.getByLabel("Animation").selectOption("Pulse");
+  assert.equal(await animation(), "bone-pulse");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  assert.equal(await animation(), "none");
+  await button("Dark mode").click();
+  await button("Source").click();
+  assert.match(await page.locator(".file").innerText(), /function Dashboard/);
+  await page.keyboard.press("Escape");
+  await button("Replay").click();
+  await page.waitForFunction(
+    () => document.querySelector('[aria-label="Loading state"]').value === "Loaded",
+  );
+  await page.getByLabel("Search examples").fill("RTL");
+  assert.equal(await page.locator("aside nav a").count(), 1);
+  assert.deepEqual(errors, []);
+  console.log(
+    `${browser.browserType().name()}: ${cases.length} examples, six states, responsive layout and controls passed`,
+  );
+}
+
+const site = await serve();
+try {
+  for (const engine of [chromium, firefox, webkit]) {
+    const browser = await engine.launch();
+    try {
+      await check(browser, site.url);
+    } finally {
+      await browser.close();
+    }
+  }
+} finally {
+  await site.close();
+}

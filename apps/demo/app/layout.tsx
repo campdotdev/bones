@@ -1,31 +1,18 @@
 import type { Metadata } from "next";
-import { cookies, headers } from "next/headers";
-import { BonesDevTool } from "@/components/bones-devtool/bones-devtool";
-import "@camp.dev/bones/css";
+import { GeistSans } from "geist/font/sans";
 import "./globals.css";
+import "@camp.dev/bones/css";
+import "./examples.css";
 
 export const metadata: Metadata = {
-  title: "Bones Demo — Pokédex",
-  description: "Automatic skeleton loaders for any stack, powered by the PokeAPI.",
+  title: "Bones Playground",
+  description: "Compare CSS skeletons with loaded components across layouts and screen sizes.",
 };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const cookieStore = await cookies();
-  const headerStore = await headers();
-  const animate = cookieStore.get("bones-animate")?.value ?? "shimmer";
-  const isCompareFrame = headerStore.get("x-bones-compare") === "1";
-
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body
-        style={{
-          "--bone-animation":
-            animate === "none" ? "none" : animate === "pulse" ? "bone-pulse" : "bone-shimmer",
-        }}
-      >
-        {children}
-        {!isCompareFrame && <BonesDevTool />}
-      </body>
+    <html lang="en" className={GeistSans.className}>
+      <body>{children}</body>
     </html>
   );
 }

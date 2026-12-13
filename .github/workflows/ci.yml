@@ -128,6 +128,13 @@ jobs:
       - name: Build demo app
         run: vp run --filter bones-demo build
 
+      - name: Install playground browsers
+        working-directory: apps/demo
+        run: vp exec playwright install --with-deps chromium firefox webkit
+
+      - name: Test the production playground
+        run: vp run --filter bones-demo test:browser
+
   demo-test:
     name: "Demo: Test"
     runs-on: ubuntu-latest
