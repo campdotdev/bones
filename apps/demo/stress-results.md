@@ -1,6 +1,14 @@
 # Where Bones changes the layout
 
-## After the sizing and image fixes
+## Tailwind v4
+
+The production sweep covered 29 examples in Chromium 151, Firefox 153, and WebKit 26.5. Across 54,984 comparisons, no skeleton collapsed. **20 examples kept every measured position and size across all 563 default loading widths in all three engines.** These measurements compare the loading and loaded states. They do not capture movement between frames.
+
+**Width limits**, **Truncation**, and **Responsive grid** stayed stable. In **Flex sizing**, the `flex-1` columns stayed equal. The boundary between the `flex-auto` labels moved by up to 47px when the text arrived. All three rows kept their height.
+
+At 240px, `min-w-8` kept the count in the mixed row at 32px. Without a minimum, a wide `flex-auto` neighbor can take all the available space. Applying a minimum to every skeleton also widened `w-0` fields and caused overflow in tight rows. Set the minimum on the field that needs it.
+
+## Earlier sizing and image fixes
 
 The production sweep made 47,400 comparisons across Chromium, Firefox, and WebKit. **17 of 25 examples kept every measured position and size across all 563 loading widths in all three engines.** Profile and Cards joined the 15 stable examples from the original run.
 

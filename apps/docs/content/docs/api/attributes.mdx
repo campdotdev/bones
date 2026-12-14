@@ -45,7 +45,9 @@ A line count or width also marks a custom text field, such as a `div`. The block
 
 By default, a field returns to its natural height when text arrives or the region stops loading. A bare `data-bone-reserve` or a value of `true` keeps the minimum height on a field. On a `data-bones` region, it applies to fields with a line count in that region. A field can override the region with `data-bone-reserve="false"`. Nested regions have independent settings. Width and radius apply only while loading.
 
-Empty paragraphs and fields with `data-bone-lines` use `display: grid` to fill extra height with bars. Reserved plain text uses a grid row to keep the requested lines inside the padding and border. This works with `data-bone-lines` and `--bone-lines`. Fields with child elements keep their inline content together and use the field’s minimum height. These layout rules use the `bones` cascade layer. Unlayered component styles take precedence. See [how to reserve space](/styling#keep-nearby-content-in-place).
+Empty paragraphs and fields with `data-bone-lines` use `display: grid` to fill extra height with bars. Reserved plain text uses a grid row to keep the requested lines inside the padding and border. This works with `data-bone-lines` and `--bone-lines`. Fields with child elements keep their inline content together and use the field’s minimum height. See [how to reserve space](/styling#keep-nearby-content-in-place).
+
+Bones puts its layout defaults in the `theme.bones` cascade layer. With Tailwind v4’s standard layer order, component and utility styles take precedence whether you import Bones first or last. Unlayered styles also take precedence.
 
 ## CSS properties
 

@@ -82,6 +82,21 @@ Use a percentage for a bar that should scale with its field. When the badge size
 
 Keep short labels on one line with `white-space: nowrap`. For a value that should fill the remaining space, set `flex: 1` on that field.
 
+### Tailwind flex utilities
+
+Use `flex-1` on both fields for equal columns. Use `flex-auto` when each field should take its content width into account. With `flex-auto`, the columns can change width as the labels arrive.
+
+In a mixed row, a wide `flex-auto` label can leave a `flex-1` count with zero width. Give the count a minimum width so its bar stays visible. Let the label truncate when space runs out.
+
+```html
+<div class="flex gap-2" data-bones aria-busy="true">
+  <p class="min-w-8 flex-1"></p>
+  <p class="flex-auto truncate [--bone-width:10rem]"></p>
+</div>
+```
+
+If the label sits inside a flex item, put `min-w-0` on that wrapper and `truncate` on the label. This lets the wrapper shrink below the width of a long filename.
+
 ## Size only the skeleton
 
 Set `data-bone-width` and `data-bone-radius` on a field to change the bar. For browsers without typed `attr()`, use the matching CSS variables. These variables take precedence over attributes.

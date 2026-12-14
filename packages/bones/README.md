@@ -97,6 +97,8 @@ For plain text, reserved lines sit inside the field’s padding and borders. Rem
 
 In a flex row, a percentage bar gives a content-sized field an initial width of `8ch`. The bar can shrink with the field. Use a length such as `6ch` when you know roughly how wide the label will be.
 
+With Tailwind v4, a wide `flex-auto` label can leave a neighboring `flex-1` field with no room for its bar. Add a minimum width such as `min-w-8` to the field that needs to stay visible.
+
 Set `--bone-base`, `--bone-highlight`, `--bone-radius`, and `--bone-duration` on any ancestor. Choose `bone-shimmer`, `bone-pulse`, or `none` with `--bone-animation`. Bones stops animating under reduced motion and forced colors.
 
 ## Reuse a component with Suspense
