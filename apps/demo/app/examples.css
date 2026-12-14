@@ -117,13 +117,8 @@
     --bone-width: 5ch;
   }
   .growth {
-    --bone-width: 4ch;
+    --bone-width: 6ch;
   }
-}
-.growth:empty {
-  background: none;
-  color: var(--ink);
-  padding: 0;
 }
 .plot {
   width: 100%;
@@ -260,7 +255,6 @@
   width: 25%;
 }
 .orders [data-slot="badge"] {
-  min-block-size: calc(1lh + 6px);
   vertical-align: middle;
 }
 .orders :is(th, td):nth-child(2) {
@@ -313,9 +307,6 @@
     flex-direction: column;
     align-items: start;
     gap: 4px;
-  }
-  .growth {
-    min-height: 20px;
   }
   .sample :is(p, [data-slot="card-description"])[data-bone-lines="2"] {
     --bone-lines: 3;

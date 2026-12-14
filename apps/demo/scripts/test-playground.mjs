@@ -67,6 +67,22 @@ async function check(browser, url) {
     });
     assert(paint.count > 0, `No bars or blocks in ${title}`);
     assert.equal(paint.controls, 0, title);
+    if (hash === "#dashboard" || hash === "#badges") {
+      const selector = hash === "#dashboard" ? ".growth" : '[data-slot="badge"]';
+      const [loaded, loading] = await page.locator(".sample").evaluateAll(
+        (samples, selector) =>
+          samples.map((sample) =>
+            [...sample.querySelectorAll(selector)].map((badge) => ({
+              height: badge.offsetHeight,
+              background: getComputedStyle(badge).backgroundColor,
+              padding: getComputedStyle(badge).padding,
+            })),
+          ),
+        selector,
+      );
+      assert.ok(loaded.length > 0);
+      assert.deepEqual(loading, loaded, title + " badge styles");
+    }
     if (hash === "#article") {
       for (const [device, lines] of [
         ["Tablet", 3],
@@ -106,9 +122,9 @@ async function check(browser, url) {
           "inline-size",
           "attr(data-bone-width type(<length-percentage>))",
         );
-        return { actual: bar.borderRadius, expected: typed ? "2px" : "4px" };
+        return { actual: bar.clipPath, expected: typed ? "round 2px" : "round 4px" };
       });
-      assert.equal(actual, expected);
+      assert.ok(actual.includes(expected), actual);
     }
     if (hash === "#unmarked-slots") {
       const titles = await preview

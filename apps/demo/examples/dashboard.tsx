@@ -112,7 +112,7 @@ export function Dashboard({ state }: Props) {
               <span data-bone-width={i ? "4.3ch" : "5.8ch"}>
                 {partial && (i ? period.orders : period.revenue)}
               </span>
-              <span className="growth" data-bone-width="4ch">
+              <span className="growth" data-bone-width="6ch">
                 {partial && (
                   <>
                     <ArrowUpRight size={13} />

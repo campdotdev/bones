@@ -95,7 +95,25 @@ test("an in-flow inline bar respects percentage padding and stays inside a flex 
   expect(pill.offsetWidth).toBe(80);
   expect(pill.offsetHeight).toBe(56);
   expect(bar(pill).width).toBe("48px");
-  expect(parseFloat(bar(pill).height)).toBeLessThan(24);
+  expect(bar(pill).height).toBe("24px");
+});
+
+test("a thin bar takes up one line inside flex and grid badges", () => {
+  const root = mount(`<div style="display:flex;align-items:center">
+    <span style="display:inline-flex;align-items:center"></span>
+    <span style="display:inline-grid;place-items:center"></span>
+  </div>`);
+  for (const badge of root.querySelectorAll("span")) {
+    badge.style.padding = "2px 8px";
+    badge.style.border = "1px solid";
+    badge.style.font = "12px/16px sans-serif";
+    const loading = badge.getBoundingClientRect().height;
+    expect(bar(badge).height).toBe("16px");
+    expect(bar(badge).clipPath).toMatch(/^inset\([1-9]/);
+    badge.textContent = "Design";
+    expect(badge.offsetHeight).toBe(22);
+    expect(loading).toBeCloseTo(badge.getBoundingClientRect().height, 1);
+  }
 });
 
 test("paragraphs reserve one line per row with no lookup table or host size override", () => {
@@ -214,6 +232,7 @@ test("line counts keep the next field in place through partial data, completion 
   expect(bar(title).height).toBe("60px");
   expect(bar(title).width).toBe("320px");
   expect(bar(title).maskImage).toContain("gradient");
+  expect(bar(title).clipPath).toBe("none");
   title.textContent = "Short";
   for (const busy of ["true", "false", "true"]) {
     root.ariaBusy = busy;
@@ -302,7 +321,7 @@ test("width and radius size only the bar and CSS variables override attributes",
   const p = root.querySelector("p")!;
   const typed = CSS.supports("inline-size", "attr(data-bone-width type(<length-percentage>))");
   expect(bar(label).width).toBe(typed ? "48px" : bar(plain).width);
-  expect(bar(label).borderRadius).toBe(typed ? "2px" : "4px");
+  expect(bar(label).clipPath).toContain(typed ? "round 2px" : "round 4px");
   expect(bar(p).width).toBe(typed ? "240px" : "320px");
   label.dataset.boneWidth = "bad";
   expect(bar(label).width).toBe(bar(plain).width);
@@ -310,7 +329,7 @@ test("width and radius size only the bar and CSS variables override attributes",
   root.style.setProperty("--bone-width", "800px");
   root.style.setProperty("--bone-radius", "0px");
   expect(bar(p).width).toBe("320px");
-  expect(bar(label).borderRadius).toBe("0px");
+  expect(bar(label).clipPath).not.toMatch(/round [1-9]/);
   label.style.setProperty("--bone-width", "24px");
   expect(bar(label).width).toBe("24px");
   label.textContent = "Loaded";
