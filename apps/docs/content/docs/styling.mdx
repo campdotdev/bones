@@ -50,7 +50,37 @@ The badge shows a bar up to `6ch` wide. To keep the badge itself wide enough for
 }
 ```
 
-If the field uses `box-sizing: border-box`, padding and borders count toward its minimum height. Put them on a wrapper to reserve full lines for the text.
+For plain text, Bones reserves the lines inside the padding and border. A field with three 24px lines, 10px of padding, and a 1px border on each side takes 94px in both sizing models.
+
+If a field contains markup such as a link, Bones keeps the text and link in normal flow. If you set your own display mode or mix markup with text, put padding on a wrapper to keep the full line height available.
+
+## Fit a bar in a flex row
+
+Use a percentage for a bar that should scale with its field. When the badge sizes itself from the bar, Bones supplies an intrinsic width of `8ch`. The bar can still shrink below that width. A badge with a known width uses its own content area.
+
+```html
+<div class="status" data-bones aria-busy="true">
+  <span data-bone-lines="2" data-bone-reserve></span>
+  <span class="badge" data-bone-width="75%"></span>
+</div>
+```
+
+```css
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.status .badge {
+  display: inline-flex;
+  justify-content: center;
+  white-space: nowrap;
+}
+```
+
+Keep short labels on one line with `white-space: nowrap`. For a value that should fill the remaining space, set `flex: 1` on that field.
 
 ## Size only the skeleton
 
@@ -87,7 +117,29 @@ Give the wrapper a size and a shape. Insert the image when its source is availab
 }
 ```
 
-The block disappears when the wrapper gains a child. To wait for image decoding, insert the image after it has decoded.
+The block disappears when the wrapper gains a child. If the photo can arrive after the text, give the wrapper its own busy state. Keep the wrapper empty until the image decodes.
+
+```html
+<div class="avatar" data-bones data-bone="block" aria-busy="true"></div>
+```
+
+```js
+async function showAvatar(box, url, initials) {
+  const image = new Image(64, 64);
+  image.alt = "";
+  image.src = url;
+  try {
+    await image.decode();
+    box.replaceChildren(image);
+  } catch {
+    box.replaceChildren(initials);
+  } finally {
+    box.setAttribute("aria-busy", "false");
+  }
+}
+```
+
+For an example that also handles a changing URL, open **Media** in the playground. Select **Source** and choose **shared.tsx** to see `usePhoto`.
 
 ## Overlap an avatar and a cover
 

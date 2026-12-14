@@ -20,6 +20,10 @@ Open **Article** and switch between **Tablet** and **Mobile**. Here, the whole r
 
 Open **Typography** to inspect a percentage width and a custom bar radius. Browsers without typed `attr()` use the default width and radius. **Dashboard** uses CSS variables in those browsers to keep its metrics on one row.
 
+Open **Flex and grid** and set a custom width of 240px. The first row pairs a two-line field with a badge that sizes itself around a percentage bar. The labels below can still wrap onto a different row when the text arrives.
+
+Open **Type and spacing** to inspect a padded field that reserves two lines. In **Media**, each photo keeps its own busy state until it decodes. Select **Source** and choose **shared.tsx** to inspect the image handling.
+
 ## Run the checks
 
 From the repository root, run the unit tests and build the demo before running browser tests.
@@ -48,7 +52,7 @@ Read `summary` for each example's largest height change and vertical movement. T
 
 The standard run compares 15 widths for loading, partial data, loaded content, and refresh. It also checks automatic inference at those widths, then tests RTL, larger inherited text, and a custom tint in dark mode at three widths. The full sweep expands the configured loading pass to 563 widths, including 1024 and 1280px.
 
-The command fails on regressions such as collapsed bars, page overflow, or movement in Dashboard, Article, and Data table at default settings. It reports other differences for review. See the [stress test findings](stress-results.md) for known cases.
+The command fails on regressions such as collapsed bars, page overflow, or movement in Dashboard, Article, Data table, Profile, Cards, or the build status row at default settings. It reports other differences for review. See the [stress test findings](stress-results.md) for known cases.
 
 ## Add an example
 

@@ -68,6 +68,8 @@ Use `data-bone="text"` on other text fields, `data-bone="block"` on a sized box,
 }
 ```
 
+An image removes the skeleton as soon as it enters the DOM. If the photo loads separately, give its wrapper its own `data-bones` and `aria-busy`. Decode the image before inserting it. Clear the busy state on success or failure.
+
 Block skeletons use a solid background so overlapping shapes stay distinct. The default is the browser's `Canvas` color. For a custom card, set `--bone-surface` to the card's background color. Text bars still blend into their surroundings.
 
 ## Size text skeletons
@@ -91,7 +93,9 @@ Browsers without typed `attr()` support line counts from 1 through 6. They use o
 <time style="--bone-width: 12ch"></time>
 ```
 
-The same rule applies to `--bone-lines`. Remove `data-bone-reserve` to let the paragraph shrink after loading.
+For plain text, reserved lines sit inside the field’s padding and borders. Remove `data-bone-reserve` to let the paragraph shrink after loading.
+
+In a flex row, a percentage bar gives a content-sized field an initial width of `8ch`. The bar can shrink with the field. Use a length such as `6ch` when you know roughly how wide the label will be.
 
 Set `--bone-base`, `--bone-highlight`, `--bone-radius`, and `--bone-duration` on any ancestor. Choose `bone-shimmer`, `bone-pulse`, or `none` with `--bone-animation`. Bones stops animating under reduced motion and forced colors.
 

@@ -45,7 +45,7 @@ A line count or width also marks a custom text field, such as a `div`. The block
 
 By default, a field returns to its natural height when text arrives or the region stops loading. A bare `data-bone-reserve` or a value of `true` keeps the minimum height on a field. On a `data-bones` region, it applies to fields with a line count in that region. A field can override the region with `data-bone-reserve="false"`. Nested regions have independent settings. Width and radius apply only while loading.
 
-Empty paragraphs and fields with `data-bone-lines` use `display: grid` to fill extra height with bars. Reserved fields with `data-bone-lines` default to block layout after loading. These layout rules use the `bones` cascade layer. Unlayered component styles take precedence. See [how to reserve space](/styling#keep-nearby-content-in-place).
+Empty paragraphs and fields with `data-bone-lines` use `display: grid` to fill extra height with bars. Reserved plain text uses a grid row to keep the requested lines inside the padding and border. This works with `data-bone-lines` and `--bone-lines`. Fields with child elements keep their inline content together and use the field’s minimum height. These layout rules use the `bones` cascade layer. Unlayered component styles take precedence. See [how to reserve space](/styling#keep-nearby-content-in-place).
 
 ## CSS properties
 
@@ -59,6 +59,8 @@ Empty paragraphs and fields with `data-bone-lines` use `display: grid` to fill e
 | `--bone-radius`    | `4px`                                                        | Radius of the bar ends or a block with `data-bone-radius`.             |
 | `--bone-animation` | `bone-shimmer`                                               | Animation name. Other choices are `bone-pulse` and `none`.             |
 | `--bone-duration`  | `1.5s`                                                       | Duration of one cycle                                                  |
+
+In a content-sized flex item, a percentage bar contributes `8ch` to intrinsic sizing. This lets the parent measure the bar before it has a width. The bar can shrink to fit a narrower parent.
 
 These properties inherit and override the matching sizing attributes. A nested region has an independent busy state and inherits its parent’s theme.
 
