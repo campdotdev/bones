@@ -30,7 +30,8 @@ export function FlexSizing({ state }: Props) {
             {partial && "12"}
           </p>
           <p
-            className="flex-auto truncate rounded-lg bg-muted px-3 py-2 [--bone-width:24ch]"
+            className="flex-auto truncate rounded-lg bg-muted px-3 py-2"
+            data-bone-width="24ch"
             data-check="Queue"
           >
             {ready && "Waiting for approval"}
@@ -57,7 +58,8 @@ export function WidthLimits({ state }: Props) {
       <section className="space-y-2">
         <h3>Maximum width</h3>
         <p
-          className="w-full max-w-56 truncate rounded-lg bg-muted px-3 py-2 [--bone-width:75%]"
+          className="w-full max-w-56 truncate rounded-lg bg-muted px-3 py-2"
+          data-bone-width="75%"
           data-check="Capped width"
         >
           {ready && "Component library"}
@@ -95,7 +97,9 @@ export function Truncation({ state }: Props) {
           </div>
           <div className="min-w-0 flex-1">
             <p className="truncate font-medium">{partial && name}</p>
-            <p className="muted truncate text-xs [--bone-width:70%]">{ready && detail}</p>
+            <p className="muted truncate text-xs" data-bone-width="70%">
+              {ready && detail}
+            </p>
           </div>
           <span className="muted w-12 shrink-0 text-end text-xs">{ready && size}</span>
         </div>
@@ -120,7 +124,10 @@ export function ResponsiveGrid({ state }: Props) {
         {metrics.map(([label, value], i) => (
           <div key={label} className="rounded-xl border bg-card p-4" data-check={label}>
             <div className="muted text-xs font-medium">{label}</div>
-            <p className="mt-2 w-full truncate text-xl font-semibold tabular-nums [--bone-width:70%]">
+            <p
+              className="mt-2 w-full truncate text-xl font-semibold tabular-nums"
+              data-bone-width="70%"
+            >
               {(ready || (partial && i < 2)) && value}
             </p>
           </div>

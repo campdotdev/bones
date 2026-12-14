@@ -4,7 +4,18 @@ import { serve } from "./serve.mjs";
 
 // Check the generated Tailwind utilities in both the reference and live panes.
 // The frame, not the browser viewport, controls the grid breakpoints.
-async function checkTailwind(page, hash) {
+async function checkTailwind(page, hash, expectedWidth) {
+  const field = page.locator(".layers p[data-bone-width]").first();
+  assert.equal(await field.getAttribute("data-bone-width"), expectedWidth, hash);
+  if (expectedWidth.endsWith("%")) {
+    const fraction = await field.evaluate((el) => {
+      const style = getComputedStyle(el);
+      const available =
+        el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      return parseFloat(getComputedStyle(el, "::before").width) / available;
+    });
+    assert.ok(Math.abs(fraction - parseFloat(expectedWidth) / 100) < 0.01, hash);
+  }
   const dimensions = await page.locator(".frame").evaluateAll((frames, hash) => {
     return frames.map((frame) => {
       const at = (width) => {
@@ -88,10 +99,15 @@ async function check(browser, url) {
     .locator('nav[aria-label="Examples"] a')
     .evaluateAll((links) => links.map((a) => [a.hash, a.textContent]));
   assert.ok(cases.length >= 29);
-  const tailwind = ["#flex-sizing", "#width-limits", "#truncation", "#responsive-grid"];
+  const tailwind = {
+    "#flex-sizing": "24ch",
+    "#width-limits": "75%",
+    "#truncation": "70%",
+    "#responsive-grid": "70%",
+  };
   assert.deepEqual(
-    cases.filter(([hash]) => tailwind.includes(hash)).map(([hash]) => hash),
-    tailwind,
+    cases.filter(([hash]) => tailwind[hash]).map(([hash]) => hash),
+    Object.keys(tailwind),
   );
   for (const [hash, title] of cases) {
     await page.evaluate((hash) => {
@@ -125,7 +141,7 @@ async function check(browser, url) {
     });
     assert(paint.count > 0, `No bars or blocks in ${title}`);
     assert.equal(paint.controls, 0, title);
-    if (tailwind.includes(hash)) await checkTailwind(page, hash);
+    if (tailwind[hash]) await checkTailwind(page, hash, tailwind[hash]);
     if (hash === "#dashboard" || hash === "#badges") {
       const selector = hash === "#dashboard" ? ".growth" : '[data-slot="badge"]';
       const [loaded, loading] = await page.locator(".sample").evaluateAll(
@@ -180,7 +196,7 @@ async function check(browser, url) {
       assert.equal(await page.locator(".sample").count(), 1);
       const file = page.locator(".source-panel > .source .file");
       await file.locator(".bone-line").first().waitFor();
-      assert.match(await file.locator(".bone-line").first().textContent(), /--bone-width:75%/);
+      assert.match(await file.locator(".bone-line").first().textContent(), /data-bone-width="75%"/);
       assert.equal(await file.locator("code").textContent(), component);
       // Exercise the real copy button without writing to the system clipboard.
       await page.evaluate(() => {

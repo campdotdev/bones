@@ -112,7 +112,7 @@
   padding: 0 6px;
   border-radius: 6px;
 }
-/* Keep metric badges and profile counts on their rows without typed attr(). */
+/* Preserve layout and the Tailwind width examples without typed attr(). */
 @supports not (inline-size: attr(data-bone-width type(<length-percentage>))) {
   .metric {
     --bone-width: 5ch;
@@ -122,6 +122,15 @@
   }
   .profile strong > span {
     --bone-width: 3ch;
+  }
+  .sample p[data-bone-width="24ch"] {
+    --bone-width: 24ch;
+  }
+  .sample p[data-bone-width="75%"] {
+    --bone-width: 75%;
+  }
+  .sample p[data-bone-width="70%"] {
+    --bone-width: 70%;
   }
 }
 .plot {
