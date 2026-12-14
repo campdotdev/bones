@@ -15,7 +15,7 @@ function ProfileCard({ user, loading }) {
   return (
     <article data-bones aria-busy={loading}>
       <h2>{user?.name}</h2>
-      <p className="bio">{user?.bio}</p>
+      <p data-bone-lines="3">{user?.bio}</p>
       <button>Follow</button>
     </article>
   );
@@ -35,7 +35,7 @@ Without a bundler, link the stylesheet in the document head.
 ```html
 <article data-bones aria-busy="true">
   <h2></h2>
-  <p class="bio"></p>
+  <p data-bone-lines="3"></p>
   <span>Joined</span>
   <time></time>
 </article>
@@ -66,19 +66,28 @@ Use `data-bone="text"` on other text fields, `data-bone="block"` on a sized box,
   border-radius: 50%;
   overflow: hidden;
 }
-
-.bio {
-  min-block-size: 3lh;
-}
-
-h2 {
-  --bone-width: min(14ch, 90%);
-}
 ```
 
-To keep the next element in place, reserve space on the field itself. Here, `3lh` gives the biography at least three lines in both states. Bones fills the empty paragraph with bars. Longer text can still expand it.
+## Size text skeletons
 
-For a loading-only estimate, use `--bone-lines: 3` on a paragraph or `--bone-width: 6ch` on a short label. These settings stop affecting the field as soon as it has content.
+```html
+<article data-bones aria-busy="true">
+  <h2 data-bone-lines="2"></h2>
+  <p data-bone-lines="3"></p>
+  <time data-bone-width="12ch" data-bone-radius="2px"></time>
+</article>
+```
+
+`data-bone-lines` reserves a minimum height in the field's own line units. The heading keeps two lines of space after the title arrives. Longer titles can still wrap. Width and radius affect only the skeleton.
+
+Browsers without typed `attr()` support line counts from 1 through 6. They use one line for larger counts and the default bar width and radius. CSS variables override attributes in every browser that supports Bones.
+
+```html
+<p data-bone-lines style="--bone-lines: 8"></p>
+<time style="--bone-width: 12ch"></time>
+```
+
+For a loading-only estimate, set `--bone-lines` on a paragraph without `data-bone-lines`. The paragraph can shrink when the text arrives.
 
 Set `--bone-base`, `--bone-highlight`, `--bone-radius`, and `--bone-duration` on any ancestor. Choose `bone-shimmer`, `bone-pulse`, or `none` with `--bone-animation`. Bones stops animating under reduced motion and forced colors.
 
@@ -111,8 +120,8 @@ Add `data-bones` beside `aria-busy`. Remove placeholder text and transparent ima
 | ------------------------------------- | ------------------------------------------------------------------- |
 | `data-bones-type="text"` or `"block"` | `data-bone="text"` or `"block"`                                     |
 | `data-bones-auto="off"`               | `data-bone="off"` to exclude the subtree, including explicit fields |
-| `data-bones-length="9"`               | `--bone-width: 9ch`                                                 |
-| `data-bones-lines="3"`                | `--bone-lines: 3` on a paragraph                                    |
+| `data-bones-length="9"`               | `data-bone-width="9ch"`                                             |
+| `data-bones-lines="3"`                | `data-bone-lines="3"` to keep the space after loading               |
 | `data-bones-animate="pulse"`          | `--bone-animation: bone-pulse`                                      |
 
 See the [examples](apps/docs/content/docs/examples.mdx) and [attribute reference](apps/docs/content/docs/api/attributes.mdx).

@@ -12,6 +12,12 @@ Run `vp install` and `vp run demo` from the repository root. Open the local URL 
 
 Use **All integrations** to filter by how much markup an example needs. **Unsupported** examples deliberately include a case the stylesheet cannot infer. Try **Unmarked slots** to compare two versions of a shadcn card.
 
+## Check skeleton sizing
+
+Open **Article** and switch between **Tablet** and **Mobile**. The headline keeps two lines of space. Below 390px, a container query changes the paragraph minimum from three lines to five. Check **Layout changes** to see whether the headline or the next paragraph moved.
+
+Open **Typography** to inspect a percentage width and a custom bar radius. Browsers without typed `attr()` use the default width and radius. **Dashboard** uses CSS variables in those browsers to keep its metrics on one row.
+
 ## Run the checks
 
 From the repository root, run the unit tests and build the demo before running browser tests.

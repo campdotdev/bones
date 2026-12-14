@@ -32,21 +32,31 @@ Bones checks `:empty` on each field. Text, including spaces and line breaks, and
 
 Text bars use the field's `::before`. A block marker takes precedence on a text element. Images and controls get no automatic placeholders. Buttons, selects, textareas, status messages, and elements with `aria-hidden="true"` stop inference in the surrounding region.
 
-An empty paragraph uses `display: grid` in the `bones` cascade layer to stretch its bars over the available height. An unlayered `display` rule takes precedence and can prevent the bars from stretching. See [how to reserve space](/styling#keep-nearby-content-in-place).
+## Sizing attributes
+
+| Attribute          | Value                              | Effect                                                                                         |
+| ------------------ | ---------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `data-bone-lines`  | Positive integer                   | Reserves a minimum number of lines during and after loading. Empty fields show a bar per line. |
+| `data-bone-width`  | Length or percentage               | Sets the width of the bars while loading.                                                      |
+| `data-bone-radius` | Length, or a percentage on a block | Sets the corner radius while loading. Blocks keep their own corners unless marked.             |
+
+A line count or width also marks a custom text field, such as a `div`. The block marker takes precedence over both. An empty or invalid line count defaults to one. The minimum never clips longer text.
+
+A field with `data-bone-lines` defaults to block layout. Empty paragraphs and fields with a line count use `display: grid` to fill extra height with bars. These layout rules use the `bones` cascade layer. Unlayered component styles take precedence. See [how to reserve space](/styling#keep-nearby-content-in-place).
 
 ## CSS properties
 
-| Property           | Default                           | Effect                                                                   |
-| ------------------ | --------------------------------- | ------------------------------------------------------------------------ |
-| `--bone-width`     | `8ch`, or `100%` for paragraphs   | Width of the bar, capped by available space                              |
-| `--bone-lines`     | `1`                               | Minimum line count for an empty paragraph. Use a positive integer.       |
-| `--bone-base`      | Current text color at 15% opacity | Fill color                                                               |
-| `--bone-highlight` | Current text color at 7% opacity  | Shimmer highlight                                                        |
-| `--bone-radius`    | `4px`                             | Radius of the text bar ends. Use a length such as `0px` for square ends. |
-| `--bone-animation` | `bone-shimmer`                    | Animation name. Other choices are `bone-pulse` and `none`.               |
-| `--bone-duration`  | `1.5s`                            | Duration of one cycle                                                    |
+| Property           | Default                                                      | Effect                                                                                                  |
+| ------------------ | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `--bone-width`     | `8ch`, or `100%` for paragraphs and fields with a line count | Width of the bar, capped by available space                                                             |
+| `--bone-lines`     | `1`                                                          | Overrides the reserved line count. On a paragraph without `data-bone-lines`, affects only the skeleton. |
+| `--bone-base`      | Current text color at 15% opacity                            | Fill color                                                                                              |
+| `--bone-highlight` | Current text color at 7% opacity                             | Shimmer highlight                                                                                       |
+| `--bone-radius`    | `4px`                                                        | Radius of the bar ends or a block with `data-bone-radius`.                                              |
+| `--bone-animation` | `bone-shimmer`                                               | Animation name. Other choices are `bone-pulse` and `none`.                                              |
+| `--bone-duration`  | `1.5s`                                                       | Duration of one cycle                                                                                   |
 
-These properties inherit. A nested region has an independent busy state and inherits its parent’s theme.
+These properties inherit and override the matching sizing attributes. A nested region has an independent busy state and inherits its parent’s theme.
 
 ## Accessibility
 
@@ -55,3 +65,5 @@ Bones leaves focus and interaction under application control. The `aria-busy` at
 ## Browser support
 
 The stylesheet uses CSS `@scope`, nesting, `lh`, `color-mix()`, and masks. Browsers without `@scope` show the page without skeletons.
+
+Browsers without [typed `attr()`](https://caniuse.com/css3-attr) support the exact attribute values `1` through `6` for `data-bone-lines`. Other counts fall back to one. Width and radius use their defaults. CSS variables work in both cases. A bare `data-bone-lines` with `--bone-lines: 8` reserves eight lines in every browser that supports Bones.

@@ -16,12 +16,10 @@
 }
 .card h3 {
   font-weight: 600;
-  --bone-width: 11ch;
 }
 .card span {
   color: var(--fd-color-muted-foreground);
   font-size: 0.875rem;
-  --bone-width: 14ch;
 }
 .preview button {
   margin-top: 1rem;

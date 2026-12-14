@@ -11,8 +11,8 @@ function ProfileCard({ profile }: { profile?: typeof user }) {
       <div className={styles.avatar} data-bone="block">
         {profile && <img src={profile.photo} alt="" width={72} height={72} />}
       </div>
-      <h3>{profile?.name}</h3>
-      <span>{profile?.role}</span>
+      <h3 data-bone-width="11ch">{profile?.name}</h3>
+      <span data-bone-width="14ch">{profile?.role}</span>
     </article>
   );
 }

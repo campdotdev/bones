@@ -5,23 +5,33 @@ description: Fit bars to your typography and customize motion and color.
 
 ## Keep nearby content in place
 
-Reserve space on the component so it keeps the same minimum size while loading and after the data arrives. Choose a size that fits typical values. Longer text can still expand the field.
+Set `data-bone-lines` to the number of lines you expect. The field keeps that minimum height after loading. Longer text can still wrap.
+
+```html
+<article class="profile" data-bones aria-busy="true">
+  <h2 data-bone-lines="2"></h2>
+  <p data-bone-lines="3"></p>
+  <span class="badge" data-bone-width="6ch"></span>
+</article>
+```
+
+To reserve fewer lines on a wide card, override the count with `--bone-lines`. The override applies to both the bars and the loaded paragraph.
 
 ```css
 .profile {
   container-type: inline-size;
 }
 
-.profile .bio {
-  min-block-size: 3lh;
-}
-
 @container (min-width: 30rem) {
-  .profile .bio {
-    min-block-size: 2lh;
+  .profile p {
+    --bone-lines: 2;
   }
 }
+```
 
+The badge shows a bar up to `6ch` wide. To keep the badge itself wide enough for a short label, set a minimum width.
+
+```css
 .profile .badge {
   display: inline-block;
   min-inline-size: 8ch;
@@ -29,23 +39,23 @@ Reserve space on the component so it keeps the same minimum size while loading a
 }
 ```
 
-The paragraph shows three bars on a narrow card and two on a wide one. Each bar occupies one line of the paragraph’s own text. Bones fills the space inside the padding. The badge keeps its width even when a short label arrives.
+If the field uses `box-sizing: border-box`, padding and borders count toward its minimum height. Put them on a wrapper to reserve full lines for the text.
 
 ## Size only the skeleton
 
-If the field can shrink when the data arrives, set a loading estimate on the field.
+Set `data-bone-width` and `data-bone-radius` on a field to change the bar. For browsers without typed `attr()`, use the matching CSS variables. These variables take precedence over attributes.
 
-```css
-.profile h2 {
-  --bone-width: min(14ch, 90%);
-}
-
-.profile .bio {
-  --bone-lines: 3;
-}
+```html
+<h2 data-bone-width="70%" data-bone-radius="2px"></h2>
+<h2 style="--bone-width: 70%; --bone-radius: 2px"></h2>
 ```
 
-`--bone-lines` sets the minimum number of bars in an empty paragraph. If the paragraph reserves more space, the bars fill it. Use `--bone-width` for a bar narrower than the default `8ch`, such as a three-digit count.
+To let a paragraph shrink after loading, set `--bone-lines` without the attribute. The first paragraph below can shrink to one line. The second keeps at least three.
+
+```html
+<p style="--bone-lines: 3"></p>
+<p data-bone-lines="3"></p>
+```
 
 ## Reserve space for media
 
