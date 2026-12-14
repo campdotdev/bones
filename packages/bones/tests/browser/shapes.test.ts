@@ -137,13 +137,41 @@ test("a block paints its own shape only until a child arrives", () => {
   const box = root.querySelector("div")!;
   expect(box.offsetHeight).toBe(64);
   expect(getComputedStyle(box).borderRadius).toBe("50%");
-  expectColor(getComputedStyle(box).backgroundColor, [0, 0, 0, 0.15]);
+  const surface = document.createElement("div");
+  surface.style.backgroundColor = "Canvas";
+  root.append(surface);
+  expect(getComputedStyle(box).backgroundColor).toBe(getComputedStyle(surface).backgroundColor);
+  expect(getComputedStyle(box).backgroundImage).toContain("linear-gradient");
   expect(bar(box).content).toBe("none");
   const img = new Image(64, 64);
   box.append(img);
   expect(getComputedStyle(box).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+  expect(getComputedStyle(box).backgroundImage).toBe("none");
   expect(getComputedStyle(img).objectPosition).toBe("50% 50%");
   expect(getComputedStyle(img).visibility).toBe("visible");
+});
+
+test("only blocks back translucent fills with the surface, including during pulse", () => {
+  const root = mount(`<div data-bone="block"></div><span style="--bone-animation:none"></span>`);
+  root.style.setProperty("--bone-surface", "rgb(39, 42, 53)");
+  root.style.setProperty("--bone-base", "rgb(20 80 160 / 40%)");
+  const box = root.querySelector("div")!;
+  const style = getComputedStyle(box);
+  expectColor(bar(root.querySelector("span")!).backgroundColor, [20, 80, 160, 0.4]);
+  for (const animation of ["bone-shimmer", "bone-pulse", "none"]) {
+    box.style.setProperty("--bone-animation", animation);
+    expect(style.animationName).toBe(animation);
+    if (animation !== "none") {
+      const [effect] = box.getAnimations();
+      effect.pause();
+      effect.currentTime = 750;
+    }
+    expectColor(style.backgroundColor, [39, 42, 53, 1]);
+    expect(style.opacity).toBe("1");
+    expect(style.backgroundImage).toContain("linear-gradient");
+  }
+  box.style.setProperty("--bone-surface", "transparent");
+  expectColor(style.backgroundColor, [0, 0, 0, 0]);
 });
 
 test("bars inherit local color, theme overrides, and motion settings", () => {

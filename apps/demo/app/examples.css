@@ -1,5 +1,6 @@
 /* These are the application styles for both previews. */
 .sample {
+  --bone-surface: var(--paper);
   font-size: 14px;
   line-height: 1.5;
   overflow-wrap: anywhere;

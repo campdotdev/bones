@@ -1,3 +1,10 @@
+/* Pulse the fill independently of the block's backing color and outline. */
+@property --bones-fill {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
 /* Each region owns its loading state and its reservation policy. */
 @scope ([data-bones]:not([data-bone="off"], [data-bone="off"] *, button, select, textarea, [role="status"], [aria-hidden="true"])) to ([data-bones], [data-bone="off"], button, select, textarea, [role="status"], [aria-hidden="true"]) {
   /* Keep the attributes on :scope. Firefox can otherwise share generated
@@ -67,9 +74,16 @@
         &:not([data-bone="block"])::before,
         &[data-bone="block"] {
           --bones-color: var(--bone-base, color-mix(in srgb, currentColor 15%, transparent));
-          background: var(--bones-color);
+          --bones-fill: var(--bones-color);
+          background: var(--bones-fill);
           animation: var(--bone-animation, bone-shimmer) var(--bone-duration, 1.5s) ease-in-out
             infinite;
+
+          /* Only blocks need a backing layer. Text bars blend into their host. */
+          &:where([data-bone="block"]) {
+            --bones-surface: var(--bone-surface, Canvas);
+            background: linear-gradient(var(--bones-fill) 0 0) var(--bones-surface);
+          }
 
           @media (prefers-reduced-motion: reduce) {
             animation: none;
@@ -155,7 +169,7 @@
 @keyframes bone-shimmer {
   from,
   to {
-    background-color: transparent;
+    background-color: var(--bones-surface, transparent);
     background-image: linear-gradient(
       90deg,
       var(--bones-color) 25%,
@@ -174,6 +188,6 @@
 
 @keyframes bone-pulse {
   50% {
-    opacity: 0.5;
+    --bones-fill: color-mix(in srgb, var(--bones-color) 50%, transparent);
   }
 }

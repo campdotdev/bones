@@ -83,6 +83,26 @@ async function check(browser, url) {
       assert.ok(loaded.length > 0);
       assert.deepEqual(loading, loaded, title + " badge styles");
     }
+    if (hash === "#profile") {
+      const avatar = preview.locator('[data-slot="avatar"]');
+      for (const theme of ["Light", "Dark"]) {
+        if (theme === "Dark") await button("Dark mode").click();
+        const { surface, backing, overlap, height } = await avatar.evaluate((node) => {
+          const card = node.closest(".profile");
+          const cover = card.querySelector(".photo").getBoundingClientRect();
+          const box = node.getBoundingClientRect();
+          return {
+            surface: getComputedStyle(card).backgroundColor,
+            backing: getComputedStyle(node).backgroundColor,
+            overlap: cover.bottom - box.top,
+            height: box.height,
+          };
+        });
+        assert.ok(overlap > 0 && overlap < height, "The avatar straddles the cover edge");
+        assert.equal(backing, surface, theme + " avatar backing");
+      }
+      await button("Light mode").click();
+    }
     if (hash === "#social-feed") {
       await button("Tablet").click();
       const [loaded, loading] = await page
