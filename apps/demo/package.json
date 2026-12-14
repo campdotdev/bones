@@ -8,7 +8,8 @@
     "start": "next start",
     "check": "tsc --noEmit",
     "test": "vp test",
-    "test:browser": "node scripts/test-playground.mjs"
+    "test:browser": "node scripts/test-playground.mjs",
+    "test:stress": "node scripts/stress.mjs"
   },
   "dependencies": {
     "@camp.dev/bones": "workspace:*",

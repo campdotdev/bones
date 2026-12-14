@@ -1,25 +1,6 @@
 import assert from "node:assert/strict";
-import { createServer } from "node:http";
-import { once } from "node:events";
-import next from "next";
 import { chromium, firefox, webkit } from "playwright";
-
-// Exercise the production CSS, including Tailwind's reset and generated classes.
-async function serve() {
-  if (process.env.PLAYGROUND_URL) return { url: process.env.PLAYGROUND_URL, close() {} };
-  const app = next({ dev: false });
-  await app.prepare();
-  const server = createServer(app.getRequestHandler());
-  server.listen(0, "127.0.0.1");
-  await once(server, "listening");
-  return {
-    url: `http://127.0.0.1:${server.address().port}`,
-    async close() {
-      server.close();
-      await app.close();
-    },
-  };
-}
+import { serve } from "./serve.mjs";
 
 async function check(browser, url) {
   const page = await browser.newPage({ viewport: { width: 1360, height: 900 } });
