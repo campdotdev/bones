@@ -40,6 +40,7 @@ export type Example = {
   group: (typeof groups)[number];
   icon: LucideIcon;
   level: Level;
+  reserve?: boolean;
   note: string;
   file: FileName;
   component: keyof typeof examples;
@@ -52,6 +53,7 @@ function example(
   component: Example["component"],
   level: Level,
   note: string,
+  options: Pick<Example, "reserve"> = {},
 ): Example {
   return {
     id: name.toLowerCase().replaceAll(" ", "-"),
@@ -59,6 +61,7 @@ function example(
     group: file === "components" ? groups[1] : file === "edge-cases" ? groups[2] : groups[0],
     icon,
     component,
+    ...options,
     render: examples[component],
     level,
     note,
@@ -88,7 +91,7 @@ export const catalog = [
     MessagesSquare,
     "Feed",
     "Configured",
-    "The caption shows two bars while loading, then takes only the space its text needs. Try a wide preview.",
+    "The caption uses data-bone-lines alone. Try a wide preview to see two bars give way to one line of text.",
   ),
   example(
     "layouts",
@@ -120,7 +123,8 @@ export const catalog = [
     Newspaper,
     "Article",
     "Configured",
-    "The headline reserves two lines. Narrow the preview below 390px to see the paragraphs reserve five lines instead of three.",
+    "The region uses data-bone-reserve. The headline keeps two lines and the paragraphs keep three, or five below 390px.",
+    { reserve: true },
   ),
   example(
     "layouts",
@@ -136,7 +140,7 @@ export const catalog = [
     Type,
     "Typography",
     "Configured",
-    "The heading sets a bar width and corner radius. The paragraph keeps its reserved lines after the text arrives.",
+    "Only the paragraph uses data-bone-reserve. Its minimum height stays in place when the text arrives.",
   ),
   example(
     "components",

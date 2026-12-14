@@ -97,6 +97,13 @@ async function check(browser, url) {
       await button("Responsive").click();
     }
     if (hash === "#article") {
+      assert.equal(await preview.getAttribute("data-bone-reserve"), "true");
+      await button("Source").click();
+      assert.match(
+        await page.locator(".source code").first().innerText(),
+        /data-bones data-bone-reserve/,
+      );
+      await page.keyboard.press("Escape");
       for (const [device, lines] of [
         ["Tablet", 3],
         ["Mobile", 5],
@@ -135,9 +142,18 @@ async function check(browser, url) {
           "inline-size",
           "attr(data-bone-width type(<length-percentage>))",
         );
-        return { actual: bar.clipPath, expected: typed ? "round 2px" : "round 4px" };
+        // Each rounded end of the mask spans twice the requested radius.
+        return { actual: bar.maskSize, expected: typed ? ", 4px " : ", 8px " };
       });
       assert.ok(actual.includes(expected), actual);
+      await button("Tablet").click();
+      const paragraphs = await page
+        .locator(".sample .example-card > p")
+        .evaluateAll((nodes) =>
+          nodes.map((p) => p.offsetHeight / parseFloat(getComputedStyle(p).lineHeight)),
+        );
+      assert.deepEqual(paragraphs, [3, 3], "The paragraph reserves three lines in both panes");
+      await button("Responsive").click();
     }
     if (hash === "#unmarked-slots") {
       const titles = await preview

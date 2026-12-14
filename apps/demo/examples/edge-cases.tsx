@@ -178,7 +178,7 @@ export function Density({ state }: Props) {
           "This paragraph fits two compact lines. Its border and padding take up part of its minimum height."}
       </p>
       <h3 data-check="Large heading">Large type</h3>
-      <p className="large" data-bone-lines="3">
+      <p className="large" data-bone-lines="3" data-bone-reserve>
         {ready &&
           "This longer paragraph can grow beyond its three reserved lines as the available width changes."}
       </p>

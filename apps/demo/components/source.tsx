@@ -30,7 +30,7 @@ export function Source({
         ? file.slice(start, end + 2)
         : file
       : sources[tab];
-  const wrapper = `import "@camp.dev/bones/css";\n\nconst busy = ["Loading", "Partial", "Refreshing"].includes(state);\n\n<div data-bones aria-busy={busy}>\n  <${component} state={state} />\n</div>`;
+  const wrapper = `import "@camp.dev/bones/css";\n\nconst busy = ["Loading", "Partial", "Refreshing"].includes(state);\n\n<div data-bones${example.reserve ? " data-bone-reserve" : ""} aria-busy={busy}>\n  <${component} state={state} />\n</div>`;
   return (
     <dialog
       className="source"

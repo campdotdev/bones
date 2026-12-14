@@ -68,7 +68,7 @@ export function Feed({ state }: Props) {
         person={partial ? people[0] : undefined}
         detail={partial ? "Yesterday at 4:38 PM" : undefined}
       />
-      <p style={{ "--bone-lines": 2 }}>
+      <p data-bone-lines="2">
         {partial &&
           "Out of office for a few days. A quiet morning on the lake before the next leg of the trip."}
       </p>
@@ -162,7 +162,7 @@ export function Profile({ state }: Props) {
         <h2>{partial && people[0].name}</h2>
         <span className="muted">{partial && "@olivia"}</span>
       </div>
-      <p data-bone-lines="2">
+      <p data-bone-lines="2" data-bone-reserve>
         {ready &&
           "Designer and photographer based in Lisbon. Keeping a field journal of quiet places."}
       </p>

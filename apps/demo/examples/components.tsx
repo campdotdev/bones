@@ -13,7 +13,7 @@ export function Typography({ state }: Props) {
         {partial && "Designing for real data"}
       </h2>
       <time className="muted">{partial && "Apr 18, 2026"}</time>
-      <p data-bone-lines="3">
+      <p data-bone-lines="3" data-bone-reserve>
         {ready &&
           "Set aside enough space for the most common length. Leave the paragraph free to grow if a translation needs another line."}
       </p>
@@ -65,7 +65,7 @@ export function Cards({ state }: Props) {
     <Card>
       <CardHeader>
         <CardTitle data-bone="text">{partial && "Component library"}</CardTitle>
-        <CardDescription data-bone-lines="2">
+        <CardDescription data-bone-lines="2" data-bone-reserve>
           {ready && "Your shared components, typography, and color tokens are ready for review."}
         </CardDescription>
       </CardHeader>

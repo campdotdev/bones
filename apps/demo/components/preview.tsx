@@ -19,7 +19,7 @@ export function Sample({
   const Component = example.render;
   const busy = state === "Loading" || state === "Partial" || state === "Refreshing";
   return (
-    <div className="sample" data-bones aria-busy={busy}>
+    <div className="sample" data-bones data-bone-reserve={example.reserve} aria-busy={busy}>
       {state === "Error" || state === "Empty" ? (
         <div className="example-card notice" role="status">
           {state === "Error" ? <CircleAlert /> : <Inbox />}
