@@ -1,10 +1,60 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, test, vi } from "vite-plus/test";
+import { Photo, Portrait, people } from "@/examples/shared";
 import { catalog, groups } from "@/lib/catalog";
 import { measure } from "@/lib/measure";
 import { Sample } from "./preview";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+function controlImages() {
+  const requests: ReturnType<typeof Promise.withResolvers<void>>[] = [];
+  vi.stubGlobal(
+    "Image",
+    class {
+      decode() {
+        const request = Promise.withResolvers<void>();
+        requests.push(request);
+        return request.promise;
+      }
+    },
+  );
+  return requests;
+}
+
+test("only the current image can fill its block and failed images release the busy state", async () => {
+  const requests = controlImages();
+  const { container, rerender } = render(<Photo src="lake" alt="Lake" />);
+  const box = container.firstElementChild!;
+  expect(box.matches('[data-bones][aria-busy="true"]:empty')).toBe(true);
+  rerender(<Photo src="mountains" alt="Peak" />);
+  await act(async () => requests[0].resolve());
+  expect(box.matches('[aria-busy="true"]:empty')).toBe(true);
+  await act(async () => requests[1].resolve());
+  expect(screen.getByAltText("Peak").getAttribute("src")).toBe("/photos/mountains.webp");
+  expect(box.getAttribute("aria-busy")).toBe("false");
+  rerender(<Photo src="missing" alt="Lost" />);
+  await act(async () => requests[2].reject(new Error("bad image")));
+  expect(box.textContent).toContain("Lost");
+  expect(box.getAttribute("aria-busy")).toBe("false");
+  rerender(<Photo alt="Loading" />);
+  expect(box.matches(":empty:not([data-bones])")).toBe(true);
+  rerender(<Photo src="missing" alt="Retry" />);
+  expect(box.matches('[aria-busy="true"]:empty')).toBe(true);
+  await act(async () => requests[3].resolve());
+  expect(screen.getByAltText("Retry")).toBeDefined();
+});
+
+test("a failed portrait shows initials", async () => {
+  const requests = controlImages();
+  const { container } = render(<Portrait person={people[0]} />);
+  await act(async () => requests[0].reject(new Error("bad image")));
+  expect(container.textContent).toBe("OM");
+  expect(container.querySelector('[aria-busy="true"]')).toBeNull();
+});
 
 test("every example has one stable link", () => {
   expect(new Set(catalog.map((item) => item.id)).size).toBe(catalog.length);
@@ -13,7 +63,12 @@ test("every example has one stable link", () => {
 
 for (const example of catalog) {
   describe(example.name, () => {
-    test("streams values, retains populated content during refresh and clears busy on completion", () => {
+    test("streams values, retains populated content during refresh and clears busy on completion", async () => {
+      const requests = controlImages();
+      const decode = () =>
+        act(async () => {
+          for (const request of requests) request.resolve();
+        });
       const sample = (state: React.ComponentProps<typeof Sample>["state"]) => (
         <Sample example={example} state={state} retry={() => {}} />
       );
@@ -26,9 +81,11 @@ for (const example of catalog) {
       ];
       const pending = content();
       rerender(sample("Partial"));
+      await decode();
       expect(region.getAttribute("aria-busy")).toBe("true");
       expect(content()).not.toEqual(pending);
       rerender(sample("Loaded"));
+      await decode();
       expect(region.getAttribute("aria-busy")).toBe("false");
       const loaded = content();
       expect(loaded).not.toEqual(pending);
@@ -53,6 +110,7 @@ test("empty and error states have no active loaders and let the user retry", () 
 });
 
 test("the chart and sales rows reuse their geometry across partial and loaded states", () => {
+  controlImages();
   const { container, rerender } = render(
     <Sample example={catalog[0]} state="Partial" retry={() => {}} />,
   );

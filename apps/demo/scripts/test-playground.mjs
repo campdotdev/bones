@@ -168,6 +168,41 @@ async function check(browser, url) {
         .evaluateAll((tables) => tables.map((table) => table.offsetHeight));
       assert.equal(heights[0], heights[1], "Table row heights must stay stable");
     }
+    if (hash === "#media") {
+      // Hold the decode promise even when the reference pane warmed the cache.
+      await page.evaluate(() => {
+        const decode = HTMLImageElement.prototype.decode;
+        const gate = new Promise((resolve) => {
+          window.releaseImages = () => {
+            HTMLImageElement.prototype.decode = decode;
+            resolve();
+          };
+        });
+        HTMLImageElement.prototype.decode = async function () {
+          await decode.call(this);
+          await gate;
+        };
+      });
+      await state.selectOption("Loaded");
+      assert.equal(await preview.getAttribute("aria-busy"), "false");
+      const photos = preview.locator(".photo");
+      assert.deepEqual(
+        await photos.evaluateAll((nodes) =>
+          nodes.map(
+            (node) =>
+              node.matches('[data-bones][aria-busy="true"]:empty') &&
+              getComputedStyle(node).animationName === "bone-shimmer",
+          ),
+        ),
+        [true, true, true],
+      );
+      await page.evaluate(() => window.releaseImages());
+      for (const photo of await photos.all()) {
+        await photo.locator("img").waitFor();
+        assert.equal(await photo.getAttribute("aria-busy"), "false");
+      }
+      await state.selectOption("Loading");
+    }
     if (hash === "#nested-requests") {
       await preview.getByText("Resolve members").click();
       assert.equal(await preview.locator("[data-bones]").getAttribute("aria-busy"), "false");
@@ -177,8 +212,13 @@ async function check(browser, url) {
       await state.selectOption(phase);
       const busy = ["Partial", "Refreshing"].includes(phase);
       assert.equal(await preview.getAttribute("aria-busy"), String(busy), title + " " + phase);
-      if (phase === "Loaded")
+      if (phase === "Loaded") {
+        await preview
+          .locator('[data-bone="block"][aria-busy="true"]')
+          .first()
+          .waitFor({ state: "detached" });
         assert.equal(await preview.locator("[data-bone=block]:empty").count(), 0, title);
+      }
     }
     await state.selectOption("Loading");
   }

@@ -26,11 +26,20 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function fill(): void {
+async function prepareAvatar() {
   const image = new Image(72, 72);
   image.alt = "";
   image.src = profile.avatar;
-  avatar.replaceChildren(image);
+  try {
+    await image.decode();
+    return image;
+  } catch {
+    return "SG";
+  }
+}
+
+function fill(portrait: HTMLImageElement | string): void {
+  avatar.replaceChildren(portrait);
   for (const id of fields) document.getElementById(id)!.textContent = profile[id];
 }
 
@@ -42,7 +51,8 @@ async function load(reset: boolean): Promise<void> {
   }
   const done = busy(card);
   await sleep(Number(speed.value));
-  await done(fill);
+  const portrait = await prepareAvatar();
+  await done(() => fill(portrait));
   reload.disabled = refresh.disabled = false;
 }
 

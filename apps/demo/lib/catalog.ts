@@ -180,7 +180,7 @@ export const catalog = [
     Images,
     "Media",
     "Configured",
-    "Keep the aspect ratio on each wrapper while the image source is unknown.",
+    "Each photo stays busy until its image decodes. A failed request shows the image description.",
   ),
   example(
     "components",

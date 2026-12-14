@@ -222,6 +222,10 @@ async function run(browser, url) {
     for (const phase of ["Loading", "Partial", "Loaded", "Refreshing"]) {
       if (phase !== "Loading") await state.selectOption(phase);
       assert.equal(await state.inputValue(), phase, title);
+      await page
+        .locator('.sample [data-bone="block"][aria-busy="true"]')
+        .first()
+        .waitFor({ state: "detached" });
       await page.evaluate(async () => {
         await document.fonts.ready;
         await Promise.all(

@@ -1,4 +1,5 @@
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { useEffect, useState } from "react";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 export const states = ["Loading", "Partial", "Loaded", "Refreshing", "Empty", "Error"] as const;
 export type State = (typeof states)[number];
@@ -18,19 +19,51 @@ export const people = [
 
 export type Person = (typeof people)[number];
 
+// The parent request can finish before the browser has decoded the image.
+// Until a URL exists the empty box belongs to the surrounding region.
+function usePhoto(id?: string) {
+  const src = id && `/photos/${id}.webp`;
+  const [result, setResult] = useState<{ src: string; failed: boolean }>();
+  useEffect(() => {
+    if (!src) {
+      setResult(undefined);
+      return;
+    }
+    let current = true;
+    const image = new Image();
+    image.src = src;
+    const finish = (failed: boolean) => {
+      if (current) setResult({ src, failed });
+    };
+    image.decode().then(
+      () => finish(false),
+      () => finish(true),
+    );
+    return () => {
+      current = false;
+    };
+  }, [src]);
+
+  const settled = result?.src === src ? result : undefined;
+  return {
+    region: src ? { "data-bones": "", "aria-busy": !settled } : {},
+    src: settled && !settled.failed ? settled.src : undefined,
+    failed: settled?.failed,
+  };
+}
+
 export function Portrait({ person }: { person?: Person }) {
+  const photo = usePhoto(person?.id);
   return (
-    <Avatar data-bone="block">
-      {person && (
-        <>
-          <AvatarImage alt="" src={`/photos/${person.id}.webp`} />
-          <AvatarFallback>
-            {person.name
-              .split(" ")
-              .map((word) => word[0])
-              .join("")}
-          </AvatarFallback>
-        </>
+    <Avatar data-bone="block" {...photo.region}>
+      {photo.src && <img alt="" className="size-full object-cover" src={photo.src} />}
+      {photo.failed && person && (
+        <AvatarFallback>
+          {person.name
+            .split(" ")
+            .map((word) => word[0])
+            .join("")}
+        </AvatarFallback>
       )}
     </Avatar>
   );
@@ -49,9 +82,11 @@ export function Identity({ person, detail }: { person?: Person; detail?: string 
 }
 
 export function Photo({ src, alt }: { src?: string; alt: string }) {
+  const photo = usePhoto(src);
   return (
-    <div className="photo" data-bone="block">
-      {src && <img src={`/photos/${src}.webp`} alt={alt} />}
+    <div className="photo" data-bone="block" {...photo.region}>
+      {photo.src && <img src={photo.src} alt={alt} />}
+      {photo.failed && <span>{alt} (image unavailable)</span>}
     </div>
   );
 }
