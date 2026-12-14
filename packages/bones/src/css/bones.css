@@ -1,11 +1,59 @@
-/* A nested region owns its loading state. A populated field always keeps
-   its own layout, content, color, and pseudo-elements, even during refresh. */
-@scope ([data-bones][aria-busy="true"]:not([data-bone="off"], [data-bone="off"] *, button, select, textarea, [role="status"], [aria-hidden="true"])) to ([data-bones], [data-bone="off"], button, select, textarea, [role="status"], [aria-hidden="true"]) {
+/* Each region owns its loading state. Explicit line counts reserve space
+   even after a field fills or the request finishes. */
+@scope ([data-bones]:not([data-bone="off"], [data-bone="off"] *, button, select, textarea, [role="status"], [aria-hidden="true"])) to ([data-bones], [data-bone="off"], button, select, textarea, [role="status"], [aria-hidden="true"]) {
+  @layer bones {
+    :scope[data-bones][data-bone-lines],
+    :scope [data-bone-lines] {
+      &:not([data-bone="block"], [hidden]) {
+        /* One line is also the fallback for missing or invalid counts. */
+        --bones-count: 1;
+        &:where([data-bone-lines="2"]) {
+          --bones-count: 2;
+        }
+        &:where([data-bone-lines="3"]) {
+          --bones-count: 3;
+        }
+        &:where([data-bone-lines="4"]) {
+          --bones-count: 4;
+        }
+        &:where([data-bone-lines="5"]) {
+          --bones-count: 5;
+        }
+        &:where([data-bone-lines="6"]) {
+          --bones-count: 6;
+        }
+
+        @supports (min-block-size: calc(attr(data-bone-lines type(<integer>), 1) * 1lh)) {
+          --bones-count: attr(data-bone-lines type(<integer>), 1);
+        }
+
+        --bones-reserve: calc(max(1, var(--bone-lines, var(--bones-count))) * 1lh);
+        display: block;
+        min-block-size: var(--bones-reserve);
+      }
+    }
+  }
+
   /* Keep the attributes on :scope. Firefox can otherwise share the root's
      generated content with an unrelated empty sibling. */
   :scope[data-bones][aria-busy="true"],
-  :scope * {
-    &:empty:is(h1, h2, h3, h4, h5, h6, p, span, time, dd, [data-bone="text"], [data-bone="block"]) {
+  :scope[aria-busy="true"] * {
+    &:empty:is(
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6,
+        p,
+        span,
+        time,
+        dd,
+        [data-bone-lines],
+        [data-bone-width],
+        [data-bone="text"],
+        [data-bone="block"]
+      ) {
       &:not([data-bone="block"])::before,
       &[data-bone="block"] {
         --bones-color: var(--bone-base, color-mix(in srgb, currentColor 15%, transparent));
@@ -30,27 +78,57 @@
         content: "";
         display: inline-block;
         vertical-align: middle;
-        inline-size: var(--bone-width, 8ch);
+        --bones-default-width: 8ch;
+        inline-size: var(--bone-width, var(--bones-default-width));
+        --bones-bar-radius: var(--bone-radius, 4px);
+
+        @supports (inline-size: attr(data-bone-width type(<length-percentage>))) {
+          inline-size: var(
+            --bone-width,
+            attr(data-bone-width type(<length-percentage>), var(--bones-default-width))
+          );
+          --bones-bar-radius: var(--bone-radius, attr(data-bone-radius type(<length>), 4px));
+        }
+
         max-inline-size: 100%;
         block-size: 1ex;
-        border-radius: var(--bone-radius, 4px);
+        border-radius: var(--bones-bar-radius);
       }
 
-      /* Stretch the bar across the paragraph's content box. Keep the
-         display default below the component's own styles. */
-      @layer bones {
-        &:is(p):not([data-bone="block"], [hidden]) {
-          display: grid;
+      &[data-bone="block"][data-bone-radius] {
+        @layer bones {
+          border-radius: var(--bone-radius, revert-layer);
+        }
+        @supports (border-radius: attr(data-bone-radius type(<length-percentage>))) {
+          border-radius: var(--bone-radius, attr(data-bone-radius type(<length-percentage>), 0px));
         }
       }
 
-      &:is(p):not([data-bone="block"])::before {
+      /* Stretch the bars across the field's content box. Keep the
+         display default below the component's own styles. */
+      @layer bones {
+        &:is(p, [data-bone-lines]):not([data-bone="block"], [hidden]) {
+          display: grid;
+          /* Let the track shrink below a fixed bar width. */
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      /* A component can override display: grid. Give the bars their own
+         minimum so the line count still works in a block layout. */
+      &[data-bone-lines]:not([data-bone="block"])::before {
+        min-block-size: var(--bones-reserve);
+      }
+      &:is(p):not([data-bone-lines], [data-bone="block"])::before {
+        min-block-size: calc(max(1, var(--bone-lines, 1)) * 1lh);
+      }
+
+      &:is(p, [data-bone-lines]):not([data-bone="block"])::before {
         display: block;
         border-radius: 0;
-        inline-size: var(--bone-width, 100%);
+        --bones-default-width: 100%;
         block-size: auto;
-        min-block-size: calc(max(1, var(--bone-lines, 1)) * 1lh);
-        --bones-r: clamp(0.01px, var(--bone-radius, 4px), 0.5ex);
+        --bones-r: clamp(0.01px, var(--bones-bar-radius), 0.5ex);
         --bones-stripe: linear-gradient(
           transparent calc(0.5lh - 0.5ex),
           black 0 calc(0.5lh + 0.5ex),
