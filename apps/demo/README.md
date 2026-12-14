@@ -14,7 +14,9 @@ Use **All integrations** to filter by how much markup an example needs. **Unsupp
 
 ## Check skeleton sizing
 
-Open **Article** and switch between **Tablet** and **Mobile**. The headline keeps two lines of space. Below 390px, a container query changes the paragraph minimum from three lines to five. Check **Layout changes** to see whether the headline or the next paragraph moved.
+Open **Social feed** at **Tablet** width. The caption uses `data-bone-lines="2"` and shrinks to one line when its text arrives. In **Typography**, the paragraph adds `data-bone-reserve` to keep its space.
+
+Open **Article** and switch between **Tablet** and **Mobile**. Here, the whole region uses `data-bone-reserve`. The headline keeps two lines of space. Below 390px, a container query changes the paragraph minimum from three lines to five. Check **Layout changes** to see whether the headline or the next paragraph moved.
 
 Open **Typography** to inspect a percentage width and a custom bar radius. Browsers without typed `attr()` use the default width and radius. **Dashboard** uses CSS variables in those browsers to keep its metrics on one row.
 

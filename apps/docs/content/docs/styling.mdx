@@ -5,15 +5,26 @@ description: Fit bars to your typography and customize motion and color.
 
 ## Keep nearby content in place
 
-Set `data-bone-lines` to the number of lines you expect. The field keeps that minimum height after loading. Longer text can still wrap.
+Set `data-bone-lines` to the number of bars you want while loading. By default, a field shrinks to fit its text as soon as the text arrives.
+
+To keep the space for one field, add `data-bone-reserve`. Both paragraphs below show three bars. Only the second keeps at least three lines of space when the text arrives.
 
 ```html
-<article class="profile" data-bones aria-busy="true">
+<p data-bone-lines="3"></p>
+<p data-bone-lines="3" data-bone-reserve></p>
+```
+
+To reserve space for multiple fields, add `data-bone-reserve` to the loading region. The heading and paragraph below keep their minimum heights. Longer text can still wrap.
+
+```html
+<article class="profile" data-bones data-bone-reserve aria-busy="true">
   <h2 data-bone-lines="2"></h2>
   <p data-bone-lines="3"></p>
   <span class="badge" data-bone-width="6ch"></span>
 </article>
 ```
+
+Use `data-bone-reserve="false"` on a field that can shrink within a reserved region. A nested `data-bones` region controls its own reservations.
 
 To reserve fewer lines on a wide card, override the count with `--bone-lines`. The override applies to both the bars and the loaded paragraph.
 
@@ -50,11 +61,11 @@ Set `data-bone-width` and `data-bone-radius` on a field to change the bar. For b
 <h2 style="--bone-width: 70%; --bone-radius: 2px"></h2>
 ```
 
-To let a paragraph shrink after loading, set `--bone-lines` without the attribute. The first paragraph below can shrink to one line. The second keeps at least three.
+With `--bone-lines`, the same reservation rule applies. Add `data-bone-reserve` to keep the space.
 
 ```html
 <p style="--bone-lines: 3"></p>
-<p data-bone-lines="3"></p>
+<p style="--bone-lines: 3" data-bone-reserve></p>
 ```
 
 ## Reserve space for media

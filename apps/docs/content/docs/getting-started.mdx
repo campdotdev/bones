@@ -38,13 +38,13 @@ You should see bars in the heading, biography, and date. The label stays visible
 
 ## Reserve space for the biography
 
-Add `data-bone-lines` to the paragraph.
+Set `data-bone-lines` to show three bars while loading. Add `data-bone-reserve` to keep that space after the text arrives.
 
 ```html
-<p class="bio" data-bone-lines="3"></p>
+<p class="bio" data-bone-lines="3" data-bone-reserve></p>
 ```
 
-The paragraph shows three bars and keeps at least three lines of space after loading. A short biography keeps the date in place. A longer one can wrap onto more lines.
+A short biography keeps the date in place. A longer one can wrap onto more lines. To let a short biography shrink, remove `data-bone-reserve`.
 
 ## Fill the fields
 
@@ -65,7 +65,9 @@ function ProfileCard({ user, loading }) {
   return (
     <article data-bones aria-busy={loading}>
       <h2>{user?.name}</h2>
-      <p data-bone-lines="3">{user?.bio}</p>
+      <p data-bone-lines="3" data-bone-reserve>
+        {user?.bio}
+      </p>
       <span>Joined</span>
       <time>{user?.joined}</time>
     </article>

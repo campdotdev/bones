@@ -72,22 +72,24 @@ Use `data-bone="text"` on other text fields, `data-bone="block"` on a sized box,
 
 ```html
 <article data-bones aria-busy="true">
-  <h2 data-bone-lines="2"></h2>
+  <h2 data-bone-lines="2" data-bone-reserve></h2>
   <p data-bone-lines="3"></p>
   <time data-bone-width="12ch" data-bone-radius="2px"></time>
 </article>
 ```
 
-`data-bone-lines` reserves a minimum height in the field's own line units. The heading keeps two lines of space after the title arrives. Longer titles can still wrap. Width and radius affect only the skeleton.
+`data-bone-lines` sets the number of bars while loading. The paragraph can shrink to one line as soon as its text arrives. The heading has `data-bone-reserve`, so it keeps at least two lines of space. Longer titles can still wrap.
+
+To keep all configured line counts in a region, add `data-bone-reserve` beside `data-bones`. Use `data-bone-reserve="false"` on a field to let it shrink. Each nested region makes its own choice. Width and radius affect only the skeleton.
 
 Browsers without typed `attr()` support line counts from 1 through 6. They use one line for larger counts and the default bar width and radius. CSS variables override attributes in every browser that supports Bones.
 
 ```html
-<p data-bone-lines style="--bone-lines: 8"></p>
+<p data-bone-reserve style="--bone-lines: 8"></p>
 <time style="--bone-width: 12ch"></time>
 ```
 
-For a loading-only estimate, set `--bone-lines` on a paragraph without `data-bone-lines`. The paragraph can shrink when the text arrives.
+The same rule applies to `--bone-lines`. Remove `data-bone-reserve` to let the paragraph shrink after loading.
 
 Set `--bone-base`, `--bone-highlight`, `--bone-radius`, and `--bone-duration` on any ancestor. Choose `bone-shimmer`, `bone-pulse`, or `none` with `--bone-animation`. Bones stops animating under reduced motion and forced colors.
 
@@ -121,7 +123,7 @@ Add `data-bones` beside `aria-busy`. Remove placeholder text and transparent ima
 | `data-bones-type="text"` or `"block"` | `data-bone="text"` or `"block"`                                     |
 | `data-bones-auto="off"`               | `data-bone="off"` to exclude the subtree, including explicit fields |
 | `data-bones-length="9"`               | `data-bone-width="9ch"`                                             |
-| `data-bones-lines="3"`                | `data-bone-lines="3"` to keep the space after loading               |
+| `data-bones-lines="3"`                | `data-bone-lines="3"` for three bars while loading                  |
 | `data-bones-animate="pulse"`          | `--bone-animation: bone-pulse`                                      |
 
 See the [examples](https://github.com/campdotdev/bones/blob/main/apps/docs/content/docs/examples.mdx) and [attribute reference](https://github.com/campdotdev/bones/blob/main/apps/docs/content/docs/api/attributes.mdx).
