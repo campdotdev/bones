@@ -173,6 +173,11 @@ async function overlap(page) {
           el.style.color = dark ? "white" : "black";
           el.style.setProperty("--bone-surface", dark ? "#202020" : "#eee");
           el.style.setProperty("--bone-animation", animation);
+          // Sample both halves at the same animation frame, including the text pseudo-element.
+          for (const motion of el.getAnimations({ subtree: true })) {
+            motion.pause();
+            motion.currentTime = 750;
+          }
         },
         { dark, animation },
       );
