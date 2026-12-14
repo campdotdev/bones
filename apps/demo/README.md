@@ -8,7 +8,10 @@ Run `vp install` and `vp run demo` from the repository root. Open the local URL 
 2. In **Compare**, use the **Loading** menu to change the right pane. **Replay** runs through loading, partial data, and completion using local fixtures. **Refreshing** keeps the previous values visible.
 3. Select a device width or use the ruler to set a custom width. **Preview** shows one copy. **Overlay** lets you adjust the opacity of the loaded reference.
 4. Expand **Layout changes** to compare each named element’s position and size relative to its pane. The report measures two rendered states. It cannot detect intermediate movement or calculate cumulative layout shift.
-5. Open **Source** to inspect the example, its full file, shared helpers, and styles. The preview supplies the busy region. The `data-check` attributes identify elements for the report. Bones ignores them.
+5. Read the component below the preview or select **Code** to see both side by side. On narrow screens, **Code** puts the source first. Highlighted lines show Bones attributes, CSS variables, and `aria-busy`.
+6. Select **Setup** to see the CSS import and the loading region around the component. Open **Files** for the full example file, shared helpers, and styles. **Copy code** copies the selected source without line numbers.
+
+The `data-check` attributes identify elements for the layout report. Bones ignores them.
 
 Use **All integrations** to filter by how much markup an example needs. **Unsupported** examples deliberately include a case the stylesheet cannot infer. Try **Unmarked slots** to compare two versions of a shadcn card.
 
@@ -24,7 +27,7 @@ Open **Flex and grid** and set a custom width of 240px. The first row pairs a tw
 
 In **Tailwind**, open **Flex sizing** at 240px. Compare the equal columns in `flex-1` with the labels in `flex-auto`. In the mixed row, `min-w-8` keeps the count visible. Try **Truncation** at the same width to see how `min-w-0` lets the filename shrink. Widen **Width limits** to see where the second bar stops growing. In **Responsive grid**, drag the ruler past 360px and 640px to change the column count.
 
-Open **Type and spacing** to inspect a padded field that reserves two lines. In **Media**, each photo keeps its own busy state until it decodes. Select **Source** and choose **shared.tsx** to inspect the image handling.
+Open **Type and spacing** to inspect a padded field that reserves two lines. In **Media**, each photo keeps its own busy state until it decodes. Open **Files** and choose **shared.tsx** to inspect the image handling.
 
 ## Run the checks
 
