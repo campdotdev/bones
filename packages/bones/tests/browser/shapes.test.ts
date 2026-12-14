@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from "vite-plus/test";
 import { expectColor } from "./expect-color.ts";
 import "../../src/css/bones.css";
+import stylesheet from "../../src/css/bones.css?inline";
 
 afterEach(() => {
   document.body.replaceChildren();
@@ -126,6 +127,40 @@ test("intrinsic sizes still yield to narrow flex and grid tracks", () => {
   expect(Array.from(fields, (field) => bar(field).width)).toEqual(["50px", "50px", "40px", "15px"]);
   expect(bar(fields[0]).height).toBe("48px");
 });
+
+for (const order of ["utilities first", "Bones first"]) {
+  test(`layered utilities control sizing and display with ${order}`, () => {
+    // A fresh shadow root gives each import order an independent layer list.
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = host.attachShadow({ mode: "open" });
+    const utilities = `@layer theme, base, components, utilities;
+      @layer utilities {
+        .floor { min-width: 32px }
+        .hidden { display: none }
+        .tall { min-height: 96px }
+      }`;
+    const sheets = order === "Bones first" ? [stylesheet, utilities] : [utilities, stylesheet];
+    root.innerHTML = `<style>${sheets.join("\n")}</style>
+      <section data-bones aria-busy="true" style="font:16px/24px Arial">
+        <div style="display:flex;gap:8px;width:136px">
+          <p class="floor" style="flex:1;margin:0"></p>
+          <span style="flex:auto;--bone-width:160px"></span>
+        </div>
+        <p class="hidden" data-bone-lines="2" data-bone-reserve></p>
+        <p class="tall" data-bone-lines="2" data-bone-reserve></p>
+      </section>`;
+    const [first, hidden, tall] = root.querySelectorAll("p");
+    expect(bar(first).width).toBe("32px");
+    expect(bar(root.querySelector("span")!).width).toBe("96px");
+    expect(hidden.offsetHeight).toBe(0);
+    expect(tall.offsetHeight).toBe(96);
+    for (const field of [first, hidden, tall]) field.textContent = "OK";
+    expect(getComputedStyle(first).minWidth).toBe("32px");
+    expect(hidden.offsetHeight).toBe(0);
+    expect(tall.offsetHeight).toBe(96);
+  });
+}
 
 test("a thin bar takes up one line inside flex and grid badges", () => {
   const root = mount(`<div style="display:flex;align-items:center">

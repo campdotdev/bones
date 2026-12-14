@@ -13,6 +13,9 @@
   initial-value: grid;
 }
 
+/* Keep layout defaults in a sublayer of Tailwind's first layer. Utilities
+   then win in either import order, without changing other layers' order. */
+
 /* Each region owns its loading state and its reservation policy. */
 @scope ([data-bones]:not([data-bone="off"], [data-bone="off"] *, button, select, textarea, [role="status"], [aria-hidden="true"])) to ([data-bones], [data-bone="off"], button, select, textarea, [role="status"], [aria-hidden="true"]) {
   /* Keep the attributes on :scope. Firefox can otherwise share generated
@@ -35,7 +38,7 @@
       [data-bone="text"],
       [data-bone="block"]
     ) {
-      @layer bones {
+      @layer theme.bones {
         &:not([data-bone="block"], [hidden]) {
           /* A line attribute belongs to this field. Only the public variable inherits. */
           --bones-count: initial;
@@ -172,7 +175,7 @@
         }
 
         &[data-bone="block"][data-bone-radius] {
-          @layer bones {
+          @layer theme.bones {
             border-radius: var(--bone-radius, revert-layer);
           }
           @supports (border-radius: attr(data-bone-radius type(<length-percentage>))) {
@@ -184,7 +187,7 @@
         }
 
         /* Stretch the bars to fill extra height unless the component sets display. */
-        @layer bones {
+        @layer theme.bones {
           /* Let a flex item shrink below the intrinsic width of its bar. */
           &:not([data-bone="block"], [hidden]) {
             min-inline-size: 0;
