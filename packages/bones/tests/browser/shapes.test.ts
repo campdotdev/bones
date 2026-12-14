@@ -299,6 +299,49 @@ test("attributes and variables release the space as soon as a field fills", () =
   expect(root.querySelector("p")!.offsetHeight).toBe(0);
 });
 
+test("reserved lines fit inside padding in both sizing models without changing width", () => {
+  const root = mount(`<p data-bone-lines="3"></p><p style="--bone-lines:3"></p>
+    <span data-bone-lines="3"></span><time style="--bone-lines:3"></time>`);
+  root.dataset.boneReserve = "";
+  for (const box of ["border-box", "content-box"]) {
+    for (const el of root.querySelectorAll<HTMLElement>("p,span,time")) {
+      Object.assign(el.style, {
+        boxSizing: box,
+        padding: "10px",
+        border: "1px solid",
+        width: "180px",
+      });
+      el.textContent = "";
+      expect(bar(el).height).toBe("72px");
+      expect(el.offsetHeight).toBe(94);
+      el.textContent = "Short";
+      expect(el.offsetHeight).toBe(94);
+      expect(el.offsetWidth).toBe(box === "border-box" ? 180 : 202);
+      el.textContent = "Long text ".repeat(20);
+      expect(el.offsetHeight).toBeGreaterThan(94);
+    }
+  }
+});
+
+test("responsive inline reservations leave unrelated labels and rich text in normal flow", () => {
+  const root = mount(`<style>.resized {--bone-lines:3}</style>
+    <span>Label</span><span class="resized">Short</span>
+    <strong data-bone="text">Label</strong>
+    <table><tr><td data-bone-width="3ch">123</td></tr></table>
+    <p data-bone-lines="2">Read <a href="#">details</a> here</p>`);
+  root.dataset.boneReserve = "";
+  const [label, value] = root.querySelectorAll("span");
+  expect(getComputedStyle(label).display).toBe("inline");
+  expect(getComputedStyle(root.querySelector("strong")!).display).toBe("inline");
+  expect(getComputedStyle(root.querySelector("td")!).display).toBe("table-cell");
+  expect(value.offsetHeight).toBe(72);
+  value.className = "";
+  expect(getComputedStyle(value).display).toBe("inline");
+  const p = root.querySelector("p")!;
+  expect(p.offsetHeight).toBe(48);
+  expect(getComputedStyle(p.querySelector("a")!).display).toBe("inline");
+});
+
 test("region reservation respects nested regions, local overrides and opt-outs", () => {
   const root = mount(`<p data-bone-lines="3">Short</p>
     <p style="--bone-lines:3">Short</p>

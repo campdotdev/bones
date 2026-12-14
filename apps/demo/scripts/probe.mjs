@@ -66,8 +66,8 @@ export async function probe(browser) {
     return { pending, ready: sizes() };
   });
   const { pending, ready } = dimensions;
-  for (const id of ["plain", "wrapped", "contentBox", "attr", "local"]) {
-    assert.equal(pending[id].height, 72 + (id === "contentBox" ? 22 : 0), id);
+  for (const id of ["plain", "wrapped", "padded", "contentBox", "attr", "variable", "local"]) {
+    assert.equal(pending[id].height, 72 + (id === "contentBox" || id === "padded" ? 22 : 0), id);
     assert.equal(ready[id].height, pending[id].height, id);
   }
   for (const id of ["fixed", "stretch", "percent", "percentVar", "lines", "flex", "autoFlex"]) {

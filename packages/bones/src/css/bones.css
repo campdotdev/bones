@@ -5,6 +5,14 @@
   initial-value: transparent;
 }
 
+/* A configured line count is numeric, so it resolves to the registered
+   initial value (grid). Without a count, keep the field's normal display. */
+@property --bones-layout {
+  syntax: "inline | block | grid";
+  inherits: false;
+  initial-value: grid;
+}
+
 /* Each region owns its loading state and its reservation policy. */
 @scope ([data-bones]:not([data-bone="off"], [data-bone="off"] *, button, select, textarea, [role="status"], [aria-hidden="true"])) to ([data-bones], [data-bone="off"], button, select, textarea, [role="status"], [aria-hidden="true"]) {
   /* Keep the attributes on :scope. Firefox can otherwise share generated
@@ -63,7 +71,32 @@
               :scope[data-bone-reserve]:not([data-bone-reserve="false"]) *
             ):not([data-bone-reserve="false"]) {
             min-block-size: var(--bones-height, revert-layer);
-            &:is([data-bone-lines], [data-bone-reserve]:is(span, time, [data-bone="text"])) {
+            /* Size the text row inside padding, even with border-box. Keep
+               markup like links and emphasis in a single formatting context. */
+            &:where(
+                h1,
+                h2,
+                h3,
+                h4,
+                h5,
+                h6,
+                p,
+                dd,
+                div,
+                span,
+                time,
+                [data-bone-lines],
+                [data-bone-reserve][data-bone="text"]
+              ):not(:has(> *)) {
+              --bones-layout: var(--bones-lines, block);
+              &:is(span, time) {
+                --bones-layout: var(--bones-lines, inline);
+              }
+              display: var(--bones-layout);
+              grid-template-rows: minmax(var(--bones-height), auto);
+              grid-template-columns: minmax(0, 1fr);
+            }
+            &[data-bone-lines]:has(> *) {
               display: block;
             }
           }
