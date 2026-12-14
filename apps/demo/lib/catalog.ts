@@ -88,7 +88,7 @@ export const catalog = [
     MessagesSquare,
     "Feed",
     "Configured",
-    "The caption arrives before the image. Like and save stay interactive during loading.",
+    "The caption shows two bars while loading, then takes only the space its text needs. Try a wide preview.",
   ),
   example(
     "layouts",

@@ -68,7 +68,7 @@ export function Feed({ state }: Props) {
         person={partial ? people[0] : undefined}
         detail={partial ? "Yesterday at 4:38 PM" : undefined}
       />
-      <p data-bone-lines="2">
+      <p style={{ "--bone-lines": 2 }}>
         {partial &&
           "Out of office for a few days. A quiet morning on the lake before the next leg of the trip."}
       </p>

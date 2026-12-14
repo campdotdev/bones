@@ -83,6 +83,19 @@ async function check(browser, url) {
       assert.ok(loaded.length > 0);
       assert.deepEqual(loading, loaded, title + " badge styles");
     }
+    if (hash === "#social-feed") {
+      await button("Tablet").click();
+      const [loaded, loading] = await page
+        .locator(".sample .example-card > p")
+        .evaluateAll((captions) =>
+          captions.map((caption) =>
+            Math.round(caption.offsetHeight / parseFloat(getComputedStyle(caption).lineHeight)),
+          ),
+        );
+      assert.equal(loading, 2, "The feed estimates two lines");
+      assert.equal(loaded, 1, "A short caption releases the second line");
+      await button("Responsive").click();
+    }
     if (hash === "#article") {
       for (const [device, lines] of [
         ["Tablet", 3],
