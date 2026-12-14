@@ -89,6 +89,21 @@ Give the wrapper a size and a shape. Insert the image when its source is availab
 
 The block disappears when the wrapper gains a child. To wait for image decoding, insert the image after it has decoded.
 
+## Overlap an avatar and a cover
+
+A block skeleton paints its tint over a solid background. This hides the edge of a cover image behind an overlapping avatar, even during a pulse. The default background is the browser's `Canvas` color.
+
+If your card has its own background, use the same color for `--bone-surface`. Set it once on the card so all its block skeletons inherit it.
+
+```css
+.profile {
+  background: var(--card);
+  --bone-surface: var(--card);
+}
+```
+
+Text bars still blend into their surroundings, including colored badges. To let a block show the content behind it, set `--bone-surface: transparent` on that block.
+
 ## Theme a section
 
 The default colors come from each field's text color. A dark card with light text gets light bars. To use your own palette, set both colors on the card.

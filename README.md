@@ -68,6 +68,8 @@ Use `data-bone="text"` on other text fields, `data-bone="block"` on a sized box,
 }
 ```
 
+Block skeletons use a solid background so overlapping shapes stay distinct. The default is the browser's `Canvas` color. For a custom card, set `--bone-surface` to the card's background color. Text bars still blend into their surroundings.
+
 ## Size text skeletons
 
 ```html
