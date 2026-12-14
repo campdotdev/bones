@@ -91,7 +91,7 @@ In a mixed row, a wide `flex-auto` label can leave a `flex-1` count with zero wi
 ```html
 <div class="flex gap-2" data-bones aria-busy="true">
   <p class="min-w-8 flex-1"></p>
-  <p class="flex-auto truncate [--bone-width:10rem]"></p>
+  <p class="flex-auto truncate" data-bone-width="24ch"></p>
 </div>
 ```
 
@@ -99,18 +99,31 @@ If the label sits inside a flex item, put `min-w-0` on that wrapper and `truncat
 
 ## Size only the skeleton
 
-Set `data-bone-width` and `data-bone-radius` on a field to change the bar. For browsers without typed `attr()`, use the matching CSS variables. These variables take precedence over attributes.
+Use `data-bone-width` and `data-bone-radius` to size the bar. These attributes leave the loaded content alone.
 
 ```html
 <h2 data-bone-width="70%" data-bone-radius="2px"></h2>
-<h2 style="--bone-width: 70%; --bone-radius: 2px"></h2>
 ```
 
-With `--bone-lines`, the same reservation rule applies. Add `data-bone-reserve` to keep the space.
+### Browsers without typed `attr()`
+
+Browsers without typed `attr()` use the default bar width and radius. They still support `data-bone-lines` values from `1` through `6`. Larger counts fall back to one line.
+
+If the exact width matters, keep the attribute and add a CSS fallback. In the mixed flex row above, the label’s width determines how much room the count gets.
+
+```css
+@supports not (inline-size: attr(data-bone-width type(<length-percentage>))) {
+  p[data-bone-width="24ch"] {
+    --bone-width: 24ch;
+  }
+}
+```
+
+You can also set `--bone-width`, `--bone-radius`, or `--bone-lines` directly. These variables override the matching attributes in every browser that supports Bones. Add `data-bone-reserve` to keep the line count after loading.
 
 ```html
-<p style="--bone-lines: 3"></p>
-<p style="--bone-lines: 3" data-bone-reserve></p>
+<h2 style="--bone-width: 70%; --bone-radius: 2px"></h2>
+<p style="--bone-lines: 8" data-bone-reserve></p>
 ```
 
 ## Reserve space for media

@@ -21,7 +21,7 @@ Open **Social feed** at **Tablet** width. The caption uses `data-bone-lines="2"`
 
 Open **Article** and switch between **Tablet** and **Mobile**. Here, the whole region uses `data-bone-reserve`. The headline keeps two lines of space. Below 390px, a container query changes the paragraph minimum from three lines to five. Check **Layout changes** to see whether the headline or the next paragraph moved.
 
-Open **Typography** to inspect a percentage width and a custom bar radius. Browsers without typed `attr()` use the default width and radius. **Dashboard** uses CSS variables in those browsers to keep its metrics on one row.
+Open **Typography** to inspect a percentage width and a custom bar radius. Browsers without typed `attr()` use the default width and radius. In **Dashboard**, **Profile**, and the **Tailwind** examples, the components use `data-bone-width`. Open **Files** and choose **examples.css** to see the CSS variable fallbacks for browsers without typed `attr()`.
 
 Open **Flex and grid** and set a custom width of 240px. The first row pairs a two-line field with a badge that sizes itself around a percentage bar. The labels below can still wrap onto a different row when the text arrives.
 
