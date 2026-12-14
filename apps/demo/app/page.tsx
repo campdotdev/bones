@@ -10,6 +10,7 @@ export default function Page() {
         dashboard: read("dashboard"),
         layouts: read("layouts"),
         components: read("components"),
+        tailwind: read("tailwind"),
         "edge-cases": read("edge-cases"),
         shared: read("shared"),
         css: readFileSync("app/examples.css", "utf8"),

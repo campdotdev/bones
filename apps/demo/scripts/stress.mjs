@@ -66,12 +66,29 @@ function validate({ examples, viewports }) {
       assert.deepEqual(row.overflow, [0, 0], label);
       if (row.phase === "Loading") {
         assert.deepEqual(row.active, baseline.active, label);
+        if (row.profile === "default" && name === "Flex sizing") {
+          // Auto-sized labels can change width, but equal columns and row heights must hold.
+          assert.equal(row.changes.Example, undefined, label);
+          for (const [key, delta] of Object.entries(row.changes)) {
+            assert.ok(!key.startsWith("flex-1"), label + " " + key);
+            assert.deepEqual([delta[1], delta[3]], [0, 0], label + " " + key);
+          }
+        }
         if (row.profile === "default" && name === "Flex and grid") {
           assert.equal(row.changes["Build status"], undefined, label);
         }
         if (
           row.profile === "default" &&
-          ["Dashboard", "Article", "Data table", "Profile", "Cards"].includes(name)
+          [
+            "Dashboard",
+            "Article",
+            "Data table",
+            "Profile",
+            "Cards",
+            "Truncation",
+            "Width limits",
+            "Responsive grid",
+          ].includes(name)
         ) {
           assert.deepEqual(row.changes, {}, label);
         }

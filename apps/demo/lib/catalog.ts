@@ -24,16 +24,28 @@ import {
   SquareDashed,
   Braces,
   Scaling,
+  Columns2,
+  MoveHorizontal,
+  Ellipsis,
+  Grid3x3,
   type LucideIcon,
 } from "lucide-react";
 import * as dashboards from "@/examples/dashboard";
 import * as layouts from "@/examples/layouts";
 import * as components from "@/examples/components";
 import * as edges from "@/examples/edge-cases";
-const examples = { ...dashboards, ...layouts, ...components, ...edges };
-export const groups = ["Layouts", "Components", "Edge cases"] as const;
+import * as tailwind from "@/examples/tailwind";
+const examples = { ...dashboards, ...layouts, ...components, ...edges, ...tailwind };
+export const groups = ["Layouts", "Components", "Tailwind", "Edge cases"] as const;
 export type Level = "Automatic" | "Configured" | "Adapted" | "Unsupported";
-export type FileName = "dashboard" | "layouts" | "components" | "edge-cases";
+const groupByFile = {
+  dashboard: "Layouts",
+  layouts: "Layouts",
+  components: "Components",
+  tailwind: "Tailwind",
+  "edge-cases": "Edge cases",
+} as const;
+export type FileName = keyof typeof groupByFile;
 export type Example = {
   id: string;
   name: string;
@@ -58,7 +70,7 @@ function example(
   return {
     id: name.toLowerCase().replaceAll(" ", "-"),
     name,
-    group: file === "components" ? groups[1] : file === "edge-cases" ? groups[2] : groups[0],
+    group: groupByFile[file],
     icon,
     component,
     ...options,
@@ -197,6 +209,38 @@ export const catalog = [
     "Navigation",
     "Automatic",
     "Switch tabs while the breadcrumb and selected panel are still waiting on data.",
+  ),
+  example(
+    "tailwind",
+    "Flex sizing",
+    Columns2,
+    "FlexSizing",
+    "Configured",
+    "Compare flex-1 with flex-auto as labels arrive. At 240px, check how min-w-8 protects the count in the mixed row.",
+  ),
+  example(
+    "tailwind",
+    "Width limits",
+    MoveHorizontal,
+    "WidthLimits",
+    "Configured",
+    "Resize the frame to compare w-full and max-w-56. The last field keeps its min-h-20 after loading.",
+  ),
+  example(
+    "tailwind",
+    "Truncation",
+    Ellipsis,
+    "Truncation",
+    "Configured",
+    "A min-w-0 wrapper lets filenames truncate while the icon and file size keep their widths.",
+  ),
+  example(
+    "tailwind",
+    "Responsive grid",
+    Grid3x3,
+    "ResponsiveGrid",
+    "Configured",
+    "Tailwind container queries switch the grid to two columns at 360px and three at 640px. Try the custom width slider.",
   ),
   example(
     "edge-cases",

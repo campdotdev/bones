@@ -2,6 +2,75 @@ import assert from "node:assert/strict";
 import { chromium, firefox, webkit } from "playwright";
 import { serve } from "./serve.mjs";
 
+// Check the generated Tailwind utilities in both the reference and live panes.
+// The frame, not the browser viewport, controls the grid breakpoints.
+async function checkTailwind(page, hash) {
+  const dimensions = await page.locator(".frame").evaluateAll((frames, hash) => {
+    return frames.map((frame) => {
+      const at = (width) => {
+        frame.style.width = width + "px";
+      };
+      const fields = [...frame.querySelectorAll("[data-check]")];
+      try {
+        at(240);
+        if (hash === "#flex-sizing") {
+          const [a, b, c, d, count] = fields;
+          return {
+            equal: a.offsetWidth === b.offsetWidth,
+            autoEqual: c.offsetWidth === d.offsetWidth,
+            basis: [getComputedStyle(a).flexBasis, getComputedStyle(c).flexBasis],
+            countWidth: count.offsetWidth,
+            bar: parseFloat(getComputedStyle(count, "::before").width) || 0,
+          };
+        }
+        if (hash === "#width-limits") {
+          const [full, capped, tall] = fields;
+          const narrow = full.offsetWidth === capped.offsetWidth;
+          at(640);
+          return {
+            narrow,
+            wide: full.offsetWidth > capped.offsetWidth,
+            cap: capped.offsetWidth,
+            height: tall.offsetHeight,
+          };
+        }
+        if (hash === "#truncation") {
+          const title = fields[0].querySelector("p");
+          return {
+            min: getComputedStyle(title.parentElement).minWidth,
+            overflow: getComputedStyle(title).textOverflow,
+            clipped: title.scrollWidth > title.clientWidth,
+          };
+        }
+        return [359, 360, 639, 640].map((width) => {
+          at(width);
+          return fields.filter((el) => el.offsetTop === fields[0].offsetTop).length;
+        });
+      } finally {
+        frame.style.removeProperty("width");
+      }
+    });
+  }, hash);
+  const [loaded, loading] = dimensions;
+  if (hash === "#flex-sizing") {
+    for (const row of dimensions) {
+      assert.ok(row.equal);
+      assert.deepEqual(row.basis, ["0%", "auto"]);
+      assert.equal(row.countWidth, 32);
+    }
+    assert.ok(loading.bar > 0);
+    assert.ok(loading.autoEqual && !loaded.autoEqual);
+  } else if (hash === "#width-limits") {
+    for (const row of dimensions)
+      assert.deepEqual(row, { narrow: true, wide: true, cap: 224, height: 80 });
+  } else if (hash === "#truncation") {
+    assert.deepEqual(loaded, { min: "0px", overflow: "ellipsis", clipped: true });
+    assert.deepEqual(loading, { ...loaded, clipped: false });
+  } else {
+    for (const columns of dimensions) assert.deepEqual(columns, [1, 2, 2, 3]);
+  }
+}
+
 async function check(browser, url) {
   const page = await browser.newPage({ viewport: { width: 1360, height: 900 } });
   const errors = [];
@@ -18,7 +87,12 @@ async function check(browser, url) {
   const cases = await page
     .locator('nav[aria-label="Examples"] a')
     .evaluateAll((links) => links.map((a) => [a.hash, a.textContent]));
-  assert(cases.length >= 25);
+  assert.ok(cases.length >= 29);
+  const tailwind = ["#flex-sizing", "#width-limits", "#truncation", "#responsive-grid"];
+  assert.deepEqual(
+    cases.filter(([hash]) => tailwind.includes(hash)).map(([hash]) => hash),
+    tailwind,
+  );
   for (const [hash, title] of cases) {
     await page.evaluate((hash) => {
       location.hash = hash;
@@ -48,6 +122,7 @@ async function check(browser, url) {
     });
     assert(paint.count > 0, `No bars or blocks in ${title}`);
     assert.equal(paint.controls, 0, title);
+    if (tailwind.includes(hash)) await checkTailwind(page, hash);
     if (hash === "#dashboard" || hash === "#badges") {
       const selector = hash === "#dashboard" ? ".growth" : '[data-slot="badge"]';
       const [loaded, loading] = await page.locator(".sample").evaluateAll(
