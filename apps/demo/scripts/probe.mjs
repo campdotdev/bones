@@ -70,8 +70,11 @@ export async function probe(browser) {
     assert.equal(pending[id].height, 72 + (id === "contentBox" ? 22 : 0), id);
     assert.equal(ready[id].height, pending[id].height, id);
   }
-  assert.ok(parseFloat(pending.fixed.bar[0]) > 0);
-  assert.ok(parseFloat(pending.stretch.bar[0]) > 0);
+  for (const id of ["fixed", "stretch", "percent", "percentVar", "lines", "flex", "autoFlex"]) {
+    assert.ok(parseFloat(pending[id].bar[0]) > 0, id);
+  }
+  assert.equal(pending.narrow.width, 40);
+  assert.equal(pending.flex.width + pending.autoFlex.width, 100);
   assert.equal(ready.middle.parentHeight, pending.middle.parentHeight);
   const states = await page.evaluate(async () => {
     document.body.innerHTML = `<section data-bones aria-busy="true">

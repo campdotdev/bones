@@ -98,6 +98,35 @@ test("an in-flow inline bar respects percentage padding and stays inside a flex 
   expect(bar(pill).height).toBe("24px");
 });
 
+test("percentage bars give shrink-to-fit fields an intrinsic width", () => {
+  const root = mount(`<span style="display:inline-flex;width:fit-content;--bone-width:50%"></span>
+    <span style="display:inline-flex" data-bone-width="50%"></span>
+    <div style="display:flex"><p></p><span data-bone-lines="2"></span></div>`);
+  const [variable, attribute] = root.querySelectorAll("span");
+  for (const field of root.querySelectorAll("span,p")) {
+    expect(parseFloat(bar(field).width)).toBeGreaterThan(0);
+  }
+  expect(parseFloat(bar(variable).width)).toBeCloseTo(
+    variable.getBoundingClientRect().width / 2,
+    1,
+  );
+  if (CSS.supports("inline-size", "attr(data-bone-width type(<length-percentage>))"))
+    expect(parseFloat(bar(attribute).width)).toBeCloseTo(parseFloat(bar(variable).width), 1);
+});
+
+test("intrinsic sizes still yield to narrow flex and grid tracks", () => {
+  const root = mount(`<div style="display:flex;width:100px">
+      <div style="display:flex;width:50px"><span data-bone-lines="2"></span></div>
+      <div style="display:flex;width:50px"><span></span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:40px 30px">
+      <span></span><p style="--bone-width:50%"></p>
+    </div>`);
+  const fields = root.querySelectorAll("span,p");
+  expect(Array.from(fields, (field) => bar(field).width)).toEqual(["50px", "50px", "40px", "15px"]);
+  expect(bar(fields[0]).height).toBe("48px");
+});
+
 test("a thin bar takes up one line inside flex and grid badges", () => {
   const root = mount(`<div style="display:flex;align-items:center">
     <span style="display:inline-flex;align-items:center"></span>

@@ -115,6 +115,10 @@
             --bones-bar-radius: var(--bone-radius, attr(data-bone-radius type(<length>), 4px));
           }
 
+          /* A percentage needs an intrinsic contribution when its parent sizes
+             itself from the bar. A definite width still wins, even below 8ch. */
+          contain: inline-size;
+          contain-intrinsic-inline-size: 8ch;
           max-inline-size: 100%;
           block-size: var(--bones-height, 1lh);
           --bones-r: clamp(0.01px, var(--bones-bar-radius), 0.5ex);
@@ -148,6 +152,11 @@
 
         /* Stretch the bars to fill extra height unless the component sets display. */
         @layer bones {
+          /* Let a flex item shrink below the intrinsic width of its bar. */
+          &:not([data-bone="block"], [hidden]) {
+            min-inline-size: 0;
+          }
+
           &:is(p, [data-bone-lines]):not([data-bone="block"], [hidden]) {
             display: grid;
             /* Let the track shrink below a fixed bar width. */
