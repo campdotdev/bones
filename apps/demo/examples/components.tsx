@@ -70,7 +70,9 @@ export function Cards({ state }: Props) {
         </CardDescription>
       </CardHeader>
       <CardContent data-check="Card footer">
-        <Badge variant="secondary">{ready && "Published"}</Badge>
+        <Badge className="align-middle" variant="secondary">
+          {ready && "Published"}
+        </Badge>
       </CardContent>
     </Card>
   );

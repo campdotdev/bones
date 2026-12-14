@@ -220,7 +220,7 @@ export const catalog = [
     LayoutGrid,
     "Wrapping",
     "Configured",
-    "Test percentage padding, shrinking flex items, and wrapping auto-fit columns.",
+    "The status badge sizes itself around a 75% bar. Narrow the frame to test shrinking text and wrapping labels.",
   ),
   example(
     "edge-cases",

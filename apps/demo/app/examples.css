@@ -112,13 +112,16 @@
   padding: 0 6px;
   border-radius: 6px;
 }
-/* Keep the metric and its change on the same row without typed attr(). */
+/* Keep metric badges and profile counts on their rows without typed attr(). */
 @supports not (inline-size: attr(data-bone-width type(<length-percentage>))) {
   .metric {
     --bone-width: 5ch;
   }
   .growth {
     --bone-width: 6ch;
+  }
+  .profile strong > span {
+    --bone-width: 3ch;
   }
 }
 .plot {
@@ -294,7 +297,6 @@
 }
 .compact {
   padding: 10px;
-  min-block-size: calc(2lh + 22px);
   border: 1px solid var(--line);
   font-size: 12px;
   line-height: 1.25;
@@ -309,7 +311,7 @@
     align-items: start;
     gap: 4px;
   }
-  .sample :is(p, [data-slot="card-description"])[data-bone-lines="2"] {
+  .sample :is(p:not(.compact), [data-slot="card-description"])[data-bone-lines="2"] {
     --bone-lines: 3;
   }
   .sample p[data-bone-lines="3"]:not(.large) {

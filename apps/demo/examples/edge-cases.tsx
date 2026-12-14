@@ -52,6 +52,18 @@ export function Wrapping({ state }: Props) {
   const { ready, partial } = fields(state);
   return (
     <div className="example-card stack">
+      <h3>Shrinking flex items</h3>
+      <div className="flex items-center justify-between gap-3" data-check="Build status">
+        <span data-bone-lines="2" data-bone-reserve>
+          {partial && "Preview deployment"}
+        </span>
+        <span
+          className="padded inline-flex w-fit justify-center whitespace-nowrap"
+          data-bone-width="75%"
+        >
+          {ready && "Queued"}
+        </span>
+      </div>
       <h3>Flex row with 5% padding</h3>
       <div className="row flex-wrap">
         {["Pending", "Approved", "Waiting for review"].map((label, i) => (
@@ -173,9 +185,8 @@ export function Density({ state }: Props) {
   return (
     <div className="example-card stack">
       <h3>Compact type</h3>
-      <p className="compact">
-        {partial &&
-          "This paragraph fits two compact lines. Its border and padding take up part of its minimum height."}
+      <p className="compact" data-bone-lines="2" data-bone-reserve>
+        {partial && "This paragraph reserves two lines inside its padding and border."}
       </p>
       <h3 data-check="Large heading">Large type</h3>
       <p className="large" data-bone-lines="3" data-bone-reserve>

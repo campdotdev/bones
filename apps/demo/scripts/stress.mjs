@@ -66,7 +66,13 @@ function validate({ examples, viewports }) {
       assert.deepEqual(row.overflow, [0, 0], label);
       if (row.phase === "Loading") {
         assert.deepEqual(row.active, baseline.active, label);
-        if (row.profile === "default" && ["Dashboard", "Article", "Data table"].includes(name)) {
+        if (row.profile === "default" && name === "Flex and grid") {
+          assert.equal(row.changes["Build status"], undefined, label);
+        }
+        if (
+          row.profile === "default" &&
+          ["Dashboard", "Article", "Data table", "Profile", "Cards"].includes(name)
+        ) {
           assert.deepEqual(row.changes, {}, label);
         }
       }
