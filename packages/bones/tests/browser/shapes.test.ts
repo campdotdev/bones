@@ -109,7 +109,7 @@ test("a thin bar takes up one line inside flex and grid badges", () => {
     badge.style.font = "12px/16px sans-serif";
     const loading = badge.getBoundingClientRect().height;
     expect(bar(badge).height).toBe("16px");
-    expect(bar(badge).clipPath).toMatch(/^inset\([1-9]/);
+    expect(bar(badge).maskImage).toContain("gradient");
     badge.textContent = "Design";
     expect(badge.offsetHeight).toBe(22);
     expect(loading).toBeCloseTo(badge.getBoundingClientRect().height, 1);
@@ -222,9 +222,52 @@ test("paragraphs fill the content box without counting padding or borders twice"
   expect(getComputedStyle(inline).display).toBe("inline");
 });
 
-test("line counts keep the next field in place through partial data, completion and refresh", () => {
+test("attributes and variables release the space as soon as a field fills", () => {
+  const root = mount(`<p data-bone-lines="3"></p><p style="--bone-lines:3"></p>
+    <h2 data-bone-lines="3"></h2><h2 style="--bone-lines:3"></h2>
+    <div data-bone-lines="3"></div><div data-bone="text" style="--bone-lines:3"></div>`);
+  for (const field of root.querySelectorAll<HTMLElement>("p, h2, div")) {
+    expect(bar(field).height).toBe("72px");
+    expect(bar(field).width).toBe("320px");
+    field.textContent = "Short";
+    expect(field.offsetHeight).toBe(24);
+    expect(bar(field).content).toBe("none");
+    field.toggleAttribute("data-bone-reserve", true);
+    expect(field.offsetHeight).toBe(72);
+    field.dataset.boneReserve = "false";
+    expect(field.offsetHeight).toBe(24);
+  }
+  root.ariaBusy = "false";
+  root.querySelector("p")!.textContent = "";
+  expect(root.querySelector("p")!.offsetHeight).toBe(0);
+});
+
+test("region reservation respects nested regions, local overrides and opt-outs", () => {
+  const root = mount(`<p data-bone-lines="3">Short</p>
+    <p style="--bone-lines:3">Short</p>
+    <p data-bone-lines="3" data-bone-reserve="false">Short</p>
+    <section data-bones><p data-bone-lines="3">Short</p></section>
+    <section data-bone="off"><p data-bone-lines="3">Short</p></section>
+    <p data-bone-reserve data-bone-lines="3">Short</p>
+    <p></p>`);
+  root.ariaBusy = "false";
+  const heights = () => Array.from(root.querySelectorAll("p"), (p) => p.offsetHeight);
+  root.dataset.boneReserve = "true";
+  expect(heights()).toEqual([72, 72, 24, 24, 24, 72, 0]);
+  root.dataset.boneReserve = "false";
+  expect(heights()).toEqual([24, 24, 24, 24, 24, 72, 0]);
+});
+
+test("unreserved inline fields return to inline layout after loading", () => {
+  const span = mount('<span data-bone-lines="3"></span>').querySelector("span")!;
+  expect(bar(span).height).toBe("72px");
+  span.textContent = "Short";
+  expect(getComputedStyle(span).display).toBe("inline");
+});
+
+test("reserved line counts keep the next field in place through partial data, completion and refresh", () => {
   const root = mount(
-    '<h2 data-bone-lines="2" style="margin:0;font:20px/30px serif"></h2><button>Read</button>',
+    '<h2 data-bone-lines="2" data-bone-reserve style="margin:0;font:20px/30px serif"></h2><button>Read</button>',
   );
   const title = root.querySelector("h2")!;
   const next = root.querySelector("button")!;
@@ -232,7 +275,6 @@ test("line counts keep the next field in place through partial data, completion 
   expect(bar(title).height).toBe("60px");
   expect(bar(title).width).toBe("320px");
   expect(bar(title).maskImage).toContain("gradient");
-  expect(bar(title).clipPath).toBe("none");
   title.textContent = "Short";
   for (const busy of ["true", "false", "true"]) {
     root.ariaBusy = busy;
@@ -241,13 +283,13 @@ test("line counts keep the next field in place through partial data, completion 
   }
   title.innerHTML = "One<br>Two<br>Three";
   expect(title.offsetHeight).toBe(90);
-  title.removeAttribute("data-bone-lines");
+  title.removeAttribute("data-bone-reserve");
   title.textContent = "Short";
   expect(title.offsetHeight).toBe(30);
 });
 
 test("common line counts work without typed attr and larger counts degrade to one", () => {
-  const root = mount("<div data-bone-lines></div>");
+  const root = mount("<div data-bone-lines data-bone-reserve></div>");
   const field = root.querySelector("div")!;
   const typed = CSS.supports(
     "min-block-size",
@@ -274,7 +316,7 @@ test("responsive line overrides control both bars and the loaded minimum", () =>
   const root = mount(`<style>
     article { container-type: inline-size }
     @container (width < 400px) { .summary { --bone-lines: 8 } }
-  </style><p class="summary" data-bone-lines="3"></p>`);
+  </style><p class="summary" data-bone-lines="3" data-bone-reserve></p>`);
   const p = root.querySelector("p")!;
   for (const [width, lines] of [
     [320, 8],
@@ -289,12 +331,12 @@ test("responsive line overrides control both bars and the loaded minimum", () =>
 });
 
 test("sizing respects scope boundaries and works on standalone and inline fields", () => {
-  const root = mount(`<span data-bone-lines="2"></span>
-    <section data-bones><div data-bone-lines="3"></div></section>
-    <div data-bone="off"><p data-bone-lines="3"></p></div>
-    <p data-bone="block" data-bone-lines="3"></p>
-    <p hidden data-bone-lines="3"></p>
-    <button><span data-bone-lines="3"></span></button>`);
+  const root = mount(`<span data-bone-reserve data-bone-lines="2"></span>
+    <section data-bones><div data-bone-reserve data-bone-lines="3"></div></section>
+    <div data-bone="off"><p data-bone-reserve data-bone-lines="3"></p></div>
+    <p data-bone="block" data-bone-reserve data-bone-lines="3"></p>
+    <p hidden data-bone-reserve data-bone-lines="3"></p>
+    <button><span data-bone-reserve data-bone-lines="3"></span></button>`);
   const field = root.querySelector("span")!;
   field.textContent = "Ready";
   expect(field.offsetHeight).toBe(48);
@@ -305,7 +347,7 @@ test("sizing respects scope boundaries and works on standalone and inline fields
     expect(el.offsetHeight).toBe(0);
   }
   root.outerHTML =
-    '<div data-bones aria-busy="true" data-bone-lines="2" style="line-height:20px"></div><div data-bone-lines="2"></div>';
+    '<div data-bones aria-busy="true" data-bone-reserve data-bone-lines="2" style="line-height:20px"></div><div data-bone-reserve data-bone-lines="2"></div>';
   const [single, outside] = document.querySelectorAll("div");
   expect(bar(single).height).toBe("40px");
   single.removeAttribute("aria-busy");
@@ -321,7 +363,8 @@ test("width and radius size only the bar and CSS variables override attributes",
   const p = root.querySelector("p")!;
   const typed = CSS.supports("inline-size", "attr(data-bone-width type(<length-percentage>))");
   expect(bar(label).width).toBe(typed ? "48px" : bar(plain).width);
-  expect(bar(label).clipPath).toContain(typed ? "round 2px" : "round 4px");
+  // Each end of the repeating mask has a diameter of twice the radius.
+  expect(bar(label).maskSize).toContain(typed ? ", 4px 24px" : ", 8px 24px");
   expect(bar(p).width).toBe(typed ? "240px" : "320px");
   label.dataset.boneWidth = "bad";
   expect(bar(label).width).toBe(bar(plain).width);
@@ -329,7 +372,7 @@ test("width and radius size only the bar and CSS variables override attributes",
   root.style.setProperty("--bone-width", "800px");
   root.style.setProperty("--bone-radius", "0px");
   expect(bar(p).width).toBe("320px");
-  expect(bar(label).clipPath).not.toMatch(/round [1-9]/);
+  expect(bar(label).maskSize).toContain(", 0.02px 24px");
   label.style.setProperty("--bone-width", "24px");
   expect(bar(label).width).toBe("24px");
   label.textContent = "Loaded";
