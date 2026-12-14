@@ -1,90 +1,169 @@
 import { useState, useRef, useEffect } from "react";
-import { Copy, X } from "lucide-react";
+import { Check, ChevronDown, CodeXml, Copy, Maximize2, WrapText, X } from "lucide-react";
 import type { Example, FileName } from "@/lib/catalog";
-export type Sources = Record<FileName | "shared" | "css", string>;
 
-export function Source({
-  example,
-  sources,
-  close,
-}: {
-  example: Example;
-  sources: Sources;
-  close: () => void;
-}) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const [tab, setTab] = useState<keyof Sources | "function">("function");
-  const [copy, setCopy] = useState("Copy");
+export type Sources = Record<FileName | "shared" | "css", string>;
+type Tab = "component" | "setup" | "file" | "shared" | "css";
+
+function Code({ source, css }: { source: string; css: boolean }) {
+  const [html, setHtml] = useState("");
   useEffect(() => {
-    const dialog = ref.current!;
-    dialog.showModal();
-    return () => dialog.close();
-  }, []);
-  const component = example.component;
+    let current = true;
+    import("@/lib/highlight")
+      .then(({ highlight }) => highlight(source, css ? "css" : "tsx"))
+      .then((markup) => {
+        if (current) setHtml(markup);
+      })
+      .catch(() => {
+        // The plain source remains readable if the syntax highlighter fails to load.
+      });
+    return () => {
+      current = false;
+    };
+  }, [source, css]);
+  return html ? (
+    <div className="file" dangerouslySetInnerHTML={{ __html: html }} />
+  ) : (
+    <div className="file">
+      <pre tabIndex={0}>
+        <code>{source}</code>
+      </pre>
+    </div>
+  );
+}
+
+export function Source({ example, sources }: { example: Example; sources: Sources }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [tab, setTab] = useState<Tab>("component");
+  const [copy, setCopy] = useState("Copy");
+  const [wrap, setWrap] = useState(true);
+  const [expanded, setExpanded] = useState(false);
   const file = sources[example.file];
-  const start = file.indexOf("export function " + component + "(");
+  const start = file.indexOf("export function " + example.component + "(");
   const end = file.indexOf("\n}", start);
-  const source =
-    tab === "function"
-      ? start >= 0 && end >= 0
-        ? file.slice(start, end + 2)
-        : file
-      : sources[tab];
-  const wrapper = `import "@camp.dev/bones/css";\n\nconst busy = ["Loading", "Partial", "Refreshing"].includes(state);\n\n<div data-bones${example.reserve ? " data-bone-reserve" : ""} aria-busy={busy}>\n  <${component} state={state} />\n</div>`;
-  return (
-    <dialog
-      className="source"
-      ref={ref}
-      onCancel={close}
-      aria-label="Example source"
-      onClick={(e) => {
-        if (e.target === ref.current) close();
-      }}
-    >
-      <div className="source-inner">
-        <div className="between">
-          <h2>{example.name} source</h2>
-          <button className="icon" aria-label="Close source" onClick={close}>
-            <X />
-          </button>
-        </div>
-        <p>{example.note}</p>
-        <pre>
-          <code>{wrapper}</code>
-        </pre>
+  const snippets = {
+    component: start >= 0 && end >= 0 ? file.slice(start, end + 2) : file,
+    setup: `import "@camp.dev/bones/css";\n\nconst busy = ["Loading", "Partial", "Refreshing"].includes(state);\n\n<div data-bones${example.reserve ? " data-bone-reserve" : ""} aria-busy={busy}>\n  <${example.component} state={state} />\n</div>`,
+    file,
+    shared: sources.shared,
+    css: sources.css,
+  };
+  const source = snippets[tab];
+  const files = { file: example.file + ".tsx", shared: "shared.tsx", css: "examples.css" };
+  const selectedFile = tab === "component" || tab === "setup" ? "" : tab;
+
+  useEffect(() => {
+    if (expanded) dialog.current?.showModal();
+  }, [expanded]);
+
+  useEffect(() => {
+    if (copy === "Copy") return;
+    const timer = setTimeout(() => setCopy("Copy"), 2000);
+    return () => clearTimeout(timer);
+  }, [copy]);
+
+  function select(value: Tab) {
+    setTab(value);
+    setCopy("Copy");
+  }
+
+  function panel(full: boolean) {
+    return (
+      <div className="source" data-wrap={wrap}>
         <div className="between files">
-          <select
-            aria-label="Source file"
-            value={tab}
-            onChange={(e) => {
-              setTab(e.target.value as typeof tab);
-              setCopy("Copy");
-            }}
-          >
-            <option value="function">{component} component</option>
-            <option value={example.file}>{example.file}.tsx</option>
-            <option value="shared">shared.tsx</option>
-            <option value="css">examples.css</option>
-          </select>
-          <button
-            className="action"
-            onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(source);
-                setCopy("Copied");
-              } catch {
-                setCopy("Select text to copy");
-              }
-            }}
-          >
-            <Copy />
-            {copy}
-          </button>
+          <div className="row file-tabs" role="group" aria-label="Example code">
+            <button aria-pressed={tab === "component"} onClick={() => select("component")}>
+              <CodeXml />
+              Component
+            </button>
+            <button aria-pressed={tab === "setup"} onClick={() => select("setup")}>
+              Setup
+            </button>
+            <label data-selected={!!selectedFile}>
+              <span>{selectedFile ? files[selectedFile] : "Files"}</span>
+              <ChevronDown />
+              <select
+                aria-label="Source file"
+                value={selectedFile}
+                onChange={(e) => select(e.target.value as Tab)}
+              >
+                <option value="" disabled>
+                  Files
+                </option>
+                {Object.entries(files).map(([value, name]) => (
+                  <option key={value} value={value}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <div className="row file-actions">
+            <button
+              className="icon"
+              aria-label="Wrap lines"
+              aria-pressed={wrap}
+              title="Wrap lines"
+              onClick={() => setWrap(!wrap)}
+            >
+              <WrapText />
+            </button>
+            <button
+              className="icon"
+              aria-label="Copy code"
+              title={copy}
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(source);
+                  setCopy("Copied");
+                } catch {
+                  setCopy("Select text to copy");
+                }
+              }}
+            >
+              {copy === "Copied" ? <Check /> : <Copy />}
+              <span role="status">{copy !== "Copy" && copy}</span>
+            </button>
+            {full ? (
+              <button
+                className="icon"
+                aria-label="Close source"
+                title="Close"
+                onClick={() => dialog.current?.close()}
+              >
+                <X />
+              </button>
+            ) : (
+              <button
+                className="icon"
+                aria-label="Expand code"
+                title="Expand code"
+                onClick={() => setExpanded(true)}
+              >
+                <Maximize2 />
+              </button>
+            )}
+          </div>
         </div>
-        <pre key={tab} className="file">
-          <code>{source}</code>
-        </pre>
+        <Code key={tab} source={source} css={tab === "css"} />
       </div>
-    </dialog>
+    );
+  }
+
+  return (
+    <section className="source-panel" aria-label={example.name + " source"}>
+      {panel(false)}
+      <dialog
+        ref={dialog}
+        className="source-dialog"
+        aria-label={example.name + " source"}
+        onClose={() => setExpanded(false)}
+        onClick={(e) => {
+          if (e.target === dialog.current) dialog.current.close();
+        }}
+      >
+        {expanded && panel(true)}
+      </dialog>
+    </section>
   );
 }

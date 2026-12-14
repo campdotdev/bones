@@ -54,7 +54,6 @@ export function Playground({ sources }: { sources: Sources }) {
   const [dark, setDark] = useState(false);
   const [tint, setTint] = useState("");
   const [options, setOptions] = useState(false);
-  const [source, setSource] = useState(false);
   const [nav, setNav] = useState(false);
   const [query, setQuery] = useState("");
   const [level, setLevel] = useState("All");
@@ -65,7 +64,6 @@ export function Playground({ sources }: { sources: Sources }) {
     setExample(item);
     setNav(false);
     setOptions(false);
-    setSource(false);
     setState("Loading");
     play(false);
     window.scrollTo(0, 0);
@@ -263,10 +261,6 @@ export function Playground({ sources }: { sources: Sources }) {
             <p>{example.note}</p>
           </div>
           <div className="row actions">
-            <button className="action" onClick={() => setSource(true)}>
-              <CodeXml />
-              Source
-            </button>
             <button className="action primary" onClick={() => (playing ? play(false) : replay())}>
               {playing ? (
                 <>
@@ -290,6 +284,7 @@ export function Playground({ sources }: { sources: Sources }) {
                   ["Compare", Columns2],
                   ["Preview", PanelTop],
                   ["Overlay", Layers2],
+                  ["Code", CodeXml],
                 ] as const
               ).map(([name, Icon]) => (
                 <button key={name} aria-pressed={view === name} onClick={() => setView(name)}>
@@ -382,27 +377,28 @@ export function Playground({ sources }: { sources: Sources }) {
               </button>
             </div>
           )}
-          <Preview
-            key={example.id}
-            example={example}
-            state={state}
-            change={(s) => {
-              play(false);
-              setState(s);
-            }}
-            width={device === -1 ? custom : device}
-            view={view}
-            motion={motion}
-            retry={replay}
-            tint={tint}
-          />
+          <div key={example.id} className="workarea" data-split={view === "Code"}>
+            <Preview
+              example={example}
+              state={state}
+              change={(s) => {
+                play(false);
+                setState(s);
+              }}
+              width={device === -1 ? custom : device}
+              view={view}
+              motion={motion}
+              retry={replay}
+              tint={tint}
+            />
+            <Source example={example} sources={sources} />
+          </div>
         </div>
         <div className="hint">
           <Info size={15} />
           {levels[example.level]}
         </div>
       </main>
-      {source && <Source example={example} sources={sources} close={() => setSource(false)} />}
     </div>
   );
 }

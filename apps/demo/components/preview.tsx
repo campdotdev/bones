@@ -4,7 +4,7 @@ import { type State, states } from "@/examples/shared";
 import type { Example } from "@/lib/catalog";
 import { measure, observe } from "@/lib/measure";
 
-export type View = "Compare" | "Preview" | "Overlay";
+export type View = "Compare" | "Preview" | "Overlay" | "Code";
 export type Motion = "Shimmer" | "Pulse" | "Static";
 
 export function Sample({
@@ -146,7 +146,7 @@ export function Preview({
           </div>
         </div>
       </div>
-      {view !== "Preview" && (
+      {(compare || overlay) && (
         <details className="report">
           <summary>
             <ScanLine size={16} />

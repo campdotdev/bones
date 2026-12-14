@@ -102,6 +102,9 @@ async function check(browser, url) {
       title,
     );
     assert.equal(await state.inputValue(), "Loading", title);
+    const component = await page.locator(".file code").textContent();
+    assert.match(component, /^export function /, title);
+    assert.equal(component.match(/export function /g).length, 1, title);
     // Test actual paint. Empty nodes alone are insufficient evidence that the selector works.
     const paint = await preview.evaluate((root) => {
       const elements = [...root.querySelectorAll("*")];
@@ -172,14 +175,60 @@ async function check(browser, url) {
       assert.equal(loaded, 1, "A short caption releases the second line");
       await button("Responsive").click();
     }
+    if (hash === "#width-limits") {
+      await button("Code").click();
+      assert.equal(await page.locator(".sample").count(), 1);
+      const file = page.locator(".source-panel > .source .file");
+      await file.locator(".bone-line").first().waitFor();
+      assert.match(await file.locator(".bone-line").first().textContent(), /--bone-width:75%/);
+      assert.equal(await file.locator("code").textContent(), component);
+      // Exercise the real copy button without writing to the system clipboard.
+      await page.evaluate(() => {
+        Object.defineProperty(navigator, "clipboard", {
+          configurable: true,
+          value: {
+            writeText: async (text) => {
+              window.copiedCode = text;
+            },
+          },
+        });
+      });
+      await button("Copy code").click();
+      assert.equal(await page.evaluate(() => window.copiedCode), component);
+      for (const width of [320, 1360]) {
+        await page.setViewportSize({ width, height: 860 });
+        const { beside, wrapped, fits } = await page.evaluate(() => {
+          const pre = document.querySelector(".file pre");
+          const preview = document.querySelector(".stage").getBoundingClientRect();
+          return {
+            beside: pre.getBoundingClientRect().left >= preview.right,
+            wrapped: pre.clientWidth === pre.scrollWidth,
+            fits: document.documentElement.scrollWidth <= innerWidth,
+          };
+        });
+        assert.deepEqual(
+          { beside, wrapped, fits },
+          { beside: width > 320, wrapped: true, fits: true },
+        );
+      }
+      await button("Wrap lines").click();
+      assert.ok(await file.locator("pre").evaluate((el) => el.scrollWidth > el.clientWidth));
+      await button("Wrap lines").click();
+      await page.getByLabel("Source file").selectOption("file");
+      assert.match(await file.textContent(), /export function FlexSizing/);
+      await page.getByLabel("Source file").selectOption("shared");
+      assert.match(await file.textContent(), /export function fields/);
+      await page.getByLabel("Source file").selectOption("css");
+      await file.locator(".shiki").waitFor();
+      assert.match(await file.textContent(), /\.sample/);
+      await button("Component").click();
+      await button("Compare").click();
+    }
     if (hash === "#article") {
       assert.equal(await preview.getAttribute("data-bone-reserve"), "true");
-      await button("Source").click();
-      assert.match(
-        await page.locator(".source code").first().innerText(),
-        /data-bones data-bone-reserve/,
-      );
-      await page.keyboard.press("Escape");
+      await button("Setup").click();
+      assert.match(await page.locator(".file code").textContent(), /data-bones data-bone-reserve/);
+      await button("Component").click();
       for (const [device, lines] of [
         ["Tablet", 3],
         ["Mobile", 5],
@@ -339,9 +388,12 @@ async function check(browser, url) {
   await page.emulateMedia({ reducedMotion: "reduce" });
   assert.equal(await animation(), "none");
   await button("Dark mode").click();
-  await button("Source").click();
-  assert.match(await page.locator(".file").innerText(), /function Dashboard/);
+  await button("Expand code").click();
+  const dialog = page.getByRole("dialog", { name: "Dashboard source" });
+  await dialog.locator(".shiki").waitFor();
+  assert.match(await dialog.locator(".file").textContent(), /function Dashboard/);
   await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
   await button("Replay").click();
   await page.waitForFunction(
     () => document.querySelector('[aria-label="Loading state"]').value === "Loaded",
