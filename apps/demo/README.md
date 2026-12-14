@@ -34,6 +34,22 @@ vp run test:browser
 
 To test an existing server, run `PLAYGROUND_URL=http://localhost:3000 vp run test:browser` from this directory. The browser suite checks the real stylesheet against every example. It also checks the dashboard at several viewport widths, reduced motion, and the playground controls.
 
+## Run the stress tests
+
+After building the demo and installing the browsers, run `vp run test:stress` from this directory. To check every loading width from 240 through 800px, run the full sweep.
+
+```sh
+STRESS_DENSE=1 vp run test:stress
+```
+
+Set `PLAYGROUND_URL` to use an existing server. The script writes one JSON file per browser under `test-results/stress/`. Set `AUDIT_OUTPUT` to keep a separate run.
+
+Read `summary` for each example's largest height change and vertical movement. The field counts compare the configured example at 375px with the same markup after removing the optional Bones attributes and sizing overrides. Check `examples` for individual results. Each entry in `changes` gives the differences in x, y, width, and height from the current state to loaded. The `probes` section records isolated CSS cases and pixel samples.
+
+The standard run compares 15 widths for loading, partial data, loaded content, and refresh. It also checks automatic inference at those widths, then tests RTL, larger inherited text, and a custom tint in dark mode at three widths. The full sweep expands the configured loading pass to 563 widths, including 1024 and 1280px.
+
+The command fails on regressions such as collapsed bars, page overflow, or movement in Dashboard, Article, and Data table at default settings. It reports other differences for review. See the [stress test findings](stress-results.md) for known cases.
+
 ## Add an example
 
 Export a named function from a file under [examples](examples). Register it in [the catalog](lib/catalog.ts). Render the same component for every data state and use a unique `data-check` label for each element you want to measure. Keep the initial loading state empty where the data belongs.
