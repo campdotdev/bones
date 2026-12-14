@@ -37,12 +37,6 @@
         flex: 1;
         min-width: 0;
       }
-      #role {
-        --bone-width: 14ch;
-      }
-      #bio {
-        --bone-lines: 2;
-      }
       button {
         margin-top: 1.5rem;
         font: inherit;
@@ -58,8 +52,8 @@
       <div class="avatar" data-bone="block"></div>
       <div class="details">
         <h2 id="name"></h2>
-        <p id="role"></p>
-        <p id="bio"></p>
+        <p id="role" data-bone-width="14ch"></p>
+        <p id="bio" data-bone-lines="2"></p>
       </div>
     </article>
     <p>

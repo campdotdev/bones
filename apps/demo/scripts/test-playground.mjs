@@ -67,6 +67,49 @@ async function check(browser, url) {
     });
     assert(paint.count > 0, `No bars or blocks in ${title}`);
     assert.equal(paint.controls, 0, title);
+    if (hash === "#article") {
+      for (const [device, lines] of [
+        ["Tablet", 3],
+        ["Mobile", 5],
+      ]) {
+        await button(device).click();
+        const sizes = await page.locator(".story").evaluateAll((articles) =>
+          articles.map((article) => {
+            const heading = article.querySelector("h2");
+            const text = article.querySelector("p");
+            const count = (node) =>
+              Math.round(
+                node.getBoundingClientRect().height / parseFloat(getComputedStyle(node).lineHeight),
+              );
+            return {
+              heading: count(heading),
+              text: count(text),
+              byline: article.querySelector(".identity").offsetTop - heading.offsetTop,
+              bars: parseFloat(getComputedStyle(heading, "::before").height) || 0,
+            };
+          }),
+        );
+        const [loaded, loading] = sizes;
+        assert.equal(loading.heading, 2, device);
+        assert.equal(loading.text, lines, device);
+        assert.equal(loaded.heading, loading.heading, device);
+        assert.equal(loaded.byline, loading.byline, device);
+        assert.equal(loaded.bars, 0);
+        assert.ok(loading.bars > 0);
+      }
+      await button("Responsive").click();
+    }
+    if (hash === "#typography") {
+      const { actual, expected } = await preview.locator("h2").evaluate((title) => {
+        const bar = getComputedStyle(title, "::before");
+        const typed = CSS.supports(
+          "inline-size",
+          "attr(data-bone-width type(<length-percentage>))",
+        );
+        return { actual: bar.borderRadius, expected: typed ? "2px" : "4px" };
+      });
+      assert.equal(actual, expected);
+    }
     if (hash === "#unmarked-slots") {
       const titles = await preview
         .locator('[data-slot="card-title"]')

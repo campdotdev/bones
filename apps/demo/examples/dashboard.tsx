@@ -109,8 +109,10 @@ export function Dashboard({ state }: Props) {
           <div key={label}>
             <div className="muted">{label}</div>
             <div className="metric">
-              <span>{partial && (i ? period.orders : period.revenue)}</span>
-              <span className="growth">
+              <span data-bone-width={i ? "4.3ch" : "5.8ch"}>
+                {partial && (i ? period.orders : period.revenue)}
+              </span>
+              <span className="growth" data-bone-width="4ch">
                 {partial && (
                   <>
                     <ArrowUpRight size={13} />
@@ -136,7 +138,9 @@ export function Dashboard({ state }: Props) {
               person={ready ? person : undefined}
               detail={ready ? person.email : undefined}
             />
-            <span className="amount">{ready && person.amount}</span>
+            <span className="amount" data-bone-width={i ? "6ch" : "7ch"}>
+              {ready && person.amount}
+            </span>
           </div>
         ))}
       </div>

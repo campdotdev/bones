@@ -31,7 +31,7 @@ import { Source, type Sources } from "./source";
 
 const levels: Record<Level, string> = {
   Automatic: "Only the loading region needs markers.",
-  Configured: "Uses sizing variables or field markers.",
+  Configured: "Uses sizing attributes, CSS variables, or field markers.",
   Adapted: "Uses an extra field or wrapper.",
   Unsupported: "Demonstrates a limitation in the original markup.",
 };

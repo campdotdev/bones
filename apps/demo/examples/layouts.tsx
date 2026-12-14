@@ -38,8 +38,8 @@ export function Storefront({ state }: Props) {
           return (
             <Card key={id} className="product" data-check={`Product ${i + 1}`}>
               <Photo src={available ? id : undefined} alt={title} />
-              <h3>{available && title}</h3>
-              <span>{available && price}</span>
+              <h3 data-bone-width="13ch">{available && title}</h3>
+              <span data-bone-width="4ch">{available && price}</span>
               <Button
                 size="sm"
                 variant="outline"
@@ -68,7 +68,7 @@ export function Feed({ state }: Props) {
         person={partial ? people[0] : undefined}
         detail={partial ? "Yesterday at 4:38 PM" : undefined}
       />
-      <p className="two-lines">
+      <p data-bone-lines="2">
         {partial &&
           "Out of office for a few days. A quiet morning on the lake before the next leg of the trip."}
       </p>
@@ -162,16 +162,16 @@ export function Profile({ state }: Props) {
         <h2>{partial && people[0].name}</h2>
         <span className="muted">{partial && "@olivia"}</span>
       </div>
-      <p className="two-lines">
+      <p data-bone-lines="2">
         {ready &&
           "Designer and photographer based in Lisbon. Keeping a field journal of quiet places."}
       </p>
       <div className="row" data-check="Profile stats">
         <strong>
-          <span>{ready && "148"}</span> posts
+          <span data-bone-width="3ch">{ready && "148"}</span> posts
         </strong>
         <strong>
-          <span>{ready && (follow ? "925" : "924")}</span> followers
+          <span data-bone-width="3ch">{ready && (follow ? "925" : "924")}</span> followers
         </strong>
       </div>
     </Card>
@@ -234,17 +234,19 @@ export function Article({ state }: Props) {
   return (
     <article className="example-card story stack">
       <div className="muted">Field notes · No. 18</div>
-      <h2>{partial && "A slower route through the Alps"}</h2>
+      <h2 data-bone-lines="2" data-check="Headline">
+        {partial && "A slower route through the Alps"}
+      </h2>
       <Identity
         person={partial ? people[2] : undefined}
         detail={partial ? "May 19 · 4 min read" : undefined}
       />
       <Photo src={ready ? "mountains" : undefined} alt="A mountain lake framed by trees" />
-      <p>
+      <p data-bone-lines="3">
         {ready &&
           "There’s a small wooden cabin where the trail meets the lake. We arrived just before sunrise, when the only sound was a pair of boots on the gravel."}
       </p>
-      <p data-check="Second paragraph">
+      <p data-bone-lines="3" data-check="Second paragraph">
         {ready &&
           "The longer route takes another hour. It follows the water around the bend, past a stand of pine trees and up to the ridge."}
       </p>
@@ -276,18 +278,20 @@ export function Orders({ state }: Props) {
           {rows.map((person, i) => (
             <TableRow key={person.id} data-check={`Order ${i + 1}`}>
               <TableCell>
-                <span>{partial && "#" + (1024 + people.indexOf(person))}</span>
+                <span data-bone-width="6ch">
+                  {partial && "#" + (1024 + people.indexOf(person))}
+                </span>
               </TableCell>
               <TableCell>
-                <span>{partial && person.name}</span>
+                <span data-bone-width="12ch">{partial && person.name}</span>
               </TableCell>
               <TableCell>
-                <Badge variant="secondary">
+                <Badge variant="secondary" data-bone-width="4ch">
                   {ready && (person.id === "leo" ? "Pending" : "Paid")}
                 </Badge>
               </TableCell>
               <TableCell className="text-right">
-                <span>{ready && person.amount}</span>
+                <span data-bone-width="6ch">{ready && person.amount}</span>
               </TableCell>
             </TableRow>
           ))}

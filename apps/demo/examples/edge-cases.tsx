@@ -55,7 +55,7 @@ export function Wrapping({ state }: Props) {
       <h3>Flex row with 5% padding</h3>
       <div className="row flex-wrap">
         {["Pending", "Approved", "Waiting for review"].map((label, i) => (
-          <span key={label} className="padded" data-check={`Pill ${i + 1}`}>
+          <span key={label} className="padded" data-bone-width="7ch" data-check={`Pill ${i + 1}`}>
             {(ready || (partial && i === 0)) && label}
           </span>
         ))}
@@ -78,7 +78,7 @@ export function Languages({ state }: Props) {
   return (
     <div className="example-card stack">
       <h3>Long words</h3>
-      <p lang="de" className="two-lines break-words">
+      <p lang="de" className="break-words" data-bone-lines="2">
         {partial && "Aktualisierung der Benachrichtigungseinstellungen für alle Arbeitsbereiche"}
       </p>
       <h3 data-check="RTL heading">Right to left</h3>
@@ -141,12 +141,12 @@ export function Slots({ state }: Props) {
           <CardDescription>{ready && "Plan details and account limits"}</CardDescription>
         </CardHeader>
       </Card>
-      <h3 data-check="Adapted heading">With a text marker and paragraph</h3>
+      <h3 data-check="Adapted heading">With sizing attributes</h3>
       <Card>
         <CardHeader>
-          <CardTitle data-bone="text">{partial && "Team plan"}</CardTitle>
-          <CardDescription>
-            <p>{ready && "Plan details and account limits"}</p>
+          <CardTitle data-bone-width="10ch">{partial && "Team plan"}</CardTitle>
+          <CardDescription data-bone-lines="2">
+            {ready && "Plan details and account limits"}
           </CardDescription>
         </CardHeader>
       </Card>
@@ -178,7 +178,7 @@ export function Density({ state }: Props) {
           "This paragraph fits two compact lines. Its border and padding take up part of its minimum height."}
       </p>
       <h3 data-check="Large heading">Large type</h3>
-      <p className="large">
+      <p className="large" data-bone-lines="3">
         {ready &&
           "This longer paragraph can grow beyond its three reserved lines as the available width changes."}
       </p>

@@ -41,8 +41,8 @@ export function Identity({ person, detail }: { person?: Person; detail?: string 
     <div className="identity">
       <Portrait person={person} />
       <div className="byline">
-        <span>{person?.name}</span>
-        <span>{detail}</span>
+        <span data-bone-width="12ch">{person?.name}</span>
+        <span data-bone-width="17ch">{detail}</span>
       </div>
     </div>
   );

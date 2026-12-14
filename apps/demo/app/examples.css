@@ -93,18 +93,13 @@
   flex-wrap: wrap;
 }
 .metric > span:first-child {
-  --bone-width: 5.8ch;
   font-size: clamp(22px, 6.25cqw, 34px);
   font-weight: 620;
   line-height: 1.25;
   letter-spacing: -0.045em;
   font-variant-numeric: tabular-nums;
 }
-.metrics > div:last-child .metric > span:first-child {
-  --bone-width: 4.3ch;
-}
 .growth {
-  --bone-width: 4ch;
   display: inline-flex;
   align-items: center;
   gap: 1px;
@@ -115,6 +110,15 @@
   line-height: 20px;
   padding: 0 6px;
   border-radius: 6px;
+}
+/* Keep the metric and its change on the same row without typed attr(). */
+@supports not (inline-size: attr(data-bone-width type(<length-percentage>))) {
+  .metric {
+    --bone-width: 5ch;
+  }
+  .growth {
+    --bone-width: 4ch;
+  }
 }
 .growth:empty {
   background: none;
@@ -175,28 +179,16 @@
   font-size: 13.5px;
   letter-spacing: -0.15px;
   font-weight: 560;
-  --bone-width: 12ch;
 }
 .byline span + span {
   font-size: 12px;
   color: var(--subtle);
-  --bone-width: 17ch;
-}
-.sale:nth-child(3) .byline span:first-child {
-  --bone-width: 10ch;
-}
-.sale:nth-child(4) .byline span:first-child {
-  --bone-width: 14ch;
 }
 .amount {
   font-size: 13.5px;
   font-weight: 560;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
-  --bone-width: 7ch;
-}
-.sale:nth-child(n + 3) .amount {
-  --bone-width: 6ch;
 }
 .photo {
   aspect-ratio: 16/9;
@@ -239,19 +231,10 @@
 }
 .profile strong {
   font-weight: 520;
-  --bone-width: 3ch;
 }
 .sample .input-frame {
   min-block-size: 36px;
   border-radius: 6px;
-}
-.sample .two-lines,
-.story h2 {
-  min-block-size: 2lh;
-}
-.sample .three-lines,
-.story p {
-  min-block-size: 3lh;
 }
 .story p {
   line-height: 1.65;
@@ -265,7 +248,6 @@
 .orders {
   table-layout: fixed;
   min-inline-size: 355px;
-  --bone-width: 6ch;
   font-size: 13px;
 }
 .orders :is(th, td) {
@@ -283,10 +265,6 @@
 }
 .orders :is(th, td):nth-child(2) {
   width: 33%;
-  --bone-width: 12ch;
-}
-.orders [data-slot="badge"] {
-  --bone-width: 4ch;
 }
 .sample summary {
   font-weight: 550;
@@ -302,7 +280,6 @@
   padding: 3% 5%;
   border-radius: 99px;
   background: var(--soft);
-  --bone-width: 7ch;
 }
 .sample .surface-0 {
   background: white;
@@ -330,7 +307,6 @@
 .large {
   font-size: 24px;
   line-height: 1.45;
-  min-block-size: 3lh;
 }
 @container (width < 390px) {
   .metric {
@@ -341,14 +317,14 @@
   .growth {
     min-height: 20px;
   }
-  .sample .story p {
-    min-block-size: 5lh;
+  .sample :is(p, [data-slot="card-description"])[data-bone-lines="2"] {
+    --bone-lines: 3;
   }
-  .sample .two-lines {
-    min-block-size: 3lh;
+  .sample p[data-bone-lines="3"]:not(.large) {
+    --bone-lines: 4;
   }
-  .sample .three-lines {
-    min-block-size: 4lh;
+  .sample .story p[data-bone-lines] {
+    --bone-lines: 5;
   }
 }
 @container (width < 315px) {

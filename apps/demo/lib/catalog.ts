@@ -120,7 +120,7 @@ export const catalog = [
     Newspaper,
     "Article",
     "Configured",
-    "Resize the article to see how line height and container width affect the byline and paragraphs.",
+    "The headline reserves two lines. Narrow the preview below 390px to see the paragraphs reserve five lines instead of three.",
   ),
   example(
     "layouts",
@@ -135,8 +135,8 @@ export const catalog = [
     "Typography",
     Type,
     "Typography",
-    "Automatic",
-    "Empty headings, paragraphs, dates, and definition values inherit the surrounding typography.",
+    "Configured",
+    "The heading sets a bar width and corner radius. The paragraph keeps its reserved lines after the text arrives.",
   ),
   example(
     "components",
@@ -159,15 +159,15 @@ export const catalog = [
     "Cards",
     PanelsTopLeft,
     "Cards",
-    "Adapted",
-    "Card titles use a text marker. A paragraph inside the description enables multiple lines.",
+    "Configured",
+    "The title uses a text marker. A line count on the description gives the shadcn slot its own bars.",
   ),
   example(
     "components",
     "Accordion and dialog",
     ListCollapse,
     "Disclosures",
-    "Automatic",
+    "Configured",
     "Expand a section or open the dialog. The controls work while their content loads.",
   ),
   example(
@@ -223,7 +223,7 @@ export const catalog = [
     "Long text and RTL",
     Languages,
     "Languages",
-    "Automatic",
+    "Configured",
     "Check German compounds, right-to-left Arabic, and truncated filenames at narrow widths.",
   ),
   example(

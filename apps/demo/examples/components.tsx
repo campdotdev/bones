@@ -9,9 +9,11 @@ export function Typography({ state }: Props) {
   const { partial, ready } = fields(state);
   return (
     <div className="example-card stack">
-      <h2>{partial && "Designing for real data"}</h2>
+      <h2 data-bone-width="70%" data-bone-radius="2px">
+        {partial && "Designing for real data"}
+      </h2>
       <time className="muted">{partial && "Apr 18, 2026"}</time>
-      <p className="three-lines">
+      <p data-bone-lines="3">
         {ready &&
           "Set aside enough space for the most common length. Leave the paragraph free to grow if a translation needs another line."}
       </p>
@@ -63,10 +65,8 @@ export function Cards({ state }: Props) {
     <Card>
       <CardHeader>
         <CardTitle data-bone="text">{partial && "Component library"}</CardTitle>
-        <CardDescription>
-          <p className="two-lines">
-            {ready && "Your shared components, typography, and color tokens are ready for review."}
-          </p>
+        <CardDescription data-bone-lines="2">
+          {ready && "Your shared components, typography, and color tokens are ready for review."}
         </CardDescription>
       </CardHeader>
       <CardContent data-check="Card footer">
@@ -84,7 +84,7 @@ export function Disclosures({ state }: Props) {
       <h2>Delivery options</h2>
       <details open>
         <summary>Standard delivery</summary>
-        <p className="two-lines">
+        <p data-bone-lines="2">
           {partial && "Your package arrives in three to five business days."}
         </p>
       </details>
