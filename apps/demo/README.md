@@ -43,6 +43,10 @@ vp run test:browser
 
 To test an existing server, run `PLAYGROUND_URL=http://localhost:3000 vp run test:browser` from this directory. The browser suite checks the real stylesheet against every example. It also checks the dashboard at several viewport widths, reduced motion, and the playground controls.
 
+## Test existing React components
+
+Run `vp run test:dx` from this directory after installing the browsers. This suite uses the public Bones stylesheet and Tailwind without the playground’s CSS. See the [integration audit](dx/README.md) for the changes each component needed and the layout shifts that remained.
+
 ## Run the stress tests
 
 After building the demo and installing the browsers, run `vp run test:stress` from this directory. To check every loading width from 240 through 800px, run the full sweep.
