@@ -24,6 +24,10 @@
     "./css": {
       "style": "./src/css/bones.css",
       "default": "./src/css/bones.css"
+    },
+    "./tailwind": {
+      "style": "./src/css/tailwind.css",
+      "default": "./src/css/tailwind.css"
     }
   },
   "publishConfig": {

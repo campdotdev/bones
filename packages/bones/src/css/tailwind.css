@@ -1,0 +1,4 @@
+@import "./bones.css";
+
+/* Style the existing text bar without generating content on the loaded field. */
+@custom-variant bone (&:empty:not([data-bone="block"])::before);
