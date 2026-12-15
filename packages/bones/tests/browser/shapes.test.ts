@@ -525,3 +525,42 @@ test("an explicit loading radius leaves the populated block's corners alone", ()
   block.append(new Image());
   expect(getComputedStyle(block).borderRadius).toBe("0px");
 });
+
+test("an inline bar sits at the x-height without moving neighboring text", () => {
+  const root = mount(
+    '<strong data-bone="inline" data-bone-width="3ch" data-bone-radius="2px"></strong> done<strong style="display:inline-block;width:3ch;height:1ex;vertical-align:middle"></strong>',
+  );
+  const [count, reference] = root.querySelectorAll("strong");
+  for (const font of ["13px/19px Arial", "20px/20px serif", "16px/32px monospace"]) {
+    root.style.font = font;
+    count.textContent = "";
+    const style = bar(count);
+    expect(style.content).toBe('""');
+    expect(style.verticalAlign).toBe("middle");
+    expect(style.maskImage).toBe("none");
+    expect(parseFloat(style.height)).toBeCloseTo(reference.getBoundingClientRect().height, 1);
+    if (CSS.supports("inline-size", "attr(data-bone-width type(<length-percentage>))")) {
+      expect(style.borderRadius).toBe("2px");
+      expect(parseFloat(style.width)).toBeCloseTo(reference.getBoundingClientRect().width, 1);
+    }
+    const line = root.getBoundingClientRect().height;
+    const top = reference.getBoundingClientRect().top;
+    count.textContent = "0";
+    expect(bar(count).content).toBe("none");
+    expect(root.getBoundingClientRect().height).toBe(line);
+    expect(reference.getBoundingClientRect().top).toBe(top);
+  }
+  count.textContent = "";
+  root.ariaBusy = "false";
+  expect(bar(count).content).toBe("none");
+});
+
+test("paragraphs and line counts keep their full lines with an inline marker", () => {
+  const root = mount(
+    '<p data-bone="inline"></p><span data-bone="inline" data-bone-lines="2"></span>',
+  );
+  const [paragraph, lines] = root.children;
+  expect(bar(paragraph).height).toBe("24px");
+  expect(bar(lines).height).toBe("48px");
+  expect(bar(lines).maskImage).toContain("gradient");
+});

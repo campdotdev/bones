@@ -10,7 +10,7 @@ export function painted(root: Element) {
     const name = el.getAttribute("data-slot") || el.localName;
     const bar = getComputedStyle(el, "::before");
     const box = el.getBoundingClientRect();
-    if (bar.content === '""' && bar.maskImage !== "none") {
+    if (bar.content === '""' && bar.getPropertyValue("--bones-color")) {
       expect(
         Math.min(box.width, box.height, parseFloat(bar.width), parseFloat(bar.height)),
         name,

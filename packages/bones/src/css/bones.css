@@ -36,6 +36,7 @@
       [data-bone-lines],
       [data-bone-width],
       [data-bone="text"],
+      [data-bone="inline"],
       [data-bone="block"]
     ) {
       @layer theme.bones {
@@ -184,6 +185,15 @@
               attr(data-bone-radius type(<length-percentage>), 0px)
             );
           }
+        }
+
+        /* Inside a sentence the surrounding text supplies the line height.
+           Center the bar on the parent font's x-height without growing the line. */
+        &[data-bone="inline"]:not(p, [data-bone-lines])::before {
+          vertical-align: middle;
+          block-size: 1ex;
+          border-radius: var(--bones-bar-radius);
+          mask: none;
         }
 
         /* Stretch the bars to fill extra height unless the component sets display. */
