@@ -54,6 +54,47 @@ For plain text, Bones reserves the lines inside the padding and border. A field 
 
 If a field contains markup such as a link, Bones keeps the text and link in normal flow. If you set your own display mode or mix markup with text, put padding on a wrapper to keep the full line height available.
 
+## Align a bar with nearby text
+
+For a value inside a sentence, add `data-bone="inline"`. The bar matches the height of a lowercase x in the field's font.
+
+```html
+<div data-bones aria-busy="true"><span data-bone="inline" data-bone-width="3ch"></span> done</div>
+```
+
+Keep the default bar on a flex or grid badge that gets its height from the label. The inline bar relies on the surrounding text for line height.
+
+## Add space beside a loading bar
+
+To separate a dollar sign from the bar, put the amount in its own field. Give the bar a margin so the loaded amount stays next to the dollar sign.
+
+```html
+<div data-bones aria-busy="true">$<span class="amount"></span></div>
+```
+
+```css
+.amount:empty::before {
+  margin-inline-start: 0.25rem;
+}
+```
+
+### Tailwind v4
+
+Replace the `@camp.dev/bones/css` import with the following setup in your main stylesheet. The Tailwind entry point includes the base styles.
+
+```css
+@import "tailwindcss";
+@import "@camp.dev/bones/tailwind";
+```
+
+Use `bone:ms-1` to add the margin to the text bar. The space disappears as soon as the amount arrives, even if other fields are still loading.
+
+```jsx
+<div data-bones aria-busy={loading}>
+  $<span className="bone:ms-1">{amount}</span>
+</div>
+```
+
 ## Fit a bar in a flex row
 
 Use a percentage for a bar that should scale with its field. When the badge sizes itself from the bar, Bones supplies an intrinsic width of `8ch`. The bar can still shrink below that width. A badge with a known width uses its own content area.

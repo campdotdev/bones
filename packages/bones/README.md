@@ -1,6 +1,6 @@
 # Bones
 
-Show skeletons in the empty fields of your existing UI. Bones ships one stylesheet with no runtime dependencies.
+Show skeletons in the empty fields of your existing UI. Bones uses CSS and has no runtime dependencies.
 
 ```sh
 npm install @camp.dev/bones
@@ -71,6 +71,47 @@ Use `data-bone="text"` on other text fields, `data-bone="block"` on a sized box,
 An image removes the skeleton as soon as it enters the DOM. If the photo loads separately, give its wrapper its own `data-bones` and `aria-busy`. Decode the image before inserting it. Clear the busy state on success or failure.
 
 Block skeletons use a solid background so overlapping shapes stay distinct. The default is the browser's `Canvas` color. For a custom card, set `--bone-surface` to the card's background color. Text bars still blend into their surroundings.
+
+## Align a bar with nearby text
+
+For a value inside a sentence, add `data-bone="inline"`. The bar matches the height of a lowercase x in the field's font.
+
+```html
+<div data-bones aria-busy="true"><span data-bone="inline" data-bone-width="3ch"></span> done</div>
+```
+
+Keep the default bar on a flex or grid badge that gets its height from the label. The inline bar relies on the surrounding text for line height.
+
+## Add space beside a loading bar
+
+To separate a dollar sign from the bar, put the amount in its own field. Give the bar a margin so the loaded amount stays next to the dollar sign.
+
+```html
+<div data-bones aria-busy="true">$<span class="amount"></span></div>
+```
+
+```css
+.amount:empty::before {
+  margin-inline-start: 0.25rem;
+}
+```
+
+### Tailwind v4
+
+Replace the `@camp.dev/bones/css` import with the following setup in your main stylesheet. The Tailwind entry point includes the base styles.
+
+```css
+@import "tailwindcss";
+@import "@camp.dev/bones/tailwind";
+```
+
+Use `bone:ms-1` to add the margin to the text bar. The space disappears as soon as the amount arrives, even if other fields are still loading.
+
+```jsx
+<div data-bones aria-busy={loading}>
+  $<span className="bone:ms-1">{amount}</span>
+</div>
+```
 
 ## Size text skeletons
 

@@ -24,13 +24,18 @@ Bones checks `:empty` on each field. Text, including spaces and line breaks, and
 
 | Element or attribute                    | Behavior while empty                                                    |
 | --------------------------------------- | ----------------------------------------------------------------------- |
-| `h1` through `h6`, `span`, `time`, `dd` | One inline bar                                                          |
+| `h1` through `h6`, `span`, `time`, `dd` | One full line of space for the bar                                      |
 | `p`                                     | One or more full lines                                                  |
 | `data-bone="text"`                      | Enables a bar on another text container, such as a `div`                |
+| `data-bone="inline"`                    | Aligns a single bar with nearby lowercase text                          |
 | `data-bone="block"`                     | Paints the existing box with its own dimensions and corners             |
 | `data-bone="off"`                       | Excludes this element and its subtree, including nested loading regions |
 
-Text bars use the field's `::before`. A block marker takes precedence on a text element. Images and controls get no automatic placeholders. Buttons, selects, textareas, status messages, and elements with `aria-hidden="true"` stop inference in the surrounding region.
+Text bars use the field's `::before`. The inline bar is `1ex` tall and uses `vertical-align: middle`. Paragraphs and fields with `data-bone-lines` keep their full lines even with an inline marker.
+
+With the [Tailwind v4 import](/styling#tailwind-v4), `bone:` targets the `::before` of an empty field without a block marker. Spacing utilities leave the loaded text unchanged.
+
+A block marker takes precedence on a text element. Images and controls get no automatic placeholders. Buttons, selects, textareas, status messages, and elements with `aria-hidden="true"` stop inference in the surrounding region.
 
 ## Sizing attributes
 
