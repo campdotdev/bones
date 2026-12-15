@@ -46,6 +46,16 @@ After the changes above, 12 of 14 examples kept their outer height at every test
 
 The list stayed level because the estimate matched the three returned projects. Results with zero, one and five projects replaced the estimate correctly. Each extra or missing row changed the list height by 24px.
 
+## Should Bones recognize shadcn slots automatically?
+
+**Keep the choice with the component.** The [shadcn experiment](shadcn.browser.tsx) extends the selectors in a test copy of the Bones stylesheet. It leaves the package and playground CSS unchanged.
+
+The experiment treats empty `card-title`, `card-description`, `table-cell` and `badge` slots as text and `avatar-fallback` as a block. In the card header, table, linked badge and avatar fixtures, it matched the explicit markers for skeleton types and outer heights across five widths and three browsers. The tests cover loading, loaded data, refresh and an empty result.
+
+The counterexample is a card with a pending title, no description and an unused table action. Automatic detection drew three bars. Restricting detection to card slots still drew two. Marking just the title with `data-bone="text"` drew the one bar we wanted.
+
+For repeated titles, a shared component can supply the marker once and let callers override it. The [shadcn/ui example](../../docs/content/docs/examples.mdx#use-shadcnui-components) uses the public stylesheet. The playground’s **Unmarked slots** example shows how the rendered elements affect loading.
+
 ## Reproduce the audit
 
 From `apps/demo`, install the browsers once and run the suite. The tests run independently of the Next.js server.

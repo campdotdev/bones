@@ -1,6 +1,6 @@
 ---
 title: Examples
-description: Reuse existing components for partial data, Suspense, and lists.
+description: Show skeletons in shadcn/ui cards, lists, and components that load data in stages.
 ---
 
 ## Update one value
@@ -38,6 +38,37 @@ function Stats({ views, likes, loading }) {
 ```
 
 Only the likes count gets a bar. Use `data-bone="off"` for intentionally empty fields or decorative spans that use their own pseudo-elements.
+
+## Use shadcn/ui components
+
+Put the loading state on `Card`. Check which HTML elements your local components render. If `CardTitle` and `CardDescription` render `div` elements, mark the fields that will receive text.
+
+```jsx
+import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+
+function AccountCard({ user, loading }) {
+  return (
+    <Card data-bones aria-busy={loading}>
+      <CardHeader>
+        <CardTitle data-bone="text">{user?.name}</CardTitle>
+        <CardDescription data-bone="text">{user?.role}</CardDescription>
+      </CardHeader>
+    </Card>
+  );
+}
+```
+
+If the name arrives first, only the role keeps its bar. If every account title loads this way, set the marker once in a shared component. Spread the props last so callers can pass `data-bone="off"`.
+
+```jsx
+function AccountTitle(props) {
+  return <CardTitle data-bone="text" {...props} />;
+}
+```
+
+- **Tables.** Add `data-bone="text"` to cells waiting for a value. Leave empty action cells unmarked.
+- **Badges.** An empty `span` gets a bar automatically. If `asChild` renders a link, add `data-bone="text"` to `Badge`. If the badge contains an icon, wrap the changing label in a `span`.
+- **Avatars.** Put `data-bone="block"` on a sized `AvatarFallback` to fill the circle while you wait for initials.
 
 ## Render a list
 
