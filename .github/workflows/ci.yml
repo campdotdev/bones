@@ -132,6 +132,9 @@ jobs:
         working-directory: apps/demo
         run: vp exec playwright install --with-deps chromium firefox webkit
 
+      - name: Test Bones on standalone React components
+        run: vp run --filter bones-demo test:dx
+
       - name: Test the production playground
         run: vp run --filter bones-demo test:browser
 

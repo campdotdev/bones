@@ -9,6 +9,7 @@
     "check": "tsc --noEmit",
     "test": "vp test",
     "test:browser": "node scripts/test-playground.mjs",
+    "test:dx": "vp test --run --config vite.dx.config.ts",
     "test:stress": "node scripts/stress.mjs"
   },
   "dependencies": {
