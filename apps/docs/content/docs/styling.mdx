@@ -78,6 +78,8 @@ Put `data-bone="inline"` on the count to align the bar with the lowercase letter
 
 Use the inline bar when surrounding text sets the line height. For a flex or grid badge that gets its height from the label, keep the default bar.
 
+See the inline count in the [project checklist](/playground/project-checklist).
+
 ## Add space beside a loading bar
 
 At checkout, the store knows the currency before it finishes calculating the order total. Keep the dollar sign visible and leave a small gap beside the bar while the price loads.
@@ -114,6 +116,8 @@ Put the utility on the amount. The gap disappears as soon as the amount arrives,
   $<span className="bone:ms-1">{amount}</span>
 </div>
 ```
+
+Open [Monthly revenue](/playground/monthly-revenue) and select **Replay** to watch the gap disappear as the amount loads.
 
 ## Fit a bar in a flex row
 
@@ -167,6 +171,8 @@ Give the count a minimum width with `min-w-8`. Let the label truncate when space
 ```
 
 If the label sits inside a flex item, put `min-w-0` on that wrapper and `truncate` on the label. This lets the wrapper shrink below the width of a long filename.
+
+Compare both utilities at different widths in [Flex sizing](/playground/flex-sizing).
 
 ## Size only the skeleton
 
@@ -246,7 +252,7 @@ async function showAvatar(box, url, initials) {
 }
 ```
 
-For an example that also handles a changing URL, open **Media** in the playground. Open **Files** below the preview and choose **shared.tsx** to see `usePhoto`.
+To see how `usePhoto` handles a changing URL, open [Media](/playground/media). Below the preview, select **Files** and choose **shared.tsx**.
 
 ## Overlap an avatar and a cover
 
@@ -266,6 +272,8 @@ If your card has its own background, use the same color for `--bone-surface`. Se
 ```
 
 Text bars still blend into their surroundings, including colored badges. To let a block show the content behind it, set `--bone-surface: transparent` on that block.
+
+Inspect the overlap in the [profile example](/playground/profile).
 
 ## Theme a section
 
