@@ -2,13 +2,19 @@
 
 Run `vp install` and `vp run demo` from the repository root. Open the local URL printed by Next.js.
 
+To try the **Playground** link in the docs, start the playground first. Run `vp run docs` in a second terminal. The docs expect the playground at `http://localhost:3000` during development. If it runs elsewhere, set `NEXT_PUBLIC_PLAYGROUND_URL` to its URL before starting the docs.
+
+## Browse the gallery
+
+Open **Gallery** in the sidebar. Choose a category such as **shadcn/ui** or **Edge cases**, then switch all visible examples from **Loading** to **Loaded**. Select an example’s title to inspect it. Go back to return to the same category and loading state.
+
 ## Inspect an example
 
 1. Select an example or press `/` to search. The URL fragment links to the example.
 2. In **Compare**, use the **Loading** menu to change the right pane. **Replay** runs through loading, partial data, and completion using local fixtures. **Refreshing** keeps the previous values visible.
 3. Select a device width or use the ruler to set a custom width. **Preview** shows one copy. **Overlay** lets you adjust the opacity of the loaded reference.
 4. Expand **Layout changes** to compare each named element’s position and size relative to its pane. The report measures two rendered states. It cannot detect intermediate movement or calculate cumulative layout shift.
-5. Read the component below the preview or select **Code** to see both side by side. On narrow screens, **Code** puts the source first. Highlighted lines show Bones attributes, CSS variables, and `aria-busy`.
+5. Read the component below the preview or select **Code** to see both side by side. On narrow screens, **Code** puts the source first. Highlighted lines show Bones attributes, CSS variables, `bone:` utilities, and `aria-busy`.
 6. Select **Setup** to see the CSS import and the loading region around the component. Open **Files** for the full example file, shared helpers, and styles. **Copy code** copies the selected source without line numbers.
 
 The `data-check` attributes identify elements for the layout report. Bones ignores them.

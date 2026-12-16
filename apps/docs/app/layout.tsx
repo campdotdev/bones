@@ -6,6 +6,10 @@ import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import "./global.css";
 
+const playground =
+  process.env.NEXT_PUBLIC_PLAYGROUND_URL ||
+  (process.env.NODE_ENV === "development" ? "http://localhost:3000" : "https://bones.demo.lovo.sh");
+
 export const metadata: Metadata = {
   title: {
     template: "%s | bones",
@@ -23,8 +27,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             tree={source.getPageTree()}
             links={[
               {
-                text: "Demo",
-                url: "https://bones.demo.lovo.sh",
+                text: "Playground",
+                url: new URL("#gallery", playground).href,
                 external: true,
               },
               {
