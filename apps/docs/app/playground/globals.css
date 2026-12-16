@@ -545,10 +545,13 @@
     font-size: 12px;
     white-space: nowrap;
   }
+  .file {
+    padding: var(--code-scroll-inset);
+  }
   .file pre {
-    max-height: var(--code-height);
+    max-height: calc(var(--code-height) - 2 * var(--code-scroll-inset));
     overflow: auto;
-    padding: 16px 0;
+    padding: calc(16px - var(--code-scroll-inset)) 0;
     font:
       13px/1.7 ui-monospace,
       monospace;

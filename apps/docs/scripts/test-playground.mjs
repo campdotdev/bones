@@ -82,6 +82,22 @@ async function checkTailwind(page, id, expectedWidth) {
   }
 }
 
+async function checkCodeScroll(viewport) {
+  const { inset, scrollable } = await viewport.evaluate((node) => {
+    const frame = node.parentElement.getBoundingClientRect();
+    const box = node.getBoundingClientRect();
+    node.scrollLeft = node.scrollWidth;
+    const scrollable = node.scrollLeft > 0;
+    node.scrollLeft = 0;
+    return {
+      inset: Math.min(box.left - frame.left, frame.right - box.right, frame.bottom - box.bottom),
+      scrollable,
+    };
+  });
+  assert.ok(inset >= 5, "Scrollbars have room inside the code frame");
+  assert.ok(scrollable, "Long lines still scroll horizontally");
+}
+
 async function check(browser, url) {
   const page = await browser.newPage({ viewport: { width: 1360, height: 900 } });
   const errors = [];
@@ -243,7 +259,7 @@ async function check(browser, url) {
         );
       }
       await button("Wrap lines").click();
-      assert.ok(await file.locator("pre").evaluate((el) => el.scrollWidth > el.clientWidth));
+      await checkCodeScroll(file.locator("pre"));
       await button("Wrap lines").click();
       await page.getByLabel("Source file").selectOption("file");
       assert.match(await file.textContent(), /export function FlexSizing/);
@@ -482,11 +498,14 @@ async function check(browser, url) {
   await button("Open Sidebar").click();
   await page.getByRole("link", { name: "Documentation", exact: true }).click();
   await page.waitForURL(new URL("/", url).href);
+  const code = page.locator(".comparison-grid figure .fd-scroll-container");
+  await checkCodeScroll(code);
   await page.setViewportSize({ width: 2048, height: 900 });
   await page.locator("#nd-sidebar").waitFor();
   const sidebarWidth = () => page.locator("#nd-sidebar").evaluate((el) => el.offsetWidth);
   const docsSidebar = await sidebarWidth();
   assert.ok(await page.locator("#nd-page").evaluate((el) => el.offsetWidth <= 900));
+  await checkCodeScroll(code);
   await page.getByRole("link", { name: "Playground", exact: true }).click();
   await gallery.waitFor();
   assert.equal(new URL(page.url()).pathname, "/playground/gallery");

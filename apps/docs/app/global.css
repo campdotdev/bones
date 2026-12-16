@@ -26,6 +26,18 @@
   --color-destructive: #c43236;
 }
 
+:root {
+  --code-scroll-inset: 6px;
+}
+
+/* Keep native scrollbars inside the rounded frame without moving the code. */
+figure.shiki > .fd-scroll-container {
+  margin: var(--code-scroll-inset);
+  padding-block: calc(0.875rem - var(--code-scroll-inset));
+  --padding-left: calc(1rem - var(--code-scroll-inset));
+  --padding-right: calc(1rem - var(--code-scroll-inset));
+}
+
 .comparison-grid > div {
   display: flex;
   flex-direction: column;
@@ -44,8 +56,7 @@
   flex-direction: column;
 }
 
-.comparison-grid pre {
+.comparison-grid .fd-scroll-container {
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
 }
