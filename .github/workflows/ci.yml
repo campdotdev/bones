@@ -93,68 +93,6 @@ jobs:
             packages/bones/tests/browser/__screenshots__/
             packages/bones/.vitest-attachments/
 
-  # ── Demo app ───────────────────────────────────────────────
-  demo-check:
-    name: "Demo: Lint & Types"
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - name: Setup Vite+
-        uses: voidzero-dev/setup-vp@v1
-        with:
-          cache: true
-
-      - name: Run type check
-        run: vp run --filter bones-demo check
-
-  demo-build:
-    name: "Demo: Build"
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - name: Setup Vite+
-        uses: voidzero-dev/setup-vp@v1
-        with:
-          cache: true
-
-      - name: Build demo app
-        run: vp run --filter bones-demo build
-
-      - name: Install playground browsers
-        working-directory: apps/demo
-        run: vp exec playwright install --with-deps chromium firefox webkit
-
-      - name: Test Bones on standalone React components
-        run: vp run --filter bones-demo test:dx
-
-      - name: Test the production playground
-        run: vp run --filter bones-demo test:browser
-
-  demo-test:
-    name: "Demo: Test"
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - name: Setup Vite+
-        uses: voidzero-dev/setup-vp@v1
-        with:
-          cache: true
-
-      - name: Run tests
-        run: vp run --filter bones-demo test -- --run
-
   # ── Vanilla demo ───────────────────────────────────────────
   vanilla-check:
     name: "Vanilla: Types"
@@ -239,5 +177,18 @@ jobs:
         with:
           cache: true
 
+      - name: Run playground unit tests
+        run: vp run --filter bones-docs test -- --run
+
       - name: Build docs site
         run: vp run --filter bones-docs build
+
+      - name: Install playground browsers
+        working-directory: apps/docs
+        run: vp exec playwright install --with-deps chromium firefox webkit
+
+      - name: Test standalone React components
+        run: vp run --filter bones-docs test:dx
+
+      - name: Test the production playground
+        run: vp run --filter bones-docs test:browser

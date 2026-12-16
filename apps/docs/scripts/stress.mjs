@@ -187,11 +187,12 @@ function measure({ widths, phase, dense }) {
       for (const root of [live, reference]) root.style.fontSize = "21px";
       scan("large", [280, 375, 768]);
       for (const root of [live, reference]) root.style.removeProperty("font-size");
-      save(app, "data-theme", "dark");
+      const root = document.documentElement;
+      save(root, "class", "dark");
       stage.style.setProperty("--bone-base", "#6a74bf");
       scan("dark-tint", [280, 375, 768]);
       stage.style.removeProperty("--bone-base");
-      app.dataset.theme = "light";
+      root.className = "light";
       // Keep the same HTML, layout rules, and request boundaries. Remove field hints
       // and inherited sizing overrides from both the reference and the pending pane.
       const reset = document.createElement("style");
@@ -221,22 +222,20 @@ async function run(browser, url) {
   const page = await browser.newPage({ viewport: { width: 1360, height: 900 } });
   const errors = [];
   page.on("pageerror", (err) => errors.push(err.message));
-  await page.goto(url);
+  await page.goto(new URL("/playground/dashboard", url).href);
   await page.waitForFunction(
     () => parseInt(document.querySelector(".pane-title small")?.textContent) > 0,
   );
   await page.evaluate(() => document.fonts.ready);
   const state = page.getByLabel("Loading state");
   const cases = await page
-    .locator('nav[aria-label="Examples"] a')
-    .evaluateAll((links) => links.map((a) => [a.hash, a.textContent]));
+    .locator('#nd-sidebar a[href^="/playground/"]:not([href="/playground/gallery"])')
+    .evaluateAll((links) => links.map((a) => [a.pathname.split("/").pop(), a.textContent]));
   assert(cases.length >= 25);
   const examples = {},
     viewports = {};
-  for (const [hash, title] of cases) {
-    await page.evaluate((hash) => {
-      location.hash = hash;
-    }, hash);
+  for (const [id, title] of cases) {
+    await page.locator(`#nd-sidebar a[href="/playground/${id}"]`).click();
     await page.waitForFunction(
       (title) => document.querySelector("h1")?.textContent === title,
       title,

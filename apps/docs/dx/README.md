@@ -54,11 +54,11 @@ The experiment treats empty `card-title`, `card-description`, `table-cell` and `
 
 The counterexample is a card with a pending title, no description and an unused table action. Automatic detection drew three bars. Restricting detection to card slots still drew two. Marking just the title with `data-bone="text"` drew the one bar we wanted.
 
-For repeated titles, a shared component can supply the marker once and let callers override it. The [shadcn/ui example](../../docs/content/docs/examples.mdx#use-shadcnui-components) uses the public stylesheet. The playground’s **Unmarked slots** example shows how the rendered elements affect loading.
+For repeated titles, a shared component can supply the marker once and let callers override it. The [shadcn/ui example](../content/docs/examples.mdx#use-shadcnui-components) uses the public stylesheet. The playground’s **Unmarked slots** example shows how the rendered elements affect loading.
 
 ## Reproduce the audit
 
-From `apps/demo`, install the browsers once and run the suite. The tests run independently of the Next.js server.
+From `apps/docs`, install the browsers once and run the suite. The tests run independently of the Next.js server.
 
 ```sh
 vp exec playwright install chromium firefox webkit

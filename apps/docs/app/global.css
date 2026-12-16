@@ -5,6 +5,27 @@
 
 @source "../node_modules/fumadocs-ui/dist/**/*.js";
 
+@source not "../dx";
+
+@theme inline {
+  --color-background: var(--paper);
+  --color-foreground: var(--ink);
+  --color-card: var(--paper);
+  --color-card-foreground: var(--ink);
+  --color-muted: var(--soft);
+  --color-muted-foreground: var(--subtle);
+  --color-border: var(--line);
+  --color-input: var(--line);
+  --color-primary: var(--accent);
+  --color-primary-foreground: white;
+  --color-secondary: var(--soft);
+  --color-secondary-foreground: var(--ink);
+  --color-accent: var(--wash);
+  --color-accent-foreground: var(--active);
+  --color-ring: var(--accent);
+  --color-destructive: #c43236;
+}
+
 .comparison-grid > div {
   display: flex;
   flex-direction: column;

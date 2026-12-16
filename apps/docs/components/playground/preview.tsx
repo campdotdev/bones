@@ -1,3 +1,4 @@
+import { examples } from "@/examples";
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, ScanLine, Inbox, CircleAlert } from "lucide-react";
 import { type State, states } from "@/examples/shared";
@@ -16,7 +17,7 @@ export function Sample({
   state: State;
   retry: () => void;
 }) {
-  const Component = example.render;
+  const Component = examples[example.component];
   const busy = state === "Loading" || state === "Partial" || state === "Refreshing";
   return (
     <div className="sample" data-bones data-bone-reserve={example.reserve} aria-busy={busy}>

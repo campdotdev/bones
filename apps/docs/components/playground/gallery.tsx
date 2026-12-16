@@ -1,3 +1,5 @@
+import { DocsTitle, DocsDescription } from "fumadocs-ui/layouts/docs/page";
+import Link from "next/link";
 import { ArrowUpRight, ChevronDown, ListFilter } from "lucide-react";
 import { groups, type Example } from "@/lib/catalog";
 import type { State } from "@/examples/shared";
@@ -20,14 +22,14 @@ export function Gallery({
 }) {
   const visible = examples.filter((item) => group === "All" || item.group === group);
   return (
-    <main className="workspace">
+    <>
       <div className="heading">
         <div>
-          <h1>Gallery</h1>
-          <p>
+          <DocsTitle>Gallery</DocsTitle>
+          <DocsDescription className="mb-0 mt-3 text-pretty">
             Change the loading state for all examples. Select an example’s title to compare layouts
             and see the code.
-          </p>
+          </DocsDescription>
         </div>
       </div>
       <div className="gallery-tools between">
@@ -52,11 +54,11 @@ export function Gallery({
         {visible.map((example) => (
           <section className="gallery-item" key={example.id}>
             <h2>
-              <a href={"#" + example.id} className="row">
+              <Link prefetch={false} href={"/playground/" + example.id} className="row">
                 <example.icon size={17} />
                 {example.name}
                 <ArrowUpRight size={16} />
-              </a>
+              </Link>
             </h2>
             <div className="stage">
               <div className="frame">
@@ -74,6 +76,6 @@ export function Gallery({
           </button>
         </p>
       )}
-    </main>
+    </>
   );
 }

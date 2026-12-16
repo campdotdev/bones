@@ -1,8 +1,8 @@
 import { useState, useRef, useEffect } from "react";
 import { Check, ChevronDown, CodeXml, Copy, Maximize2, WrapText, X } from "lucide-react";
-import type { Example, FileName } from "@/lib/catalog";
+import type { Example } from "@/lib/catalog";
 
-export type Sources = Record<FileName | "shared" | "css", string>;
+export type Sources = Record<"file" | "shared" | "css", string>;
 type Tab = "component" | "setup" | "file" | "shared" | "css";
 
 function Code({ source, css }: { source: string; css: boolean }) {
@@ -38,7 +38,7 @@ export function Source({ example, sources }: { example: Example; sources: Source
   const [copy, setCopy] = useState("Copy");
   const [wrap, setWrap] = useState(true);
   const [expanded, setExpanded] = useState(false);
-  const file = sources[example.file];
+  const file = sources.file;
   const start = file.indexOf("export function " + example.component + "(");
   const end = file.indexOf("\n}", start);
   const component = start >= 0 && end >= 0 ? file.slice(start, end + 2) : file;

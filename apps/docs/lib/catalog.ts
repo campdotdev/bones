@@ -30,13 +30,7 @@ import {
   Grid3x3,
   type LucideIcon,
 } from "lucide-react";
-import * as dashboards from "@/examples/dashboard";
-import * as layouts from "@/examples/layouts";
-import * as components from "@/examples/components";
-import * as edges from "@/examples/edge-cases";
-import * as tailwind from "@/examples/tailwind";
-import * as shadcn from "@/examples/shadcn";
-const examples = { ...shadcn, ...dashboards, ...layouts, ...components, ...edges, ...tailwind };
+import type { examples } from "@/examples";
 export const groups = ["Layouts", "Components", "Tailwind", "shadcn/ui", "Edge cases"] as const;
 export type Level = "Automatic" | "Configured" | "Adapted" | "Unsupported";
 const groupByFile = {
@@ -58,7 +52,6 @@ export type Example = {
   note: string;
   file: FileName;
   component: keyof typeof examples;
-  render: (typeof examples)[keyof typeof examples];
 };
 function example(
   file: FileName,
@@ -76,7 +69,6 @@ function example(
     icon,
     component,
     ...options,
-    render: examples[component],
     level,
     note,
     file,
@@ -381,3 +373,10 @@ export const catalog = [
     "Test border-box sizing, large type, and text that exceeds its reserved height.",
   ),
 ];
+
+export const levels: Record<Level, string> = {
+  Automatic: "Only the loading region needs markers.",
+  Configured: "Uses sizing attributes, CSS variables, or field markers.",
+  Adapted: "Uses an extra field or wrapper.",
+  Unsupported: "Demonstrates a limitation in the original markup.",
+};

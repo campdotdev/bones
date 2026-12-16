@@ -4,9 +4,9 @@ import { serve } from "./serve.mjs";
 
 // Check the generated Tailwind utilities in both the reference and live panes.
 // The frame, not the browser viewport, controls the grid breakpoints.
-async function checkTailwind(page, hash, expectedWidth) {
+async function checkTailwind(page, id, expectedWidth) {
   const field = page.locator(".layers p[data-bone-width]").first();
-  assert.equal(await field.getAttribute("data-bone-width"), expectedWidth, hash);
+  assert.equal(await field.getAttribute("data-bone-width"), expectedWidth, id);
   if (expectedWidth.endsWith("%")) {
     const fraction = await field.evaluate((el) => {
       const style = getComputedStyle(el);
@@ -14,9 +14,9 @@ async function checkTailwind(page, hash, expectedWidth) {
         el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
       return parseFloat(getComputedStyle(el, "::before").width) / available;
     });
-    assert.ok(Math.abs(fraction - parseFloat(expectedWidth) / 100) < 0.01, hash);
+    assert.ok(Math.abs(fraction - parseFloat(expectedWidth) / 100) < 0.01, id);
   }
-  const dimensions = await page.locator(".frame").evaluateAll((frames, hash) => {
+  const dimensions = await page.locator(".frame").evaluateAll((frames, id) => {
     return frames.map((frame) => {
       const at = (width) => {
         frame.style.width = width + "px";
@@ -24,7 +24,7 @@ async function checkTailwind(page, hash, expectedWidth) {
       const fields = [...frame.querySelectorAll("[data-check]")];
       try {
         at(240);
-        if (hash === "#flex-sizing") {
+        if (id === "flex-sizing") {
           const [a, b, c, d, count] = fields;
           return {
             equal: a.offsetWidth === b.offsetWidth,
@@ -34,7 +34,7 @@ async function checkTailwind(page, hash, expectedWidth) {
             bar: parseFloat(getComputedStyle(count, "::before").width) || 0,
           };
         }
-        if (hash === "#width-limits") {
+        if (id === "width-limits") {
           const [full, capped, tall] = fields;
           const narrow = full.offsetWidth === capped.offsetWidth;
           at(640);
@@ -45,7 +45,7 @@ async function checkTailwind(page, hash, expectedWidth) {
             height: tall.offsetHeight,
           };
         }
-        if (hash === "#truncation") {
+        if (id === "truncation") {
           const title = fields[0].querySelector("p");
           return {
             min: getComputedStyle(title.parentElement).minWidth,
@@ -61,9 +61,9 @@ async function checkTailwind(page, hash, expectedWidth) {
         frame.style.removeProperty("width");
       }
     });
-  }, hash);
+  }, id);
   const [loaded, loading] = dimensions;
-  if (hash === "#flex-sizing") {
+  if (id === "flex-sizing") {
     for (const row of dimensions) {
       assert.ok(row.equal);
       assert.deepEqual(row.basis, ["0%", "auto"]);
@@ -71,10 +71,10 @@ async function checkTailwind(page, hash, expectedWidth) {
     }
     assert.ok(loading.bar > 0);
     assert.ok(loading.autoEqual && !loaded.autoEqual);
-  } else if (hash === "#width-limits") {
+  } else if (id === "width-limits") {
     for (const row of dimensions)
       assert.deepEqual(row, { narrow: true, wide: true, cap: 224, height: 80 });
-  } else if (hash === "#truncation") {
+  } else if (id === "truncation") {
     assert.deepEqual(loaded, { min: "0px", overflow: "ellipsis", clipped: true });
     assert.deepEqual(loading, { ...loaded, clipped: false });
   } else {
@@ -87,7 +87,7 @@ async function check(browser, url) {
   const errors = [];
   page.on("pageerror", (err) => errors.push(err.message));
   page.setDefaultTimeout(10000);
-  await page.goto(url);
+  await page.goto(new URL("/playground/dashboard", url).href);
   await page.waitForFunction(
     () => parseInt(document.querySelector(".pane-title small")?.textContent) > 0,
   );
@@ -96,23 +96,21 @@ async function check(browser, url) {
   const state = page.getByLabel("Loading state");
   const preview = page.locator(".layers .sample").first();
   const cases = await page
-    .locator('nav[aria-label="Examples"] a')
-    .evaluateAll((links) => links.map((a) => [a.hash, a.textContent]));
+    .locator('#nd-sidebar a[href^="/playground/"]:not([href="/playground/gallery"])')
+    .evaluateAll((links) => links.map((a) => [a.pathname.split("/").pop(), a.textContent]));
   assert.ok(cases.length >= 29);
   const tailwind = {
-    "#flex-sizing": "24ch",
-    "#width-limits": "75%",
-    "#truncation": "70%",
-    "#responsive-grid": "70%",
+    "flex-sizing": "24ch",
+    "width-limits": "75%",
+    truncation: "70%",
+    "responsive-grid": "70%",
   };
   assert.deepEqual(
-    cases.filter(([hash]) => tailwind[hash]).map(([hash]) => hash),
+    cases.filter(([id]) => tailwind[id]).map(([id]) => id),
     Object.keys(tailwind),
   );
-  for (const [hash, title] of cases) {
-    await page.evaluate((hash) => {
-      location.hash = hash;
-    }, hash);
+  for (const [id, title] of cases) {
+    await page.locator(`#nd-sidebar a[href="/playground/${id}"]`).click();
     await page.waitForFunction(
       (title) => document.querySelector("h1")?.textContent === title,
       title,
@@ -141,9 +139,9 @@ async function check(browser, url) {
     });
     assert(paint.count > 0, `No bars or blocks in ${title}`);
     assert.equal(paint.controls, 0, title);
-    if (tailwind[hash]) await checkTailwind(page, hash, tailwind[hash]);
-    if (hash === "#dashboard" || hash === "#badges") {
-      const selector = hash === "#dashboard" ? ".growth" : '[data-slot="badge"]';
+    if (tailwind[id]) await checkTailwind(page, id, tailwind[id]);
+    if (id === "dashboard" || id === "badges") {
+      const selector = id === "dashboard" ? ".growth" : '[data-slot="badge"]';
       const [loaded, loading] = await page.locator(".sample").evaluateAll(
         (samples, selector) =>
           samples.map((sample) =>
@@ -158,10 +156,10 @@ async function check(browser, url) {
       assert.ok(loaded.length > 0);
       assert.deepEqual(loading, loaded, title + " badge styles");
     }
-    if (hash === "#profile") {
+    if (id === "profile") {
       const avatar = preview.locator('[data-slot="avatar"]');
       for (const theme of ["Light", "Dark"]) {
-        if (theme === "Dark") await button("Dark mode").click();
+        if (theme === "Dark") await button("Toggle Theme").click();
         const { surface, backing, overlap, height } = await avatar.evaluate((node) => {
           const card = node.closest(".profile");
           const cover = card.querySelector(".photo").getBoundingClientRect();
@@ -176,9 +174,9 @@ async function check(browser, url) {
         assert.ok(overlap > 0 && overlap < height, "The avatar straddles the cover edge");
         assert.equal(backing, surface, theme + " avatar backing");
       }
-      await button("Light mode").click();
+      await button("Toggle Theme").click();
     }
-    if (hash === "#social-feed") {
+    if (id === "social-feed") {
       await button("Tablet").click();
       const [loaded, loading] = await page
         .locator(".sample .example-card > p")
@@ -191,7 +189,7 @@ async function check(browser, url) {
       assert.equal(loaded, 1, "A short caption releases the second line");
       await button("Responsive").click();
     }
-    if (hash === "#width-limits") {
+    if (id === "width-limits") {
       await button("Code").click();
       assert.equal(await page.locator(".sample").count(), 1);
       const file = page.locator(".source-panel > .source .file");
@@ -240,7 +238,7 @@ async function check(browser, url) {
       await button("Component").click();
       await button("Compare").click();
     }
-    if (hash === "#article") {
+    if (id === "article") {
       assert.equal(await preview.getAttribute("data-bone-reserve"), "true");
       await button("Setup").click();
       assert.match(await page.locator(".file code").textContent(), /data-bones data-bone-reserve/);
@@ -276,7 +274,7 @@ async function check(browser, url) {
       }
       await button("Responsive").click();
     }
-    if (hash === "#typography") {
+    if (id === "typography") {
       const { actual, expected } = await preview.locator("h2").evaluate((title) => {
         const bar = getComputedStyle(title, "::before");
         const typed = CSS.supports(
@@ -296,19 +294,19 @@ async function check(browser, url) {
       assert.deepEqual(paragraphs, [3, 3], "The paragraph reserves three lines in both panes");
       await button("Responsive").click();
     }
-    if (hash === "#unmarked-slots") {
+    if (id === "unmarked-slots") {
       const titles = await preview
         .locator('[data-slot="card-title"]')
         .evaluateAll((nodes) => nodes.map((n) => getComputedStyle(n, "::before").content));
       assert.deepEqual(titles, ["none", '""']);
     }
-    if (hash === "#data-table") {
+    if (id === "data-table") {
       const heights = await page
         .locator(".orders")
         .evaluateAll((tables) => tables.map((table) => table.offsetHeight));
       assert.equal(heights[0], heights[1], "Table row heights must stay stable");
     }
-    if (hash === "#media") {
+    if (id === "media") {
       // Hold the decode promise even when the reference pane warmed the cache.
       await page.evaluate(() => {
         const decode = HTMLImageElement.prototype.decode;
@@ -343,7 +341,7 @@ async function check(browser, url) {
       }
       await state.selectOption("Loading");
     }
-    if (hash === "#nested-requests") {
+    if (id === "nested-requests") {
       await preview.getByText("Resolve members").click();
       assert.equal(await preview.locator("[data-bones]").getAttribute("aria-busy"), "false");
       assert.equal(await preview.getAttribute("aria-busy"), "true");
@@ -363,9 +361,7 @@ async function check(browser, url) {
     await state.selectOption("Loading");
   }
 
-  await page.evaluate(() => {
-    location.hash = "#dashboard";
-  });
+  await page.locator('#nd-sidebar a[href="/playground/dashboard"]').click();
   await page.getByRole("heading", { name: "Dashboard" }).waitFor();
   for (const width of [320, 390, 800, 1024, 1280, 1440]) {
     await page.setViewportSize({ width, height: 900 });
@@ -403,7 +399,7 @@ async function check(browser, url) {
   assert.equal(await animation(), "bone-pulse");
   await page.emulateMedia({ reducedMotion: "reduce" });
   assert.equal(await animation(), "none");
-  await button("Dark mode").click();
+  await button("Toggle Theme").click();
   await button("Expand code").click();
   const dialog = page.getByRole("dialog", { name: "Dashboard source" });
   await dialog.locator(".shiki").waitFor();
@@ -414,10 +410,17 @@ async function check(browser, url) {
   await page.waitForFunction(
     () => document.querySelector('[aria-label="Loading state"]').value === "Loaded",
   );
+  await page.keyboard.press("/");
+  await page.waitForSelector('input[aria-label="Search examples"]:focus');
   await page.getByLabel("Search examples").fill("RTL");
-  assert.equal(await page.locator("aside nav a").count(), 1);
+  assert.equal(
+    await page
+      .locator('#nd-sidebar a[href^="/playground/"]:not([href="/playground/gallery"])')
+      .count(),
+    1,
+  );
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.locator('a[href="#gallery"]').click();
+  await page.locator('#nd-sidebar a[href="/playground/gallery"]').click();
   const gallery = page.locator(".gallery-grid");
   await gallery.waitFor();
   assert.equal(await gallery.locator(".gallery-item").count(), 1);
@@ -459,6 +462,14 @@ async function check(browser, url) {
   await page.setViewportSize({ width: 320, height: 760 });
   await category.selectOption("All");
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+  await button("Open Sidebar").click();
+  await page.getByRole("link", { name: "Documentation", exact: true }).click();
+  await page.waitForURL(new URL("/", url).href);
+  await page.setViewportSize({ width: 1360, height: 900 });
+  await page.getByRole("link", { name: "Playground", exact: true }).click();
+  await gallery.waitFor();
+  assert.equal(new URL(page.url()).pathname, "/playground/gallery");
+  assert.ok(await page.locator("html").evaluate((el) => el.classList.contains("dark")));
   assert.deepEqual(errors, []);
   console.log(
     `${browser.browserType().name()}: ${cases.length} examples, six states, responsive layout and controls passed`,

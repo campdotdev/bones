@@ -1,8 +1,6 @@
-# Bones Playground
+# Bones docs and playground
 
-Run `vp install` and `vp run demo` from the repository root. Open the local URL printed by Next.js.
-
-To try the **Playground** link in the docs, start the playground first. Run `vp run docs` in a second terminal. The docs expect the playground at `http://localhost:3000` during development. If it runs elsewhere, set `NEXT_PUBLIC_PLAYGROUND_URL` to its URL before starting the docs.
+Run `vp install` and `vp run docs` from the repository root. Open the local URL printed by Next.js. Choose **Playground** in the sidebar to browse the gallery at `/playground/gallery`. The `vp run demo` command starts the same site.
 
 ## Browse the gallery
 
@@ -10,7 +8,7 @@ Open **Gallery** in the sidebar. Choose a category such as **shadcn/ui** or **Ed
 
 ## Inspect an example
 
-1. Select an example or press `/` to search. The URL fragment links to the example.
+1. Select an example or press `/` to search. Copy the page URL to share an example.
 2. In **Compare**, use the **Loading** menu to change the right pane. **Replay** runs through loading, partial data, and completion using local fixtures. **Refreshing** keeps the previous values visible.
 3. Select a device width or use the ruler to set a custom width. **Preview** shows one copy. **Overlay** lets you adjust the opacity of the loaded reference.
 4. Expand **Layout changes** to compare each named element’s position and size relative to its pane. The report measures two rendered states. It cannot detect intermediate movement or calculate cumulative layout shift.
@@ -37,12 +35,12 @@ Open **Type and spacing** to inspect a padded field that reserves two lines. In 
 
 ## Run the checks
 
-From the repository root, run the unit tests and build the demo before running browser tests.
+From the repository root, run the unit tests and build the site before running browser tests.
 
 ```sh
-vp run --filter bones-demo test -- --run
-vp run --filter bones-demo build
-cd apps/demo
+vp run --filter bones-docs test -- --run
+vp run --filter bones-docs build
+cd apps/docs
 vp exec playwright install chromium firefox webkit
 vp run test:browser
 ```
@@ -55,7 +53,7 @@ Run `vp run test:dx` from this directory after installing the browsers. This sui
 
 ## Run the stress tests
 
-After building the demo and installing the browsers, run `vp run test:stress` from this directory. To check every loading width from 240 through 800px, run the full sweep.
+After building the site and installing the browsers, run `vp run test:stress` from this directory. To check every loading width from 240 through 800px, run the full sweep.
 
 ```sh
 STRESS_DENSE=1 vp run test:stress

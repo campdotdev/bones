@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "demo": "vp run --filter bones-demo dev",
+    "demo": "vp run --filter bones-docs dev",
     "vanilla": "vp run --filter bones-vanilla dev",
     "test": "vp run --filter @camp.dev/bones test",
     "docs": "vp run --filter bones-docs dev",
