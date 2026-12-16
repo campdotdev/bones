@@ -482,10 +482,15 @@ async function check(browser, url) {
   await button("Open Sidebar").click();
   await page.getByRole("link", { name: "Documentation", exact: true }).click();
   await page.waitForURL(new URL("/", url).href);
-  await page.setViewportSize({ width: 1360, height: 900 });
+  await page.setViewportSize({ width: 2048, height: 900 });
+  await page.locator("#nd-sidebar").waitFor();
+  const sidebarWidth = () => page.locator("#nd-sidebar").evaluate((el) => el.offsetWidth);
+  const docsSidebar = await sidebarWidth();
+  assert.ok(await page.locator("#nd-page").evaluate((el) => el.offsetWidth <= 900));
   await page.getByRole("link", { name: "Playground", exact: true }).click();
   await gallery.waitFor();
   assert.equal(new URL(page.url()).pathname, "/playground/gallery");
+  assert.equal(await sidebarWidth(), docsSidebar, "Navigation keeps its width on large screens");
   assert.ok(await page.locator("html").evaluate((el) => el.classList.contains("dark")));
   assert.deepEqual(errors, []);
   console.log(

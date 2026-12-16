@@ -179,7 +179,6 @@ export function PlaygroundLayout({ children, font }: { children: ReactNode; font
         links={[{ text: "Documentation", url: "/", icon: <BookOpen /> }]}
         searchToggle={{ enabled: false }}
         sidebar={{ prefetch: false, banner: <ExampleSearch />, footer: <IntegrationFilter /> }}
-        containerProps={{ className: "[--fd-layout-width:100%]" }}
       >
         <SearchShortcut />
         <main className={"playground " + font}>
