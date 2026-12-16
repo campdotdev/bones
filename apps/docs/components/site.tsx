@@ -6,7 +6,7 @@ export const site = {
     title: (
       <>
         <Logo height={20} />
-        bones
+        <span className="font-display font-bold tracking-tight">bones</span>
       </>
     ),
   },
