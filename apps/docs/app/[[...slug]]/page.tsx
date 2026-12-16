@@ -2,11 +2,13 @@ import { source } from "@/lib/source";
 import { DocsPage, DocsBody, DocsTitle, DocsDescription } from "fumadocs-ui/layouts/docs/page";
 import { notFound } from "next/navigation";
 import defaultMdxComponents from "fumadocs-ui/mdx";
+import { FieldDemo } from "@/components/demo/field-demo";
 import { DemoProfileCard } from "@/components/demo/profile-card";
 
 const customMdxComponents = {
   ...defaultMdxComponents,
   DemoProfileCard,
+  FieldDemo,
 };
 
 interface Props {

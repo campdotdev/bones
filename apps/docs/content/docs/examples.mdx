@@ -5,7 +5,11 @@ description: Show skeletons in shadcn/ui cards, lists, and components that load 
 
 ## Update one value
 
-Put the loading state on the smallest field that owns the request. Wrap just the changing value in a span if the surrounding text is static.
+A product page can show the label "Price" before the store returns the amount. Only the amount needs a bar.
+
+<FieldDemo example="price" title="Product price" />
+
+Wrap the amount in a `span`. Put both loading attributes on that field.
 
 ```jsx
 <p>
@@ -20,7 +24,11 @@ To keep the previous price visible during a refresh, keep passing it. To show a 
 
 ## Load fields independently
 
-Render all known labels and leave missing values empty. A value of zero counts as content.
+A post already has 42 views, but the like count is still loading. Select **Loaded** to see how Bones handles a count of zero.
+
+<FieldDemo example="stats" title="Post activity" />
+
+Render the labels and the view count. Leave the missing value empty.
 
 ```jsx
 function Stats({ views, likes, loading }) {
@@ -41,7 +49,11 @@ Only the likes count gets a bar. Use `data-bone="off"` for intentionally empty f
 
 ## Use shadcn/ui components
 
-Put the loading state on `Card`. Check which HTML elements your local components render. If `CardTitle` and `CardDescription` render `div` elements, mark the fields that will receive text.
+An account card can show the user's name while it waits for a job title. The name and title share one loading state.
+
+<FieldDemo example="account" title="Account card" />
+
+Put the loading state on `Card`. If your local `CardTitle` and `CardDescription` render `div` elements, mark both with `data-bone="text"`.
 
 ```jsx
 import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -72,7 +84,11 @@ function AccountTitle(props) {
 
 ## Render a list
 
-Choose how many rows to reserve. CSS can style an existing row but cannot create missing list items.
+You know the team has four members before you know their names. Render four empty rows so Bones can show a bar for each person.
+
+<FieldDemo example="list" title="Team directory" />
+
+Create the rows only while the user list is missing. An empty response is a valid list with no rows.
 
 ```jsx
 function Users({ users, loading }) {
@@ -89,7 +105,7 @@ function Users({ users, loading }) {
 }
 ```
 
-An empty array renders zero rows. Avoid giving each row its own `data-bones` attribute unless it loads independently.
+Give a row its own `data-bones` attribute only if it loads independently.
 
 ## Use Suspense
 

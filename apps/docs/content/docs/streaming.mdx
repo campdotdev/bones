@@ -3,7 +3,11 @@ title: Streaming
 description: Bones works with whatever streams your HTML.
 ---
 
-A streamed page shows skeletons on first paint. The shell renders each slow region with `data-bones aria-busy="true"`, and whatever fills the region later removes it. The stylesheet needs nothing else, so any streaming mechanism works unchanged.
+A dashboard can show the heading "This week" while the server calculates deployment totals. The first part of the response includes the heading and an empty paragraph. A later part fills in the numbers.
+
+<FieldDemo example="stream" title="Weekly activity" />
+
+Mark the section with `data-bones aria-busy="true"` in the initial HTML. Clear the busy state when the totals arrive.
 
 ## With a framework
 

@@ -3,6 +3,10 @@ title: Getting started
 description: Add loading states to a profile card.
 ---
 
+Build a profile card that keeps the join date in place while the biography loads. Switch between **Loading** and **Loaded** to see the finished card.
+
+<FieldDemo example="profile" title="Profile card" />
+
 ## Install Bones
 
 ```sh
@@ -50,6 +54,8 @@ A short biography keeps the date in place. A longer one can wrap onto more lines
 
 ## Fill the fields
 
+When the profile arrives, fill the name, biography, and join date. Then clear the busy state on the card.
+
 ```js
 const card = document.querySelector("article");
 card.querySelector("h2").textContent = "Sasha Greenfield";
@@ -61,6 +67,8 @@ card.setAttribute("aria-busy", "false");
 Each bar disappears as its field receives content. Clear the busy state even if the request fails or returns an empty value.
 
 ## Use the same markup in React
+
+Pass the profile and loading state as props. The card renders its empty fields even before the first response.
 
 ```jsx
 function ProfileCard({ user, loading }) {
