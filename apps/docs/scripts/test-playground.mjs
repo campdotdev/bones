@@ -126,19 +126,26 @@ async function checkPalettePicker(page) {
   const action = page.getByRole("button", { name: "Delivery details" });
   assert.equal(await selected.inputValue(), "Catppuccin");
   await selected.focus();
-  const colors = new Set();
+  const combinations = new Set();
   for (let i = 0; i < count; i++) {
     if (i > 0) await page.keyboard.press("ArrowRight");
     const swatch = picker.locator("input:checked + span");
-    const expected = await swatch.evaluate((el) => getComputedStyle(el).backgroundColor);
+    const expected = await swatch.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return el.closest(".neutral") ? style.color : style.backgroundColor;
+    });
     const actual = await action.evaluate(async (el) => {
       await Promise.all(el.getAnimations().map((animation) => animation.finished));
       return getComputedStyle(el).backgroundColor;
     });
     assert.equal(actual, expected, await selected.inputValue());
-    colors.add(actual);
+    // Two palettes can share the same ink on different surfaces.
+    const surface = await page
+      .locator("#nd-sidebar")
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+    combinations.add([actual, surface].join("/"));
   }
-  assert.equal(colors.size, count);
+  assert.equal(combinations.size, count);
   await picker.getByRole("radio", { name: "Catppuccin" }).check();
   assert.equal(await selected.inputValue(), "Catppuccin");
 }

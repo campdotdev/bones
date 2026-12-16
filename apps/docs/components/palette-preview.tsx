@@ -4,13 +4,16 @@ import { createContext, use, useEffect, useId, useState, type ReactNode } from "
 import { Check } from "lucide-react";
 import "./palette-preview.css";
 
-const palettes = ["Catppuccin", "Graphite", "Blueprint", "Juniper", "Ember", "Mulberry"];
-const storageKey = "bones-palette";
+const colors = ["Catppuccin", "Blueprint", "Juniper", "Ember", "Mulberry"];
+const neutrals = ["Mono", "Paper", "Stone", "Slate", "Graphite", "Bones"];
+const palettes = [...colors, ...neutrals];
+const storageKey = "bones-palette-v2";
 const Palette = createContext<{ name: string; select: (name: string) => void } | null>(null);
 
 // Apply the saved palette before the page paints, alongside the site's light/dark mode.
 const restore = `try {
-  const name = localStorage.getItem("${storageKey}");
+  const previous = localStorage.getItem("bones-palette");
+  const name = localStorage.getItem("${storageKey}") ?? (previous === "Graphite" ? "Mono" : previous);
   if (${JSON.stringify(palettes.slice(1))}.includes(name)) document.documentElement.dataset.palette = name;
 } catch {}`;
 
@@ -52,30 +55,25 @@ export function PalettePicker() {
           {palette.name}
         </span>
       </legend>
-      <div className="mt-1 flex">
-        {palettes.map((name) => (
-          <label
-            key={name}
-            title={name}
-            className="group relative grid h-10 flex-1 place-items-center"
-          >
-            <input
-              type="radio"
-              name={group}
-              value={name}
-              aria-label={name}
-              checked={palette.name === name}
-              onChange={() => palette.select(name)}
-              className="peer absolute inset-0 size-full cursor-pointer opacity-0"
-            />
-            <span
-              data-palette={name}
-              className="grid size-6 place-items-center rounded-full bg-fd-primary text-fd-primary-foreground outline-offset-2 group-hover:outline group-hover:outline-fd-primary peer-checked:outline-2 peer-checked:outline-fd-primary peer-focus-visible:outline-2 peer-focus-visible:outline-fd-foreground"
-            >
-              {palette.name === name && <Check size={15} strokeWidth={3} aria-hidden />}
-            </span>
-          </label>
-        ))}
+      <div className="palette-options">
+        {palettes.map((name) => {
+          const neutral = neutrals.includes(name);
+          return (
+            <label key={name} title={name} className={neutral ? "neutral" : undefined}>
+              <input
+                type="radio"
+                name={group}
+                value={name}
+                aria-label={name}
+                checked={palette.name === name}
+                onChange={() => palette.select(name)}
+              />
+              <span data-palette={name} aria-hidden>
+                {neutral ? name : palette.name === name && <Check size={15} strokeWidth={3} />}
+              </span>
+            </label>
+          );
+        })}
       </div>
     </fieldset>
   );
