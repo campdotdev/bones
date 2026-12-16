@@ -3,9 +3,7 @@ title: Getting started
 description: Add loading states to a profile card.
 ---
 
-Build a profile card that keeps the join date in place while the biography loads. Switch between **Loading** and **Loaded** to see the finished card.
-
-<FieldDemo example="profile" title="Profile card" />
+Build a profile card that shows a skeleton for each missing field.
 
 ## Install Bones
 
@@ -29,7 +27,13 @@ For a plain HTML page, use a stylesheet link in the head.
 
 ## Mark the loading region
 
-Add `data-bones` to the card. Set `aria-busy="true"` while the request runs. Render empty fields where the data will go.
+The card needs a name, a biography, and a join date. You already know the label "Joined", so you can show it while the other fields load.
+
+<FieldDemo example="region" title="Profile card" />
+
+Switch between **Loading** and **Loaded**. Only the three empty fields get bars.
+
+Add `data-bones` to the card. Set `aria-busy="true"` while the request runs. Keep each field in the markup so Bones has somewhere to draw its bar.
 
 ```html
 <article data-bones aria-busy="true">
@@ -40,9 +44,13 @@ Add `data-bones` to the card. Set `aria-busy="true"` while the request runs. Ren
 </article>
 ```
 
-You should see bars in the heading, biography, and date. The label stays visible. Keep the opening and closing tags together. A space counts as content.
+Keep the opening and closing tags together. A space counts as content.
 
 ## Reserve space for the biography
+
+A longer biography could push the join date down. Reserve three lines to keep the date in place for short biographies.
+
+<FieldDemo example="profile" title="Three-line biography" />
 
 Set `data-bone-lines` to show three bars while loading. Add `data-bone-reserve` to keep that space after the text arrives.
 
@@ -50,7 +58,7 @@ Set `data-bone-lines` to show three bars while loading. Add `data-bone-reserve` 
 <p class="bio" data-bone-lines="3" data-bone-reserve></p>
 ```
 
-A short biography keeps the date in place. A longer one can wrap onto more lines. To let a short biography shrink, remove `data-bone-reserve`.
+Longer biographies can still wrap onto more lines. To let a short biography shrink, remove `data-bone-reserve`.
 
 ## Fill the fields
 

@@ -33,6 +33,20 @@ function Bio({ loading, reserve }: { loading: boolean; reserve?: boolean }) {
   );
 }
 
+function Profile({ loading, reserve }: { loading: boolean; reserve?: boolean }) {
+  return (
+    <article className="mx-auto max-w-sm" data-bones aria-busy={loading}>
+      <h2 className="mb-2 text-lg font-semibold">{!loading && "Sasha Greenfield"}</h2>
+      <p data-bone-lines={reserve ? 3 : undefined} data-bone-reserve={reserve}>
+        {!loading && "Field recordist in Brooklyn."}
+      </p>
+      <div className="mt-3 border-t pt-2 text-fd-muted-foreground">
+        <span>Joined</span> <time>{!loading && "March 2026"}</time>
+      </div>
+    </article>
+  );
+}
+
 function Avatar({ loading }: { loading: boolean }) {
   return (
     <div className={styles.avatar} data-bones aria-busy={loading} data-bone="block">
@@ -157,17 +171,8 @@ const examples = {
       ))}
     </div>
   ),
-  profile: (loading: boolean) => (
-    <article className="mx-auto max-w-sm" data-bones aria-busy={loading}>
-      <h2 className="mb-2 text-lg font-semibold">{!loading && "Sasha Greenfield"}</h2>
-      <p data-bone-lines="3" data-bone-reserve>
-        {!loading && "Field recordist in Brooklyn."}
-      </p>
-      <div className="mt-3 border-t pt-2 text-fd-muted-foreground">
-        <span>Joined</span> <time>{!loading && "March 2026"}</time>
-      </div>
-    </article>
-  ),
+  region: (loading: boolean) => <Profile loading={loading} />,
+  profile: (loading: boolean) => <Profile loading={loading} reserve />,
   price: (loading: boolean) => (
     <p className="text-center text-lg">
       Price:{" "}
