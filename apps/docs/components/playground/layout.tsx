@@ -6,6 +6,7 @@ import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import { useSidebar } from "fumadocs-ui/layouts/docs/slots/sidebar";
 import type { Root } from "fumadocs-core/page-tree";
 import { BookOpen, ChevronDown, LayoutGrid, Search, SlidersHorizontal } from "lucide-react";
+import { PalettePicker } from "@/components/palette-preview";
 import { site } from "@/components/site";
 import { catalog, groups, levels } from "@/lib/catalog";
 import type { State } from "@/examples/shared";
@@ -178,7 +179,16 @@ export function PlaygroundLayout({ children, font }: { children: ReactNode; font
         tree={tree}
         links={[{ text: "Documentation", url: "/", icon: <BookOpen /> }]}
         searchToggle={{ enabled: false }}
-        sidebar={{ prefetch: false, banner: <ExampleSearch />, footer: <IntegrationFilter /> }}
+        sidebar={{
+          prefetch: false,
+          banner: <ExampleSearch />,
+          footer: (
+            <>
+              <IntegrationFilter />
+              <PalettePicker />
+            </>
+          ),
+        }}
       >
         <SearchShortcut />
         <main className={"playground " + font}>
