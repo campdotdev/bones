@@ -33,7 +33,7 @@ export function TeamMembers({ state }: Props) {
         </CardTitle>
         <Badge variant="secondary">3 seats</Badge>
       </CardHeader>
-      <CardContent className="grid gap-5">
+      <CardContent className="grid grid-cols-1 gap-5">
         {people.slice(0, 3).map((person, i) => (
           <div key={person.id} className="between" data-check={person.name}>
             <Identity person={partial ? person : undefined} detail={ready ? jobs[i] : undefined} />

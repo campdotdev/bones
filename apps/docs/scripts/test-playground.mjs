@@ -156,6 +156,23 @@ async function check(browser, url) {
       assert.ok(loaded.length > 0);
       assert.deepEqual(loading, loaded, title + " badge styles");
     }
+    if (id === "team-members") {
+      await button("Custom").click();
+      await page.getByRole("slider").fill("240");
+      for (const phase of ["Loading", "Partial", "Loaded"]) {
+        await state.selectOption(phase);
+        const fits = await preview.evaluate((root) =>
+          [...root.querySelectorAll("[data-check]")].every(
+            (row) =>
+              row.getBoundingClientRect().right <= root.getBoundingClientRect().right &&
+              row.scrollWidth <= row.clientWidth,
+          ),
+        );
+        assert.ok(fits, "Member badges fit at 240px during " + phase);
+      }
+      await state.selectOption("Loading");
+      await button("Responsive").click();
+    }
     if (id === "profile") {
       const avatar = preview.locator('[data-slot="avatar"]');
       for (const theme of ["Light", "Dark"]) {
