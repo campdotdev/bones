@@ -7,23 +7,29 @@
 
 @source not "../dx";
 
+@theme {
+  /* Keep small labels legible on the light theme's saturated purple. */
+  --color-fd-primary-foreground: white;
+}
+
+/* Map shadcn utilities to the same theme as the docs and playground. */
 @theme inline {
-  --color-background: var(--paper);
-  --color-foreground: var(--ink);
-  --color-card: var(--paper);
-  --color-card-foreground: var(--ink);
-  --color-muted: var(--soft);
-  --color-muted-foreground: var(--subtle);
-  --color-border: var(--line);
-  --color-input: var(--line);
-  --color-primary: var(--accent);
-  --color-primary-foreground: white;
-  --color-secondary: var(--soft);
-  --color-secondary-foreground: var(--ink);
-  --color-accent: var(--wash);
-  --color-accent-foreground: var(--active);
-  --color-ring: var(--accent);
-  --color-destructive: #c43236;
+  --color-background: var(--color-fd-background);
+  --color-foreground: var(--color-fd-foreground);
+  --color-card: var(--color-fd-background);
+  --color-card-foreground: var(--color-fd-foreground);
+  --color-muted: var(--color-fd-muted);
+  --color-muted-foreground: var(--color-fd-muted-foreground);
+  --color-border: var(--color-fd-border);
+  --color-input: var(--color-fd-border);
+  --color-primary: var(--color-fd-primary);
+  --color-primary-foreground: var(--color-fd-primary-foreground);
+  --color-secondary: var(--color-fd-secondary);
+  --color-secondary-foreground: var(--color-fd-secondary-foreground);
+  --color-accent: var(--color-fd-accent);
+  --color-accent-foreground: var(--color-fd-accent-foreground);
+  --color-ring: var(--color-fd-ring);
+  --color-destructive: color-mix(in srgb, var(--color-fd-error) 80%, black);
 }
 
 :root {

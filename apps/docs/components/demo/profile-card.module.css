@@ -1,11 +1,13 @@
 .preview {
   width: min(100%, 220px);
   text-align: center;
+  color: var(--color-fd-foreground);
 }
 .card {
+  background: var(--color-fd-background);
   padding: 1.5rem 1rem;
   border-radius: 12px;
-  border: 1px solid var(--fd-color-border);
+  border: 1px solid var(--color-fd-border);
 }
 .avatar {
   width: 72px;
@@ -18,7 +20,7 @@
   font-weight: 600;
 }
 .card span {
-  color: var(--fd-color-muted-foreground);
+  color: var(--color-fd-muted-foreground);
   font-size: 0.875rem;
 }
 .preview button {
@@ -26,9 +28,10 @@
   font-size: 0.875rem;
   border-radius: 8px;
   padding: 0.45rem 0.875rem;
-  border: 1px solid var(--fd-color-border);
+  background: var(--color-fd-primary);
+  color: var(--color-fd-primary-foreground);
   cursor: pointer;
 }
 .preview button:hover {
-  background: var(--fd-color-muted);
+  background: color-mix(in srgb, var(--color-fd-primary) 90%, black);
 }

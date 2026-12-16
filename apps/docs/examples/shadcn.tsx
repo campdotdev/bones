@@ -157,7 +157,7 @@ export function AccountPreferences({ state }: Props) {
               type="checkbox"
               role="switch"
               defaultChecked={index === 0}
-              className="h-5 w-9 shrink-0 cursor-pointer appearance-none rounded-full bg-input p-0.5 after:block after:size-4 after:rounded-full after:bg-white after:shadow-sm checked:bg-primary checked:after:translate-x-4 forced-colors:appearance-auto"
+              className="h-5 w-9 shrink-0 cursor-pointer appearance-none rounded-full bg-input p-0.5 after:block after:size-4 after:rounded-full after:bg-white after:shadow-sm checked:bg-primary checked:after:translate-x-4 checked:after:bg-primary-foreground forced-colors:appearance-auto"
             />
           </label>
         ))}

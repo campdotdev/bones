@@ -138,7 +138,7 @@
     width: 100%;
     height: clamp(120px, 32cqw, 200px);
     border-radius: 8px;
-    color: var(--accent);
+    color: var(--active);
   }
   .plot:empty {
     color: var(--subtle);
@@ -299,8 +299,8 @@
     color: white;
   }
   .sample .surface-2 {
-    background: #eeecff;
-    color: #5948b6;
+    background: var(--wash);
+    color: var(--active);
   }
   .currency::before {
     content: "$";

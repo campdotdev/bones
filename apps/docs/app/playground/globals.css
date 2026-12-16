@@ -10,7 +10,6 @@
   --subtle: var(--color-fd-muted-foreground);
   --icon: var(--subtle);
   --active: var(--color-fd-primary);
-  --accent: var(--active);
   --wash: color-mix(in srgb, var(--active) 10%, transparent);
   --bar: var(--fd-docs-row-2);
   color: var(--ink);
@@ -165,19 +164,19 @@
   .level i {
     width: 6px;
     height: 6px;
-    background: #498bda;
+    background: var(--color-fd-info);
   }
   .level[data-level="Automatic"] i,
   .status-dot[data-state="Loaded"] {
-    background: #18af74;
+    background: var(--color-fd-success);
   }
   .level[data-level="Adapted"] i,
   .status-dot[data-state="Partial"] {
-    background: #ea9e2b;
+    background: var(--color-fd-warning);
   }
   .level[data-level="Unsupported"] i,
   .status-dot[data-state="Error"] {
-    background: #ea6565;
+    background: var(--color-fd-error);
   }
   .status-dot[data-state="Empty"] {
     background: var(--subtle);
@@ -202,18 +201,18 @@
   }
   .primary {
     min-width: 91px;
-    background: var(--accent);
+    background: var(--active);
     color: var(--color-fd-primary-foreground);
     border-color: #0001;
     box-shadow:
-      0 1px 2px #32178530,
+      0 1px 2px color-mix(in srgb, var(--active) 18%, transparent),
       inset 0 1px #ffffff30;
   }
   .primary svg {
     width: 13px;
   }
   .primary:hover {
-    background: color-mix(in srgb, var(--accent) 90%, black);
+    background: color-mix(in srgb, var(--active) 90%, black);
   }
   .bench {
     border-radius: 14px;
@@ -317,7 +316,7 @@
   }
   .custom-width input {
     width: min(320px, 52%);
-    accent-color: var(--accent);
+    accent-color: var(--active);
   }
   .stage {
     background-color: var(--canvas);
@@ -369,7 +368,7 @@
     color: var(--subtle);
   }
   .blend input {
-    accent-color: var(--accent);
+    accent-color: var(--active);
     width: min(15cqw, 120px);
   }
   .viewport {
@@ -727,40 +726,16 @@
   }
 }
 
-/* The examples keep their own typography and color palette. */
 .playground .sample {
-  --paper: #fff;
-  --canvas: #f8f9fb;
-  --soft: #f2f3f6;
-  --line: #e3e5ea;
-  --dot: #dfe1e8;
-  --ink: #181a23;
-  --subtle: #666d7b;
-  --icon: #747b89;
-  --active: #5844d5;
-  --accent: #674de5;
-  --wash: #f0edff;
-  --success: #098554;
-  --positive: #e7f8ee;
+  --success: color-mix(in srgb, var(--color-fd-success) 55%, black);
+  --positive: color-mix(in srgb, var(--color-fd-success) 12%, transparent);
   font-family: var(--font-geist-sans), sans-serif;
   font-synthesis: none;
   color: var(--ink);
 }
 .dark .playground .sample {
   color-scheme: dark;
-  --paper: #191a20;
-  --canvas: #121318;
-  --soft: #252630;
-  --line: #343641;
-  --dot: #292b37;
-  --ink: #f4f4fa;
-  --subtle: #a5a9b8;
-  --icon: #acaec0;
-  --active: #b7a7ff;
-  --accent: #7759eb;
-  --wash: #312b51;
-  --success: #56da9f;
-  --positive: #14372c;
+  --success: var(--color-fd-success);
 }
 
 @layer base {

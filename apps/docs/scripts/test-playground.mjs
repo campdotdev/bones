@@ -98,6 +98,27 @@ async function checkCodeScroll(viewport) {
   assert.ok(scrollable, "Long lines still scroll horizontally");
 }
 
+async function examplePalette(page, action, card) {
+  const palette = {};
+  const activeLink = page.locator('#nd-sidebar a[data-active="true"]');
+  const colors = (locator) =>
+    locator.evaluate(async (el) => {
+      // Theme changes transition the sidebar link and shadcn buttons.
+      await Promise.all(el.getAnimations().map((animation) => animation.finished));
+      const { color, backgroundColor, borderColor } = getComputedStyle(el);
+      return { color, backgroundColor, borderColor };
+    });
+  for (const theme of ["dark", "light"]) {
+    await page.locator("html." + theme).waitFor();
+    const primary = (await colors(activeLink)).color;
+    const button = await colors(action);
+    assert.equal(button.backgroundColor, primary, theme + " action matches the active link");
+    palette[theme] = { label: button.color, card: await colors(card) };
+    await page.getByRole("button", { name: "Toggle Theme" }).click();
+  }
+  return palette;
+}
+
 async function check(browser, url) {
   const page = await browser.newPage({ viewport: { width: 1360, height: 900 } });
   const errors = [];
@@ -511,11 +532,22 @@ async function check(browser, url) {
     .getByRole("link", { name: /^(Playground|Documentation)$/ });
   const linkTop = () => switchLink.evaluate((el) => el.getBoundingClientRect().top);
   const docsLinkTop = await linkTop();
+  const docsPalette = await examplePalette(
+    page,
+    button("Show profile"),
+    page.locator(".comparison-grid article"),
+  );
   await switchLink.click();
   await gallery.waitFor();
   assert.equal(new URL(page.url()).pathname, "/playground/gallery");
   assert.equal(await sidebarWidth(), docsSidebar, "Navigation keeps its width on large screens");
   assert.equal(await linkTop(), docsLinkTop, "The link below search stays put across routes");
+  const galleryPalette = await examplePalette(
+    page,
+    button("Delivery details"),
+    gallery.locator(".example-card").first(),
+  );
+  assert.deepEqual(galleryPalette, docsPalette, "Examples share card and action colors");
   await page.getByLabel("Search examples").fill("RTL");
   assert.equal(
     await linkTop(),
