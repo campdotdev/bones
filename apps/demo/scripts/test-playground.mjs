@@ -416,6 +416,49 @@ async function check(browser, url) {
   );
   await page.getByLabel("Search examples").fill("RTL");
   assert.equal(await page.locator("aside nav a").count(), 1);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.locator('a[href="#gallery"]').click();
+  const gallery = page.locator(".gallery-grid");
+  await gallery.waitFor();
+  assert.equal(await gallery.locator(".gallery-item").count(), 1);
+  await page.getByLabel("Search examples").clear();
+  assert.equal(await gallery.locator(".gallery-item").count(), cases.length);
+  const category = page.getByLabel("Gallery category");
+  const galleryState = page.getByLabel("Gallery state");
+  await category.selectOption("shadcn/ui");
+  assert.equal(await gallery.locator(".gallery-item").count(), 8);
+  const gap = () =>
+    gallery
+      .locator('[class~="bone:ms-1"]')
+      .evaluate((el) => getComputedStyle(el, "::before").marginInlineStart);
+  assert.equal(await gap(), "4px");
+  const chart = gallery.getByRole("img", { name: "Loading revenue chart" });
+  assert.equal(await chart.locator('[data-bone="block"]').count(), 12);
+  assert.equal(
+    await chart
+      .locator("div")
+      .first()
+      .evaluate((el) => getComputedStyle(el).animationName),
+    "bone-shimmer",
+  );
+  const thumbnail = gallery.locator(".order-thumbnail .photo").first();
+  assert.equal(
+    await thumbnail.evaluate((el) => el.offsetHeight === el.offsetWidth && el.offsetWidth > 0),
+    true,
+  );
+  await galleryState.selectOption("Loaded");
+  assert.equal(await gap(), "0px");
+  assert.equal(await gallery.locator('.sample[aria-busy="false"]').count(), 8);
+  await gallery.getByRole("link", { name: "Team members" }).click();
+  await page.getByRole("heading", { name: "Team members" }).waitFor();
+  assert.match(await page.locator(".file code").textContent(), /function TeamMembers/);
+  await page.goBack();
+  await gallery.waitFor();
+  assert.equal(await category.inputValue(), "shadcn/ui");
+  assert.equal(await galleryState.inputValue(), "Loaded");
+  await page.setViewportSize({ width: 320, height: 760 });
+  await category.selectOption("All");
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
   assert.deepEqual(errors, []);
   console.log(
     `${browser.browserType().name()}: ${cases.length} examples, six states, responsive layout and controls passed`,

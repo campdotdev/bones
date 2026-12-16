@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@camp.dev/bones/tailwind";
 @source not "../dx";
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 @theme inline {
@@ -105,7 +106,7 @@ summary svg {
 .segment button,
 .search,
 aside h2,
-aside nav a,
+aside a,
 .level-filter,
 .pane-title,
 .state-control,
@@ -273,7 +274,7 @@ aside h2 small {
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
-aside nav a {
+aside a {
   height: 35px;
   gap: 11px;
   padding: 0 11px;
@@ -284,20 +285,20 @@ aside nav a {
   margin: 2px 0;
   font-weight: 450;
 }
-aside nav a svg {
+aside a svg {
   color: var(--icon);
 }
-aside nav a:hover,
+aside a:hover,
 .animation-picker:hover,
 .state-control:hover {
   background: var(--soft);
 }
-aside nav a[aria-current] {
+aside a[aria-current] {
   background: var(--wash);
   color: var(--active);
   font-weight: 580;
 }
-aside nav a[aria-current] svg {
+aside a[aria-current] svg {
   color: inherit;
   stroke-width: 2;
 }
@@ -310,6 +311,53 @@ aside nav a[aria-current] svg {
 }
 .level-filter svg:last-of-type {
   margin-left: auto;
+}
+aside .gallery-link {
+  flex: none;
+  margin-top: 14px;
+}
+.gallery-tools {
+  position: sticky;
+  top: var(--bar);
+  z-index: 2;
+  background: var(--paper);
+  padding: 10px 0;
+  border-block: 1px solid var(--line);
+}
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  align-items: start;
+  gap: 24px;
+  margin-top: 22px;
+}
+.gallery-item {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.gallery-item h2 a {
+  padding: 14px 16px;
+  font-weight: 600;
+}
+.gallery-item h2 svg:first-child {
+  color: var(--active);
+}
+.gallery-item h2 svg:last-child {
+  margin-left: auto;
+}
+.gallery-item h2 a:focus-visible {
+  outline-offset: -3px;
+}
+.gallery-item h2 a:hover {
+  color: var(--active);
+  background: var(--wash);
+}
+.gallery-item .stage {
+  padding: clamp(12px, 1.6vw, 22px);
+  border-bottom: 0;
+  overflow-x: auto;
 }
 .workspace {
   margin-left: var(--rail);

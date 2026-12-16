@@ -33,6 +33,29 @@ export function Sample({
   );
 }
 
+export function StateControl({
+  state,
+  change,
+  label = "Loading state",
+}: {
+  state: State;
+  change: (state: State) => void;
+  label?: string;
+}) {
+  return (
+    <label className="state-control">
+      <i className="status-dot" data-state={state} />
+      {state}
+      <ChevronDown size={14} />
+      <select aria-label={label} value={state} onChange={(e) => change(e.target.value as State)}>
+        {states.map((value) => (
+          <option key={value}>{value}</option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 export function Preview({
   example,
   state,
@@ -71,22 +94,6 @@ export function Preview({
   const changed = report.filter((row) => row.delta);
   const overlay = view === "Overlay";
   const compare = view === "Compare";
-  const currentLabel = (
-    <label className="state-control">
-      <i className="status-dot" data-state={state} />
-      {state}
-      <ChevronDown size={14} />
-      <select
-        aria-label="Loading state"
-        value={state}
-        onChange={(e) => change(e.target.value as State)}
-      >
-        {states.map((value) => (
-          <option key={value}>{value}</option>
-        ))}
-      </select>
-    </label>
-  );
   const style = {
     "--bone-animation": motion === "Static" ? "none" : `bone-${motion.toLowerCase()}`,
     "--bone-base": tint || undefined,
@@ -116,7 +123,7 @@ export function Preview({
           )}
           <div className="pane">
             <div className="pane-title">
-              {currentLabel}
+              <StateControl state={state} change={change} />
               {overlay && (
                 <label className="blend">
                   Loaded

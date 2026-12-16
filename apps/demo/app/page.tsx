@@ -12,6 +12,7 @@ export default function Page() {
         components: read("components"),
         tailwind: read("tailwind"),
         "edge-cases": read("edge-cases"),
+        shadcn: read("shadcn"),
         shared: read("shared"),
         css: readFileSync("app/examples.css", "utf8"),
       }}

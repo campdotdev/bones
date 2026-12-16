@@ -41,9 +41,13 @@ export function Source({ example, sources }: { example: Example; sources: Source
   const file = sources[example.file];
   const start = file.indexOf("export function " + example.component + "(");
   const end = file.indexOf("\n}", start);
+  const component = start >= 0 && end >= 0 ? file.slice(start, end + 2) : file;
+  const setup = component.includes("bone:")
+    ? '/* In globals.css, include both imports.\n@import "tailwindcss";\n@import "@camp.dev/bones/tailwind";\n*/'
+    : 'import "@camp.dev/bones/css";';
   const snippets = {
-    component: start >= 0 && end >= 0 ? file.slice(start, end + 2) : file,
-    setup: `import "@camp.dev/bones/css";\n\nconst busy = ["Loading", "Partial", "Refreshing"].includes(state);\n\n<div data-bones${example.reserve ? " data-bone-reserve" : ""} aria-busy={busy}>\n  <${example.component} state={state} />\n</div>`,
+    component,
+    setup: `${setup}\n\nconst busy = ["Loading", "Partial", "Refreshing"].includes(state);\n\n<div data-bones${example.reserve ? " data-bone-reserve" : ""} aria-busy={busy}>\n  <${example.component} state={state} />\n</div>`,
     file,
     shared: sources.shared,
     css: sources.css,

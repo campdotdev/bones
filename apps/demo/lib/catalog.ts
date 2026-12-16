@@ -35,14 +35,16 @@ import * as layouts from "@/examples/layouts";
 import * as components from "@/examples/components";
 import * as edges from "@/examples/edge-cases";
 import * as tailwind from "@/examples/tailwind";
-const examples = { ...dashboards, ...layouts, ...components, ...edges, ...tailwind };
-export const groups = ["Layouts", "Components", "Tailwind", "Edge cases"] as const;
+import * as shadcn from "@/examples/shadcn";
+const examples = { ...shadcn, ...dashboards, ...layouts, ...components, ...edges, ...tailwind };
+export const groups = ["Layouts", "Components", "Tailwind", "shadcn/ui", "Edge cases"] as const;
 export type Level = "Automatic" | "Configured" | "Adapted" | "Unsupported";
 const groupByFile = {
   dashboard: "Layouts",
   layouts: "Layouts",
   components: "Components",
   tailwind: "Tailwind",
+  shadcn: "shadcn/ui",
   "edge-cases": "Edge cases",
 } as const;
 export type FileName = keyof typeof groupByFile;
@@ -241,6 +243,70 @@ export const catalog = [
     "ResponsiveGrid",
     "Configured",
     "Tailwind container queries switch the grid to two columns at 360px and three at 640px. Try the custom width slider.",
+  ),
+  example(
+    "shadcn",
+    "Team members",
+    Users,
+    "TeamMembers",
+    "Configured",
+    "Switch to Partial to see names and avatars appear before job titles and roles.",
+  ),
+  example(
+    "shadcn",
+    "Project overview",
+    Layers,
+    "ProjectOverview",
+    "Configured",
+    "The card title and description use text markers. The labels stay visible while the values load.",
+  ),
+  example(
+    "shadcn",
+    "Billing history",
+    Table2,
+    "BillingHistory",
+    "Configured",
+    "Invoice numbers arrive before payment statuses and totals. The table headings stay visible.",
+  ),
+  example(
+    "shadcn",
+    "Account preferences",
+    Settings2,
+    "AccountPreferences",
+    "Configured",
+    "Try the notification switches while the profile loads.",
+  ),
+  example(
+    "shadcn",
+    "Store order",
+    Store,
+    "StoreOrder",
+    "Configured",
+    "Product photos keep their square frames. The subtotal arrives after the prices.",
+  ),
+  example(
+    "shadcn",
+    "Monthly revenue",
+    LayoutDashboard,
+    "MonthlyRevenue",
+    "Configured",
+    "The bone:ms-1 utility adds space after the dollar sign while the amount loads.",
+  ),
+  example(
+    "shadcn",
+    "Article preview",
+    Newspaper,
+    "ArticlePreview",
+    "Configured",
+    "The cover keeps its aspect ratio. Narrow the preview to see when the headline wraps.",
+  ),
+  example(
+    "shadcn",
+    "Project checklist",
+    ListCollapse,
+    "ProjectChecklist",
+    "Configured",
+    "The task count uses an inline bar beside “done”. Switch to Partial to load the first task.",
   ),
   example(
     "edge-cases",

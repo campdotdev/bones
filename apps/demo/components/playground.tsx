@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef } from "react";
 import {
   Info,
+  LayoutGrid,
   Search,
   BookOpen,
   Moon,
@@ -27,6 +28,7 @@ import {
 import { catalog, groups, type Example, type Level } from "@/lib/catalog";
 import type { State } from "@/examples/shared";
 import { Preview, type View, type Motion } from "./preview";
+import { Gallery } from "./gallery";
 import { Source, type Sources } from "./source";
 
 const levels: Record<Level, string> = {
@@ -44,7 +46,9 @@ const widths = [
 ] as const;
 
 export function Playground({ sources }: { sources: Sources }) {
-  const [example, setExample] = useState(catalog[0]);
+  const [example, setExample] = useState<Example | null>(catalog[0]);
+  const [galleryGroup, setGalleryGroup] = useState("All");
+  const [galleryState, setGalleryState] = useState<State>("Loading");
   const [state, setState] = useState<State>("Loading");
   const [playing, play] = useState(false);
   const [view, setView] = useState<View>("Compare");
@@ -60,7 +64,7 @@ export function Playground({ sources }: { sources: Sources }) {
   const [duration, setDuration] = useState(2400);
   const search = useRef<HTMLInputElement>(null);
 
-  function choose(item: Example) {
+  function choose(item: Example | null) {
     setExample(item);
     setNav(false);
     setOptions(false);
@@ -71,7 +75,8 @@ export function Playground({ sources }: { sources: Sources }) {
 
   useEffect(() => {
     function hash() {
-      choose(catalog.find((item) => item.id === location.hash.slice(1)) ?? catalog[0]);
+      const id = location.hash.slice(1);
+      choose(id === "gallery" ? null : (catalog.find((item) => item.id === id) ?? catalog[0]));
     }
     function key(event: KeyboardEvent) {
       if (event.key === "Escape") {
@@ -191,6 +196,15 @@ export function Playground({ sources }: { sources: Sources }) {
           />
           {!query && <kbd>/</kbd>}
         </label>
+        <a
+          className="gallery-link"
+          href="#gallery"
+          aria-current={!example ? "page" : undefined}
+          onClick={() => setNav(false)}
+        >
+          <LayoutGrid />
+          Gallery
+        </a>
         <nav aria-label="Examples">
           {groups.map((group) => {
             const items = matches.filter((item) => item.group === group);
@@ -248,6 +262,27 @@ export function Playground({ sources }: { sources: Sources }) {
           </select>
         </label>
       </aside>
+      {example ? (
+        renderExample(example)
+      ) : (
+        <Gallery
+          examples={matches}
+          group={galleryGroup}
+          setGroup={setGalleryGroup}
+          state={galleryState}
+          setState={setGalleryState}
+          clearFilters={() => {
+            setLevel("All");
+            setQuery("");
+            setGalleryGroup("All");
+          }}
+        />
+      )}
+    </div>
+  );
+
+  function renderExample(example: Example) {
+    return (
       <main className="workspace">
         <div className="heading">
           <div>
@@ -399,6 +434,6 @@ export function Playground({ sources }: { sources: Sources }) {
           {levels[example.level]}
         </div>
       </main>
-    </div>
-  );
+    );
+  }
 }

@@ -20,7 +20,7 @@ export async function highlight(source: string, lang: "tsx" | "css") {
     transformers: [
       {
         line(node, number) {
-          if (/\bdata-bones?\b|--bone-|aria-busy/.test(lines[number - 1])) {
+          if (/\bdata-bones?\b|\bbone:|--bone-|aria-busy/.test(lines[number - 1])) {
             this.addClassToHast(node, "bone-line");
           }
         },
