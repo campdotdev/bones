@@ -106,7 +106,7 @@ function ExampleSearch() {
   const { query, setQuery, matches, clearFilters } = usePlayground();
   return (
     <>
-      <label className="flex items-center gap-2 rounded-lg border bg-fd-secondary/50 p-1.5 ps-2 text-sm text-fd-muted-foreground focus-within:ring-2 focus-within:ring-fd-ring">
+      <label className="flex min-h-9 items-center gap-2 rounded-lg border bg-fd-secondary/50 p-1.5 ps-2 text-sm text-fd-muted-foreground focus-within:ring-2 focus-within:ring-fd-ring">
         <Search size={16} />
         <input
           type="search"
@@ -116,7 +116,7 @@ function ExampleSearch() {
           onChange={(event) => setQuery(event.target.value)}
           className="min-w-0 flex-1 bg-transparent text-fd-foreground outline-none placeholder:text-fd-muted-foreground"
         />
-        {!query && <kbd className="rounded border bg-fd-background px-1.5 text-xs">/</kbd>}
+        {!query && <kbd className="rounded-md border bg-fd-background px-1.5">/</kbd>}
       </label>
       {!matches.length && (
         <p className="text-sm text-fd-muted-foreground">

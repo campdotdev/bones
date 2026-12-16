@@ -506,10 +506,22 @@ async function check(browser, url) {
   const docsSidebar = await sidebarWidth();
   assert.ok(await page.locator("#nd-page").evaluate((el) => el.offsetWidth <= 900));
   await checkCodeScroll(code);
-  await page.getByRole("link", { name: "Playground", exact: true }).click();
+  const switchLink = page
+    .locator("#nd-sidebar")
+    .getByRole("link", { name: /^(Playground|Documentation)$/ });
+  const linkTop = () => switchLink.evaluate((el) => el.getBoundingClientRect().top);
+  const docsLinkTop = await linkTop();
+  await switchLink.click();
   await gallery.waitFor();
   assert.equal(new URL(page.url()).pathname, "/playground/gallery");
   assert.equal(await sidebarWidth(), docsSidebar, "Navigation keeps its width on large screens");
+  assert.equal(await linkTop(), docsLinkTop, "The link below search stays put across routes");
+  await page.getByLabel("Search examples").fill("RTL");
+  assert.equal(
+    await linkTop(),
+    docsLinkTop,
+    "Hiding the shortcut while typing keeps the link in place",
+  );
   assert.ok(await page.locator("html").evaluate((el) => el.classList.contains("dark")));
   assert.deepEqual(errors, []);
   console.log(
