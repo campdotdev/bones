@@ -5,7 +5,9 @@ import { DocsPage } from "fumadocs-ui/layouts/docs/page";
 import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import { useSidebar } from "fumadocs-ui/layouts/docs/slots/sidebar";
 import type { Root } from "fumadocs-core/page-tree";
-import { BookOpen, ChevronDown, LayoutGrid, Search, SlidersHorizontal } from "lucide-react";
+import { BookOpen, LayoutGrid, Search, SlidersHorizontal } from "lucide-react";
+import { Select } from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
 import { site } from "@/components/site";
 import { catalog, groups, levels } from "@/lib/catalog";
 import type { State } from "@/examples/shared";
@@ -70,6 +72,13 @@ export function usePlayground() {
   return settings;
 }
 
+// A closed select can keep a hidden listbox mounted.
+export function hasOpenPopup() {
+  return !!document.querySelector(
+    'dialog[open], [role="dialog"][data-open], [role="combobox"][aria-expanded="true"]',
+  );
+}
+
 function SearchShortcut() {
   const { mode, setCollapsed, setOpen } = useSidebar();
   useEffect(() => {
@@ -79,7 +88,7 @@ function SearchShortcut() {
         event.metaKey ||
         event.ctrlKey ||
         event.altKey ||
-        document.querySelector("dialog[open]") ||
+        hasOpenPopup() ||
         (event.target instanceof HTMLElement &&
           event.target.closest("input,textarea,select,[contenteditable]"))
       )
@@ -108,13 +117,13 @@ function ExampleSearch() {
     <>
       <label className="flex min-h-9 items-center gap-2 rounded-lg border bg-fd-secondary/50 p-1.5 ps-2 text-sm text-fd-muted-foreground focus-within:ring-2 focus-within:ring-fd-ring">
         <Search size={16} />
-        <input
+        <Input
           type="search"
           aria-label="Search examples"
           placeholder="Search examples"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          className="min-w-0 flex-1 bg-transparent text-fd-foreground outline-none placeholder:text-fd-muted-foreground"
+          className="h-auto flex-1 rounded-none border-0 bg-transparent p-0 text-sm text-fd-foreground shadow-none focus-visible:ring-0 dark:bg-transparent"
         />
         {!query && <kbd className="rounded-md border bg-fd-background px-1.5">/</kbd>}
       </label>
@@ -133,22 +142,15 @@ function ExampleSearch() {
 function IntegrationFilter() {
   const { level, setLevel } = usePlayground();
   return (
-    <label className="relative order-first mb-2 flex items-center gap-2 rounded-lg border p-2 text-sm text-fd-muted-foreground focus-within:ring-2 focus-within:ring-fd-ring">
-      <SlidersHorizontal size={16} />
-      {level === "All" ? "All integrations" : level}
-      <ChevronDown size={14} className="ms-auto" />
-      <select
-        className="absolute inset-0 w-full cursor-pointer opacity-0"
-        aria-label="Filter by integration"
-        value={level}
-        onChange={(event) => setLevel(event.target.value)}
-      >
-        <option value="All">All integrations</option>
-        {Object.keys(levels).map((name) => (
-          <option key={name}>{name}</option>
-        ))}
-      </select>
-    </label>
+    <Select
+      label="Filter by integration"
+      value={level}
+      onValueChange={setLevel}
+      options={["All", ...Object.keys(levels)]}
+      format={(key) => (key === "All" ? "All integrations" : key)}
+      icon={<SlidersHorizontal size={16} />}
+      className="order-first mb-2 rounded-lg border p-2 text-fd-muted-foreground"
+    />
   );
 }
 

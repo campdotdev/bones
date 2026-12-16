@@ -109,7 +109,7 @@ test("empty and error states have no active loaders and let the user retry", () 
   expect(retry).toHaveBeenCalledTimes(2);
 });
 
-test("the chart and sales rows reuse their geometry across partial and loaded states", () => {
+test("the chart and sales rows reuse their geometry across partial and loaded states", async () => {
   controlImages();
   const { container, rerender } = render(
     <Sample example={catalog[0]} state="Partial" retry={() => {}} />,
@@ -120,7 +120,10 @@ test("the chart and sales rows reuse their geometry across partial and loaded st
   expect(container.querySelectorAll(".sale")).toHaveLength(3);
   rerender(<Sample example={catalog[0]} state="Loaded" retry={() => {}} />);
   expect(within(plot as HTMLElement).getByRole("img")).toBeDefined();
-  fireEvent.change(screen.getByRole("combobox"), { target: { value: "1" } });
+  fireEvent.click(screen.getByRole("combobox"));
+  const month = await screen.findByRole("option", { name: "Last 30 days" });
+  fireEvent.pointerDown(month);
+  fireEvent.click(month);
   expect(screen.getByText("$92,658")).toBeDefined();
   fireEvent.click(screen.getByText("View all"));
   expect(container.querySelectorAll(".sale")).toHaveLength(4);

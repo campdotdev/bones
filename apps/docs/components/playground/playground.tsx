@@ -2,11 +2,10 @@
 import { DocsTitle, DocsDescription } from "fumadocs-ui/layouts/docs/page";
 import Link from "next/link";
 import { useTheme } from "next-themes";
-import { usePlayground } from "./layout";
+import { hasOpenPopup, usePlayground } from "./layout";
 import { useState, useEffect } from "react";
 import {
   Info,
-  ChevronDown,
   Columns2,
   PanelTop,
   Layers2,
@@ -23,7 +22,11 @@ import {
 } from "lucide-react";
 import { catalog, levels } from "@/lib/catalog";
 import type { State } from "@/examples/shared";
-import { Preview, type Motion } from "./preview";
+import { Preview, type Motion, type View } from "./preview";
+import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
+import { Slider } from "@/components/ui/slider";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Gallery } from "./gallery";
 import { Source, type Sources } from "./source";
 
@@ -91,12 +94,14 @@ export function Playground({ id, sources }: { id: string; sources: Sources }) {
   const [options, setOptions] = useState(false);
 
   useEffect(() => {
+    if (!options) return;
     function key(event: KeyboardEvent) {
-      if (event.key === "Escape") setOptions(false);
+      if (event.key === "Escape" && !hasOpenPopup()) setOptions(false);
     }
-    window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
-  }, []);
+    // Check before Base UI closes the menu, even if focus is still on the trigger.
+    window.addEventListener("keydown", key, true);
+    return () => window.removeEventListener("keydown", key, true);
+  }, [options]);
 
   useEffect(() => {
     if (!playing) return;
@@ -139,25 +144,31 @@ export function Playground({ id, sources }: { id: string; sources: Sources }) {
             )}
           </DocsDescription>
         </div>
-        <div className="row actions">
-          <button className="action primary" onClick={() => (playing ? play(false) : replay())}>
-            {playing ? (
-              <>
-                <Pause />
-                Stop
-              </>
-            ) : (
-              <>
-                <Play fill="currentColor" />
-                Replay
-              </>
-            )}
-          </button>
-        </div>
+        <Button
+          className="min-w-[91px] rounded-lg text-[13px] shadow-sm"
+          onClick={() => (playing ? play(false) : replay())}
+        >
+          {playing ? (
+            <>
+              <Pause />
+              Stop
+            </>
+          ) : (
+            <>
+              <Play fill="currentColor" />
+              Replay
+            </>
+          )}
+        </Button>
       </div>
       <div className="bench">
         <div className="toolbar">
-          <div className="segment" role="group" aria-label="View">
+          <ToggleGroup<View>
+            className="segment"
+            aria-label="View"
+            value={view}
+            onValueChange={setView}
+          >
             {(
               [
                 ["Compare", Columns2],
@@ -166,42 +177,42 @@ export function Playground({ id, sources }: { id: string; sources: Sources }) {
                 ["Code", CodeXml],
               ] as const
             ).map(([name, Icon]) => (
-              <button key={name} aria-pressed={view === name} onClick={() => setView(name)}>
+              <ToggleGroupItem key={name} value={name}>
                 <Icon />
                 {name}
-              </button>
+              </ToggleGroupItem>
             ))}
-          </div>
+          </ToggleGroup>
           <div className="row tools">
-            <div className="row devices" role="group" aria-label="Preview width">
+            <ToggleGroup
+              className="row devices"
+              aria-label="Preview width"
+              value={String(device)}
+              onValueChange={(value) => setDevice(Number(value))}
+            >
               {widths.map(([name, Icon, w]) => (
-                <button
+                <ToggleGroupItem
+                  value={String(w)}
                   className="icon"
                   key={name}
-                  aria-pressed={device === w}
                   aria-label={name}
                   title={name}
-                  onClick={() => setDevice(w)}
                 >
                   <Icon />
-                </button>
+                </ToggleGroupItem>
               ))}
-            </div>
-            <label className="animation-picker">
-              <Waves />
-              {motion}
-              <ChevronDown />
-              <select
-                aria-label="Animation"
-                value={motion}
-                onChange={(e) => setMotion(e.target.value as Motion)}
-              >
-                <option>Shimmer</option>
-                <option>Pulse</option>
-                <option>Static</option>
-              </select>
-            </label>
-            <button
+            </ToggleGroup>
+            <Select<Motion>
+              className="animation-picker"
+              label="Animation"
+              value={motion}
+              onValueChange={setMotion}
+              options={["Shimmer", "Pulse", "Static"]}
+              icon={<Waves />}
+            />
+            <Button
+              variant="ghost"
+              size="icon-sm"
               className="icon"
               aria-label="Playground settings"
               title="Playground settings"
@@ -209,22 +220,22 @@ export function Playground({ id, sources }: { id: string; sources: Sources }) {
               onClick={() => setOptions(!options)}
             >
               <SlidersHorizontal />
-            </button>
+            </Button>
           </div>
         </div>
         {device === -1 && (
-          <label className="custom-width">
+          <div className="custom-width">
             Width
-            <input
-              type="range"
+            <Slider
+              label="Custom width"
               min={240}
               max={1280}
               step={5}
               value={custom}
-              onChange={(e) => setCustom(+e.target.value)}
+              onValueChange={setCustom}
             />
             {custom} px
-          </label>
+          </div>
         )}
         {options && (
           <div className="preferences">
@@ -236,15 +247,20 @@ export function Playground({ id, sources }: { id: string; sources: Sources }) {
                 onChange={(e) => setTint(e.target.value)}
               />
             </label>
-            <label>
-              Replay{" "}
-              <select value={duration} onChange={(e) => setDuration(+e.target.value)}>
-                <option value={1000}>1 second</option>
-                <option value={2400}>2.4 seconds</option>
-                <option value={5000}>5 seconds</option>
-              </select>
-            </label>
-            <button
+            <div className="row">
+              Replay
+              <Select
+                className="rounded-md border bg-background px-2 py-1"
+                label="Replay duration"
+                value={duration}
+                options={[1000, 2400, 5000]}
+                format={(ms) => (ms === 1000 ? "1 second" : ms / 1000 + " seconds")}
+                onValueChange={setDuration}
+              />
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => {
                 setTint("");
                 setMotion("Shimmer");
@@ -253,7 +269,7 @@ export function Playground({ id, sources }: { id: string; sources: Sources }) {
             >
               <RotateCw />
               Reset
-            </button>
+            </Button>
           </div>
         )}
         <div key={example.id} className="workarea" data-split={view === "Code"}>

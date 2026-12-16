@@ -1,6 +1,7 @@
 import { DocsTitle, DocsDescription } from "fumadocs-ui/layouts/docs/page";
 import Link from "next/link";
-import { ArrowUpRight, ChevronDown, ListFilter } from "lucide-react";
+import { ArrowUpRight, ListFilter } from "lucide-react";
+import { Select } from "@/components/ui/select";
 import { groups, type Example } from "@/lib/catalog";
 import type { State } from "@/examples/shared";
 import { Sample, StateControl } from "./preview";
@@ -33,21 +34,15 @@ export function Gallery({
         </div>
       </div>
       <div className="gallery-tools between">
-        <label className="animation-picker">
-          <ListFilter size={16} />
-          {group === "All" ? "All categories" : group}
-          <ChevronDown size={14} />
-          <select
-            aria-label="Gallery category"
-            value={group}
-            onChange={(event) => setGroup(event.target.value)}
-          >
-            <option value="All">All categories</option>
-            {groups.map((name) => (
-              <option key={name}>{name}</option>
-            ))}
-          </select>
-        </label>
+        <Select
+          className="animation-picker"
+          label="Gallery category"
+          value={group}
+          onValueChange={setGroup}
+          options={["All", ...groups]}
+          format={(key) => (key === "All" ? "All categories" : key)}
+          icon={<ListFilter size={16} />}
+        />
         <StateControl label="Gallery state" state={state} change={setState} />
       </div>
       <div className="gallery-grid">

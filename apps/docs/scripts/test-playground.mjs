@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { chromium, firefox, webkit } from "playwright";
+import { picker } from "./select.mjs";
 import { serve } from "./serve.mjs";
 
 // Check the generated Tailwind utilities in both the reference and live panes.
@@ -132,7 +133,7 @@ async function check(browser, url) {
   );
   await page.evaluate(() => document.fonts.ready);
   const button = (name) => page.getByRole("button", { name, exact: true });
-  const state = page.getByLabel("Loading state");
+  const state = picker(page, "Loading state");
   const preview = page.locator(".layers .sample").first();
   const cases = await page
     .locator('#nd-sidebar a[href^="/playground/"]:not([href="/playground/gallery"])')
@@ -154,7 +155,7 @@ async function check(browser, url) {
       (title) => document.querySelector("h1")?.textContent === title,
       title,
     );
-    assert.equal(await state.inputValue(), "Loading", title);
+    assert.equal(await state.value(), "Loading", title);
     const component = await page.locator(".file code").textContent();
     assert.match(component, /^export function /, title);
     assert.equal(component.match(/export function /g).length, 1, title);
@@ -195,11 +196,17 @@ async function check(browser, url) {
       assert.ok(loaded.length > 0);
       assert.deepEqual(loading, loaded, title + " badge styles");
     }
+    if (id === "account-preferences") {
+      const digest = preview.getByRole("switch", { name: "Weekly digest" });
+      assert.equal(await digest.getAttribute("aria-checked"), "true");
+      await digest.click();
+      assert.equal(await digest.getAttribute("aria-checked"), "false");
+    }
     if (id === "team-members") {
       await button("Custom").click();
       await page.getByRole("slider").fill("240");
       for (const phase of ["Loading", "Partial", "Loaded"]) {
-        await state.selectOption(phase);
+        await state.choose(phase);
         const fits = await preview.evaluate((root) =>
           [...root.querySelectorAll("[data-check]")].every(
             (row) =>
@@ -209,7 +216,7 @@ async function check(browser, url) {
         );
         assert.ok(fits, "Member badges fit at 240px during " + phase);
       }
-      await state.selectOption("Loading");
+      await state.choose("Loading");
       await button("Responsive").click();
     }
     if (id === "profile") {
@@ -284,11 +291,11 @@ async function check(browser, url) {
       await button("Wrap lines").click();
       await checkCodeScroll(file.locator("pre"));
       await button("Wrap lines").click();
-      await page.getByLabel("Source file").selectOption("file");
+      await picker(page, "Source file").choose("tailwind.tsx");
       assert.match(await file.textContent(), /export function FlexSizing/);
-      await page.getByLabel("Source file").selectOption("shared");
+      await picker(page, "Source file").choose("shared.tsx");
       assert.match(await file.textContent(), /export function fields/);
-      await page.getByLabel("Source file").selectOption("css");
+      await picker(page, "Source file").choose("examples.css");
       await file.locator(".shiki").waitFor();
       assert.match(await file.textContent(), /\.sample/);
       await button("Component").click();
@@ -377,7 +384,7 @@ async function check(browser, url) {
           await gate;
         };
       });
-      await state.selectOption("Loaded");
+      await state.choose("Loaded");
       assert.equal(await preview.getAttribute("aria-busy"), "false");
       const photos = preview.locator(".photo");
       assert.deepEqual(
@@ -395,7 +402,7 @@ async function check(browser, url) {
         await photo.locator("img").waitFor();
         assert.equal(await photo.getAttribute("aria-busy"), "false");
       }
-      await state.selectOption("Loading");
+      await state.choose("Loading");
     }
     if (id === "nested-requests") {
       await preview.getByText("Resolve members").click();
@@ -403,7 +410,7 @@ async function check(browser, url) {
       assert.equal(await preview.getAttribute("aria-busy"), "true");
     }
     for (const phase of ["Partial", "Loaded", "Refreshing", "Empty", "Error"]) {
-      await state.selectOption(phase);
+      await state.choose(phase);
       const busy = ["Partial", "Refreshing"].includes(phase);
       assert.equal(await preview.getAttribute("aria-busy"), String(busy), title + " " + phase);
       if (phase === "Loaded") {
@@ -414,7 +421,7 @@ async function check(browser, url) {
         assert.equal(await preview.locator("[data-bone=block]:empty").count(), 0, title);
       }
     }
-    await state.selectOption("Loading");
+    await state.choose("Loading");
   }
 
   await page.locator('#nd-sidebar a[href="/playground/dashboard"]').click();
@@ -435,6 +442,11 @@ async function check(browser, url) {
     );
     assert.equal(dimensions.overflow, false, `Page overflow at ${width}px`);
   }
+  const report = page.getByRole("button", { name: /^Layout changes/ });
+  await report.click();
+  await page.locator(".report p").waitFor();
+  await report.click();
+  assert.equal(await report.getAttribute("aria-expanded"), "false");
   await button("Mobile").click();
   assert.equal(await preview.evaluate((el) => el.offsetWidth), 375);
   await button("Custom").click();
@@ -442,7 +454,7 @@ async function check(browser, url) {
   assert.equal(await preview.evaluate((el) => el.offsetWidth), 315);
   await button("Responsive").click();
   await button("Overlay").click();
-  await page.getByLabel("Overlay opacity").fill("72");
+  await page.getByRole("slider", { name: "Overlay opacity" }).fill("72");
   assert.equal(
     await page.locator(".overlay").evaluate((el) => getComputedStyle(el).opacity),
     "0.72",
@@ -451,7 +463,20 @@ async function check(browser, url) {
   assert.equal(await page.locator(".sample").count(), 1);
   const animation = () =>
     preview.locator(".plot").evaluate((el) => getComputedStyle(el).animationName);
-  await page.getByLabel("Animation").selectOption("Pulse");
+  await button("Playground settings").click();
+  const duration = picker(page, "Replay duration");
+  await duration.choose("1 second");
+  assert.equal(await duration.value(), "1 second");
+  await button("Reset").click();
+  assert.equal(await duration.value(), "2.4 seconds");
+  await page.getByRole("combobox", { name: "Replay duration" }).click();
+  await page.getByRole("listbox").waitFor();
+  await page.keyboard.press("Escape");
+  await page.getByRole("listbox").waitFor({ state: "hidden" });
+  assert.ok(await button("Reset").isVisible());
+  await page.keyboard.press("Escape");
+  await button("Reset").waitFor({ state: "hidden" });
+  await picker(page, "Animation").choose("Pulse");
   assert.equal(await animation(), "bone-pulse");
   await page.emulateMedia({ reducedMotion: "reduce" });
   assert.equal(await animation(), "none");
@@ -460,11 +485,31 @@ async function check(browser, url) {
   const dialog = page.getByRole("dialog", { name: "Dashboard source" });
   await dialog.locator(".shiki").waitFor();
   assert.match(await dialog.locator(".file").textContent(), /function Dashboard/);
+  assert.ok(
+    await dialog
+      .locator(".file .line")
+      .first()
+      .evaluate(
+        (line) =>
+          parseFloat(getComputedStyle(line).paddingLeft) >
+          parseFloat(getComputedStyle(line, "::before").width),
+      ),
+    "Code clears the line numbers",
+  );
+  await picker(page, "Source file", dialog).choose("shared.tsx");
+  assert.match(await dialog.locator(".file").textContent(), /export function fields/);
+  await dialog.getByRole("combobox", { name: "Source file" }).press("Enter");
+  await page.getByRole("listbox").waitFor();
+  await page.keyboard.press("Escape");
+  await page.getByRole("listbox").waitFor({ state: "hidden" });
+  assert.ok(await dialog.isVisible());
   await page.keyboard.press("Escape");
   await dialog.waitFor({ state: "hidden" });
   await button("Replay").click();
   await page.waitForFunction(
-    () => document.querySelector('[aria-label="Loading state"]').value === "Loaded",
+    () =>
+      document.querySelector('[aria-label="Loading state"] [data-slot="select-value"]')
+        .textContent === "Loaded",
   );
   await page.keyboard.press("/");
   await page.waitForSelector('input[aria-label="Search examples"]:focus');
@@ -482,9 +527,9 @@ async function check(browser, url) {
   assert.equal(await gallery.locator(".gallery-item").count(), 1);
   await page.getByLabel("Search examples").clear();
   assert.equal(await gallery.locator(".gallery-item").count(), cases.length);
-  const category = page.getByLabel("Gallery category");
-  const galleryState = page.getByLabel("Gallery state");
-  await category.selectOption("shadcn/ui");
+  const category = picker(page, "Gallery category");
+  const galleryState = picker(page, "Gallery state");
+  await category.choose("shadcn/ui");
   assert.equal(await gallery.locator(".gallery-item").count(), 8);
   const gap = () =>
     gallery
@@ -505,7 +550,7 @@ async function check(browser, url) {
     await thumbnail.evaluate((el) => el.offsetHeight === el.offsetWidth && el.offsetWidth > 0),
     true,
   );
-  await galleryState.selectOption("Loaded");
+  await galleryState.choose("Loaded");
   assert.equal(await gap(), "0px");
   assert.equal(await gallery.locator('.sample[aria-busy="false"]').count(), 8);
   await gallery.getByRole("link", { name: "Team members" }).click();
@@ -513,12 +558,16 @@ async function check(browser, url) {
   assert.match(await page.locator(".file code").textContent(), /function TeamMembers/);
   await page.goBack();
   await gallery.waitFor();
-  assert.equal(await category.inputValue(), "shadcn/ui");
-  assert.equal(await galleryState.inputValue(), "Loaded");
+  assert.equal(await category.value(), "shadcn/ui");
+  assert.equal(await galleryState.value(), "Loaded");
   await page.setViewportSize({ width: 320, height: 760 });
-  await category.selectOption("All");
+  await category.choose("All categories");
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
   await button("Open Sidebar").click();
+  const integration = picker(page, "Filter by integration");
+  await integration.choose("Configured");
+  assert.equal(await integration.value(), "Configured");
+  await integration.choose("All integrations");
   await page.getByRole("link", { name: "Documentation", exact: true }).click();
   await page.waitForURL(new URL("/", url).href);
   const code = page.locator(".comparison-grid figure .fd-scroll-container");

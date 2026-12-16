@@ -1,5 +1,14 @@
-import { useState, useRef, useEffect } from "react";
-import { Check, ChevronDown, CodeXml, Copy, Maximize2, WrapText, X } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Check, CodeXml, Copy, Maximize2, WrapText, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Select } from "@/components/ui/select";
 import type { Example } from "@/lib/catalog";
 
 export type Sources = Record<"file" | "shared" | "css", string>;
@@ -33,11 +42,9 @@ function Code({ source, css }: { source: string; css: boolean }) {
 }
 
 export function Source({ example, sources }: { example: Example; sources: Sources }) {
-  const dialog = useRef<HTMLDialogElement>(null);
   const [tab, setTab] = useState<Tab>("component");
   const [copy, setCopy] = useState("Copy");
   const [wrap, setWrap] = useState(true);
-  const [expanded, setExpanded] = useState(false);
   const file = sources.file;
   const start = file.indexOf("export function " + example.component + "(");
   const end = file.indexOf("\n}", start);
@@ -54,11 +61,7 @@ export function Source({ example, sources }: { example: Example; sources: Source
   };
   const source = snippets[tab];
   const files = { file: example.file + ".tsx", shared: "shared.tsx", css: "examples.css" };
-  const selectedFile = tab === "component" || tab === "setup" ? "" : tab;
-
-  useEffect(() => {
-    if (expanded) dialog.current?.showModal();
-  }, [expanded]);
+  const selectedFile = tab === "component" || tab === "setup" ? null : tab;
 
   useEffect(() => {
     if (copy === "Copy") return;
@@ -73,7 +76,7 @@ export function Source({ example, sources }: { example: Example; sources: Source
 
   function panel(full: boolean) {
     return (
-      <div className="source" data-wrap={wrap}>
+      <div className="source not-fumadocs-codeblock" data-wrap={wrap}>
         <div className="between files">
           <div className="row file-tabs" role="group" aria-label="Example code">
             <button aria-pressed={tab === "component"} onClick={() => select("component")}>
@@ -83,27 +86,19 @@ export function Source({ example, sources }: { example: Example; sources: Source
             <button aria-pressed={tab === "setup"} onClick={() => select("setup")}>
               Setup
             </button>
-            <label data-selected={!!selectedFile}>
-              <span>{selectedFile ? files[selectedFile] : "Files"}</span>
-              <ChevronDown />
-              <select
-                aria-label="Source file"
-                value={selectedFile}
-                onChange={(e) => select(e.target.value as Tab)}
-              >
-                <option value="" disabled>
-                  Files
-                </option>
-                {Object.entries(files).map(([value, name]) => (
-                  <option key={value} value={value}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <Select<keyof typeof files>
+              label="Source file"
+              placeholder="Files"
+              value={selectedFile}
+              options={["file", "shared", "css"]}
+              format={(key) => files[key]}
+              onValueChange={select}
+            />
           </div>
           <div className="row file-actions">
-            <button
+            <Button
+              variant="ghost"
+              size="icon-sm"
               className="icon"
               aria-label="Wrap lines"
               aria-pressed={wrap}
@@ -111,8 +106,10 @@ export function Source({ example, sources }: { example: Example; sources: Source
               onClick={() => setWrap(!wrap)}
             >
               <WrapText />
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-sm"
               className="icon"
               aria-label="Copy code"
               title={copy}
@@ -127,25 +124,23 @@ export function Source({ example, sources }: { example: Example; sources: Source
             >
               {copy === "Copied" ? <Check /> : <Copy />}
               <span role="status">{copy !== "Copy" && copy}</span>
-            </button>
+            </Button>
             {full ? (
-              <button
-                className="icon"
+              <DialogClose
                 aria-label="Close source"
                 title="Close"
-                onClick={() => dialog.current?.close()}
+                render={<Button className="icon" variant="ghost" size="icon-sm" />}
               >
                 <X />
-              </button>
+              </DialogClose>
             ) : (
-              <button
-                className="icon"
+              <DialogTrigger
                 aria-label="Expand code"
                 title="Expand code"
-                onClick={() => setExpanded(true)}
+                render={<Button className="icon" variant="ghost" size="icon-sm" />}
               >
                 <Maximize2 />
-              </button>
+              </DialogTrigger>
             )}
           </div>
         </div>
@@ -156,18 +151,13 @@ export function Source({ example, sources }: { example: Example; sources: Source
 
   return (
     <section className="source-panel" aria-label={example.name + " source"}>
-      {panel(false)}
-      <dialog
-        ref={dialog}
-        className="source-dialog"
-        aria-label={example.name + " source"}
-        onClose={() => setExpanded(false)}
-        onClick={(e) => {
-          if (e.target === dialog.current) dialog.current.close();
-        }}
-      >
-        {expanded && panel(true)}
-      </dialog>
+      <Dialog>
+        {panel(false)}
+        <DialogContent className="playground source-dialog w-[min(1100px,94vw)]">
+          <DialogTitle className="sr-only">{example.name} source</DialogTitle>
+          {panel(true)}
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }

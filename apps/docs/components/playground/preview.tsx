@@ -1,3 +1,6 @@
+import { Select } from "@/components/ui/select";
+import { Slider } from "@/components/ui/slider";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { examples } from "@/examples";
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, ScanLine, Inbox, CircleAlert } from "lucide-react";
@@ -44,16 +47,14 @@ export function StateControl({
   label?: string;
 }) {
   return (
-    <label className="state-control">
-      <i className="status-dot" data-state={state} />
-      {state}
-      <ChevronDown size={14} />
-      <select aria-label={label} value={state} onChange={(e) => change(e.target.value as State)}>
-        {states.map((value) => (
-          <option key={value}>{value}</option>
-        ))}
-      </select>
-    </label>
+    <Select
+      className="state-control"
+      label={label}
+      value={state}
+      options={states}
+      onValueChange={change}
+      icon={<i className="status-dot" data-state={state} />}
+    />
   );
 }
 
@@ -126,16 +127,11 @@ export function Preview({
             <div className="pane-title">
               <StateControl state={state} change={change} />
               {overlay && (
-                <label className="blend">
+                <div className="blend">
                   Loaded
-                  <input
-                    type="range"
-                    aria-label="Overlay opacity"
-                    value={blend}
-                    onChange={(e) => setBlend(+e.target.value)}
-                  />
+                  <Slider label="Overlay opacity" value={blend} onValueChange={setBlend} />
                   {blend}%
-                </label>
+                </div>
               )}
               <small>{size} px</small>
             </div>
@@ -155,16 +151,16 @@ export function Preview({
         </div>
       </div>
       {(compare || overlay) && (
-        <details className="report">
-          <summary>
+        <Collapsible className="report">
+          <CollapsibleTrigger>
             <ScanLine size={16} />
             Layout changes{" "}
             <span className="muted">
               {changed.length} of {report.length} landmarks
             </span>
             <ChevronDown size={16} />
-          </summary>
-          <div>
+          </CollapsibleTrigger>
+          <CollapsibleContent>
             <p>
               Position and size differences from {state.toLowerCase()} to loaded, rounded to the
               nearest pixel. These measurements describe the two previews. They do not measure
@@ -176,8 +172,8 @@ export function Preview({
                 <code>{delta || "Stable"}</code>
               </div>
             ))}
-          </div>
-        </details>
+          </CollapsibleContent>
+        </Collapsible>
       )}
     </>
   );

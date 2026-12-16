@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { chromium, firefox, webkit } from "playwright";
+import { picker } from "./select.mjs";
 import { serve } from "./serve.mjs";
 import { probe } from "./probe.mjs";
 
@@ -227,7 +228,7 @@ async function run(browser, url) {
     () => parseInt(document.querySelector(".pane-title small")?.textContent) > 0,
   );
   await page.evaluate(() => document.fonts.ready);
-  const state = page.getByLabel("Loading state");
+  const state = picker(page, "Loading state");
   const cases = await page
     .locator('#nd-sidebar a[href^="/playground/"]:not([href="/playground/gallery"])')
     .evaluateAll((links) => links.map((a) => [a.pathname.split("/").pop(), a.textContent]));
@@ -242,8 +243,8 @@ async function run(browser, url) {
     );
     const rows = [];
     for (const phase of ["Loading", "Partial", "Loaded", "Refreshing"]) {
-      if (phase !== "Loading") await state.selectOption(phase);
-      assert.equal(await state.inputValue(), phase, title);
+      if (phase !== "Loading") await state.choose(phase);
+      assert.equal(await state.value(), phase, title);
       await page
         .locator('.sample [data-bone="block"][aria-busy="true"]')
         .first()
@@ -267,7 +268,7 @@ async function run(browser, url) {
       );
     }
     examples[title] = rows;
-    await state.selectOption("Loading");
+    await state.choose("Loading");
     viewports[title] = await checkViewports(page);
   }
   assert.deepEqual(errors, []);

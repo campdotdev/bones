@@ -47,14 +47,13 @@
   .row,
   .between,
   .icon,
-  .action,
   .toolbar,
   .segment,
   .segment button,
   .pane-title,
   .state-control,
   .animation-picker,
-  .report summary,
+  .report [data-slot="collapsible-trigger"],
   .level,
   .custom-width,
   .blend,
@@ -181,39 +180,6 @@
   .status-dot[data-state="Empty"] {
     background: var(--subtle);
   }
-  .actions {
-    flex: none;
-  }
-  .action {
-    height: 36px;
-    justify-content: center;
-    gap: 7px;
-    padding: 0 13px;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 550;
-    background: var(--paper);
-    border: 1px solid var(--line);
-    box-shadow: 0 1px 2px #1013240a;
-  }
-  .action:hover {
-    background: var(--soft);
-  }
-  .primary {
-    min-width: 91px;
-    background: var(--active);
-    color: var(--color-fd-primary-foreground);
-    border-color: #0001;
-    box-shadow:
-      0 1px 2px color-mix(in srgb, var(--active) 18%, transparent),
-      inset 0 1px #ffffff30;
-  }
-  .primary svg {
-    width: 13px;
-  }
-  .primary:hover {
-    background: color-mix(in srgb, var(--active) 90%, black);
-  }
   .bench {
     border-radius: 14px;
     border: 1px solid var(--line);
@@ -260,11 +226,6 @@
     color: var(--active);
   }
   .animation-picker,
-  .state-control,
-  .date-range {
-    position: relative;
-  }
-  .animation-picker,
   .state-control {
     gap: 7px;
     padding: 5px 8px;
@@ -280,16 +241,6 @@
     width: 14px;
     color: var(--subtle);
   }
-  .animation-picker select,
-  .state-control select,
-  .date-range select {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    cursor: pointer;
-  }
   .preferences,
   .custom-width {
     flex-wrap: wrap;
@@ -303,20 +254,13 @@
   .preferences button {
     gap: 8px;
   }
-  .preferences select {
-    background: var(--paper);
-    border: 1px solid var(--line);
-    padding: 4px 8px;
-    border-radius: 6px;
-  }
   .preferences input {
     height: 28px;
     width: 32px;
     cursor: pointer;
   }
-  .custom-width input {
+  .custom-width [data-slot="slider"] {
     width: min(320px, 52%);
-    accent-color: var(--active);
   }
   .stage {
     background-color: var(--canvas);
@@ -367,8 +311,7 @@
     gap: 7px;
     color: var(--subtle);
   }
-  .blend input {
-    accent-color: var(--active);
+  .blend [data-slot="slider"] {
     width: min(15cqw, 120px);
   }
   .viewport {
@@ -396,26 +339,23 @@
     background: var(--paper);
     border-radius: 0 0 14px 14px;
   }
-  .report summary {
+  .report [data-slot="collapsible-trigger"] {
     gap: 9px;
     padding: 15px 21px;
-    list-style: none;
+    width: 100%;
     font-size: 13px;
     font-weight: 550;
   }
-  .report summary::-webkit-details-marker {
-    display: none;
-  }
-  .report summary span {
+  .report [data-slot="collapsible-trigger"] span {
     font-weight: 400;
   }
-  .report summary svg:last-child {
+  .report [data-slot="collapsible-trigger"] svg:last-child {
     margin-left: auto;
   }
-  .report[open] summary svg:last-child {
+  .report [aria-expanded="true"] svg:last-child {
     transform: rotate(180deg);
   }
-  .report > div {
+  .report [data-slot="collapsible-content"] {
     font-size: 13px;
     margin: 0 21px 18px;
     color: var(--subtle);
@@ -466,16 +406,14 @@
   .report + .source-panel {
     border-top: 1px solid var(--line);
   }
-  .source-dialog {
-    width: min(1100px, 94vw);
-    max-width: none;
+  :scope.source-dialog {
     container-type: inline-size;
   }
   .source {
     --code-height: min(55dvh, 520px);
     background: var(--soft);
   }
-  .source-dialog .source {
+  :scope.source-dialog .source {
     --code-height: calc(90dvh - 52px);
   }
   .files {
@@ -488,8 +426,7 @@
     gap: 18px;
     min-width: 0;
   }
-  .file-tabs button,
-  .file-tabs label {
+  .file-tabs button {
     display: flex;
     align-items: center;
     position: relative;
@@ -501,30 +438,20 @@
     border-bottom: 2px solid transparent;
     padding-top: 2px;
   }
-  .file-tabs label {
-    min-width: 0;
-  }
-  .file-tabs button:hover,
-  .file-tabs label:hover {
+  .file-tabs button:hover {
     color: var(--ink);
   }
   .file-tabs button[aria-pressed="true"],
-  .file-tabs label[data-selected="true"] {
+  .file-tabs [data-slot="select-trigger"]:not([data-placeholder]) {
     color: var(--active);
     border-color: currentColor;
   }
-  .file-tabs label:focus-within {
-    outline: 2px solid var(--active);
+  .file-tabs [data-slot="select-trigger"] {
+    border-radius: 0;
     outline-offset: -2px;
   }
-  .file-tabs label svg {
+  .file-tabs [data-slot="select-trigger"] svg {
     width: 13px;
-  }
-  .file-tabs select {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    width: 100%;
   }
   .file-actions {
     gap: 3px;
@@ -630,7 +557,7 @@
     .file-tabs {
       gap: 12px;
     }
-    .file-tabs button svg {
+    .file-tabs button[aria-pressed] svg {
       display: none;
     }
     .files {
@@ -655,10 +582,10 @@
     }
   }
   @container (width < 365px) {
-    .file-tabs label span {
+    .file-tabs [data-slot="select-value"] {
       display: none;
     }
-    .file-tabs label::before {
+    .file-tabs [data-slot="select-trigger"]::before {
       content: "Files";
     }
   }
@@ -718,11 +645,6 @@
     .heading > div > .row {
       flex-wrap: wrap;
     }
-  }
-  .state-control:focus-within,
-  .animation-picker:focus-within,
-  .date-range:focus-within {
-    outline: 2px solid var(--active);
   }
 }
 

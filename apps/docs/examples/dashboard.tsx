@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
-import { ArrowUpRight, CalendarDays, ChevronDown } from "lucide-react";
+import { ArrowUpRight, CalendarDays } from "lucide-react";
+import { Select } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
 import { fields, Identity, people, type Props } from "./shared";
 
@@ -87,22 +88,15 @@ export function Dashboard({ state }: Props) {
     <Card className="dashboard example-card">
       <div className="between">
         <h2>Overview</h2>
-        <label className="date-range">
-          <CalendarDays size={14} />
-          {period.label}
-          <ChevronDown size={13} />
-          <select
-            aria-label="Reporting period"
-            value={index}
-            onChange={(e) => setIndex(Number(e.target.value))}
-          >
-            {periods.map((p, i) => (
-              <option key={p.label} value={i}>
-                {p.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Select
+          className="date-range"
+          label="Reporting period"
+          icon={<CalendarDays size={14} />}
+          value={index}
+          options={periods.map((_, i) => i)}
+          format={(i) => periods[i].label}
+          onValueChange={setIndex}
+        />
       </div>
       <div className="metrics">
         {["Total revenue", "Orders"].map((label, i) => (
