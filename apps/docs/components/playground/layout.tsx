@@ -154,7 +154,7 @@ function IntegrationFilter() {
   );
 }
 
-export function PlaygroundLayout({ children, font }: { children: ReactNode; font: string }) {
+export function PlaygroundLayout({ children }: { children: ReactNode }) {
   const settings = useSettings();
   const tree: Root = {
     name: "Playground",
@@ -183,7 +183,7 @@ export function PlaygroundLayout({ children, font }: { children: ReactNode; font
         sidebar={{ prefetch: false, banner: <ExampleSearch />, footer: <IntegrationFilter /> }}
       >
         <SearchShortcut />
-        <main className={"playground " + font}>
+        <main className="playground">
           <DocsPage
             full
             breadcrumb={{ enabled: false }}
