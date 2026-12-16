@@ -111,43 +111,14 @@ async function examplePalette(page, action, card) {
   for (const theme of ["dark", "light"]) {
     await page.locator("html." + theme).waitFor();
     const primary = (await colors(activeLink)).color;
+    const mono = theme === "dark" ? "rgb(245, 245, 245)" : "rgb(34, 34, 37)";
+    assert.equal(primary, mono, theme + " sidebar uses Mono");
     const button = await colors(action);
     assert.equal(button.backgroundColor, primary, theme + " action matches the active link");
     palette[theme] = { label: button.color, card: await colors(card) };
     await page.getByRole("button", { name: "Toggle Theme" }).click();
   }
   return palette;
-}
-
-async function checkPalettePicker(page) {
-  const picker = page.getByRole("group", { name: "Palette" });
-  const count = await picker.getByRole("radio").count();
-  const selected = picker.getByRole("radio", { checked: true });
-  const action = page.getByRole("button", { name: "Delivery details" });
-  assert.equal(await selected.inputValue(), "Catppuccin");
-  await selected.focus();
-  const combinations = new Set();
-  for (let i = 0; i < count; i++) {
-    if (i > 0) await page.keyboard.press("ArrowRight");
-    const swatch = picker.locator("input:checked + span");
-    const expected = await swatch.evaluate((el) => {
-      const style = getComputedStyle(el);
-      return el.closest(".neutral") ? style.color : style.backgroundColor;
-    });
-    const actual = await action.evaluate(async (el) => {
-      await Promise.all(el.getAnimations().map((animation) => animation.finished));
-      return getComputedStyle(el).backgroundColor;
-    });
-    assert.equal(actual, expected, await selected.inputValue());
-    // Two palettes can share the same ink on different surfaces.
-    const surface = await page
-      .locator("#nd-sidebar")
-      .evaluate((el) => getComputedStyle(el).backgroundColor);
-    combinations.add([actual, surface].join("/"));
-  }
-  assert.equal(combinations.size, count);
-  await picker.getByRole("radio", { name: "Catppuccin" }).check();
-  assert.equal(await selected.inputValue(), "Catppuccin");
 }
 
 async function check(browser, url) {
@@ -579,7 +550,6 @@ async function check(browser, url) {
     gallery.locator(".example-card").first(),
   );
   assert.deepEqual(galleryPalette, docsPalette, "Examples share card and action colors");
-  await checkPalettePicker(page);
   await page.getByLabel("Search examples").fill("RTL");
   assert.equal(
     await linkTop(),
