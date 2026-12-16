@@ -79,7 +79,7 @@ function AccountTitle(props) {
 ```
 
 - **Tables.** Add `data-bone="text"` to cells waiting for a value. Leave empty action cells unmarked.
-- **Badges.** An empty `span` gets a bar automatically. If `asChild` renders a link, add `data-bone="text"` to `Badge`. If the badge contains an icon, wrap the changing label in a `span`.
+- **Badges.** An empty `span` gets a bar automatically. If you use `render={<a href="/account" />}` to render a link, add `data-bone="text"` to `Badge`. If the badge contains an icon, wrap the changing label in a `span`.
 - **Avatars.** Put `data-bone="block"` on a sized `AvatarFallback` to fill the circle while you wait for initials.
 
 Open [Team members](/playground/team-members) in the playground. Select **Partial** to see names and avatars appear while job titles and roles are still loading.

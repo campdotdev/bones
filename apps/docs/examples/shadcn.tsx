@@ -8,6 +8,8 @@ import {
   Package,
   Users,
 } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -153,12 +155,7 @@ export function AccountPreferences({ state }: Props) {
         {["Weekly digest", "Mentions"].map((label, index) => (
           <label key={label} data-check={label} className="between cursor-pointer border-t pt-4">
             {label}
-            <input
-              type="checkbox"
-              role="switch"
-              defaultChecked={index === 0}
-              className="h-5 w-9 shrink-0 cursor-pointer appearance-none rounded-full bg-input p-0.5 after:block after:size-4 after:rounded-full after:bg-white after:shadow-sm checked:bg-primary checked:after:translate-x-4 checked:after:bg-primary-foreground forced-colors:appearance-auto"
-            />
+            <Switch data-bone="off" defaultChecked={index === 0} />
           </label>
         ))}
       </CardContent>
@@ -299,12 +296,11 @@ export function ProjectChecklist({ state }: Props) {
           const loaded = ready || (partial && i === 0);
           return (
             <div key={task} className="row py-3 first:pt-0 last:pb-0" data-check={task}>
-              <input
-                type="checkbox"
+              <Checkbox
+                data-bone="off"
                 aria-label={"Task " + (i + 1)}
                 checked={loaded && i < 2}
                 disabled
-                className="size-4 shrink-0"
               />
               <div className="byline flex-1">
                 <span data-bone-width="18ch">{loaded && task}</span>

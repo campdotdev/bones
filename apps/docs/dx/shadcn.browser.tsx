@@ -119,9 +119,7 @@ test("explicit choices, controls and nested regions still win", () => {
       <CardTitle data-bone="off" />
       <CardDescription aria-hidden="true" />
       <CardDescription role="status" />
-      <Badge asChild>
-        <button />
-      </Badge>
+      <Badge render={<button />} />
       <CardTitle>Provided</CardTitle>
       <CardAction />
       <CardFooter />

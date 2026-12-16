@@ -71,4 +71,4 @@ The command fails on regressions such as collapsed bars, page overflow, or movem
 
 Export a named function from a file under [examples](examples). Register it in [the catalog](lib/catalog.ts). Render the same component for every data state and use a unique `data-check` label for each element you want to measure. Keep the initial loading state empty where the data belongs.
 
-The [UI components](components/ui) come from the [shadcn/ui registry](https://ui.shadcn.com/r/styles/new-york-v4/card.json) with a local class name helper. See the [MIT license](components/ui/LICENSE). The examples use local copies of [Unsplash photographs](https://unsplash.com/license) and fictional customer records.
+The [UI components](components/ui) adapt [shadcn/ui](https://ui.shadcn.com/) to the Mono theme. Interactive components use [Base UI](https://base-ui.com/). See the [MIT license](components/ui/LICENSE). The examples use local copies of [Unsplash photographs](https://unsplash.com/license) and fictional customer records.

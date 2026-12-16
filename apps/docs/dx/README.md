@@ -16,7 +16,7 @@ These are hand-picked integration cases, including deliberately difficult ones. 
 | Editable account | The heading and balance got bars. The input, button and live status stayed clear. | None                                                             |
 | Card header      | The title and description rendered as empty `div` elements.                       | Add `data-bone="text"` to both slots.                            |
 | Table cells      | Only the badge got a bar.                                                         | Mark the two text cells with `data-bone="text"`.                 |
-| Linked badge     | `asChild` changed the badge from a `span` to a link. The bar disappeared.         | Put `data-bone="text"` on the badge.                             |
+| Linked badge     | `render` changed the badge from a `span` to a link. The bar disappeared.          | Put `data-bone="text"` on the badge.                             |
 | Avatar initials  | The empty initials got a text bar inside the circle.                              | Put `data-bone="block"` on the sized `AvatarFallback`.           |
 | Decorative dot   | Both the dot and the status label got bars.                                       | Set `aria-hidden="true"` on the decorative dot.                  |
 | Currency prefix  | The label and dollar sign kept the paragraph nonempty.                            | Wrap only the amount in a `span`.                                |
@@ -67,6 +67,6 @@ vp run test:dx
 
 For the measurements, run `vp test --run --config vite.dx.config.ts --reporter verbose`. Each case logs its detected fields and height changes in CSS pixels at 240, 320, 375, 480 and 768px, in that order. Positive values mean the component grew after loading.
 
-The [fixtures](cases.tsx) combine plain React markup and the repository’s unmodified shadcn components. The [browser tests](adoption.browser.tsx) load the public Bones stylesheet and Tailwind without playground styles. They compare the original content and height with the region alone and with each proposed change. They also check refreshes, empty results and overflow.
+The [fixtures](cases.tsx) combine plain React markup and the repository’s shadcn components. The [browser tests](adoption.browser.tsx) load the public Bones stylesheet and Tailwind without playground styles. They compare the original content and height with the region alone and with each proposed change. They also check refreshes, empty results and overflow.
 
 Chromium, Firefox and WebKit agreed on the results above. The tests use computed styles and element sizes. They do not measure horizontal movement, cumulative layout shift or how long a developer takes to integrate Bones.
