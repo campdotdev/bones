@@ -5,6 +5,8 @@ description: Show skeletons in empty fields with one stylesheet.
 
 Bones uses the markup you already render. Add `data-bones` to a region and set `aria-busy` while it loads. The stylesheet fills empty text fields and marked boxes. Labels, buttons, and data you already have stay visible.
 
+Bones targets **Chrome 120+, Edge 120+, Firefox 146+, and Safari 17.4+**. Browsers without CSS `@scope` skip the skeletons and show your content when it arrives. [Browser support and sizing fallbacks](/api/attributes#browser-support).
+
 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 comparison-grid">
 <div>
 

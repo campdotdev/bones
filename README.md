@@ -2,6 +2,8 @@
 
 Show skeletons in the empty fields of your existing UI. Bones uses CSS and has no runtime dependencies.
 
+Skeletons require [CSS `@scope`](https://caniuse.com/css-cascade-scope), nesting, `lh`, masks, and `color-mix()`. Browsers without `@scope` still show your content when it arrives.
+
 ```sh
 npm install @camp.dev/bones
 ```
@@ -161,7 +163,6 @@ The component must render its fields before the data arrives. For lists, map ove
 - CSS `:empty` treats whitespace as content. Keep empty fields free of spaces and child elements. Wrap the changing part of mixed text in its own `span`.
 - Bones uses `::before` for text bars. If the field already uses it, put the value in an inner `span`.
 - Bones leaves controls interactive. Disable unavailable actions or apply `inert` to a fallback that nobody should interact with.
-- Bones requires CSS `@scope`, nesting, `lh`, masks, and `color-mix()`. A browser without `@scope` shows the ordinary page without skeletons.
 
 ## Upgrade from 0.5
 
