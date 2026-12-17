@@ -72,6 +72,11 @@
   --code-scroll-inset: 6px;
 }
 
+pre,
+code {
+  font-variant-ligatures: none;
+}
+
 /* Keep native scrollbars inside the rounded frame without moving the code. */
 figure.shiki > .fd-scroll-container {
   margin: var(--code-scroll-inset);
