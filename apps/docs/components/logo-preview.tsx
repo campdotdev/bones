@@ -2,15 +2,21 @@
 
 import { useSyncExternalStore } from "react";
 import { Logo } from "./logo";
-import { DriftLogo } from "./logo-drift";
+import { DriftLogo, driftMarks } from "./logo-drift";
 
 const key = "bones:preview-logo";
 const listeners = new Set<() => void>();
-let selected: "S13D" | "S3" = "S13D";
+type Choice = "S13D" | keyof typeof driftMarks;
+let selected: Choice = "S3";
+
+function isChoice(id: string): id is Choice {
+  return id === "S13D" || Object.hasOwn(driftMarks, id);
+}
 
 if (typeof window !== "undefined") {
   try {
-    if (sessionStorage.getItem(key) === "S3") selected = "S3";
+    const saved = sessionStorage.getItem(key);
+    if (saved && isChoice(saved)) selected = saved;
   } catch {
     // Keep the switch usable when storage is disabled.
   }
@@ -22,14 +28,14 @@ function subscribe(notify: () => void) {
 }
 
 function useLogoChoice() {
-  return useSyncExternalStore(
+  return useSyncExternalStore<Choice>(
     subscribe,
     () => selected,
-    () => "S13D",
+    () => "S3",
   );
 }
 
-function selectLogo(id: typeof selected) {
+function selectLogo(id: Choice) {
   selected = id;
   try {
     sessionStorage.setItem(key, id);
@@ -43,18 +49,23 @@ export function PreviewLogo() {
   const id = useLogoChoice();
   return (
     <span className="inline-flex w-[93px]">
-      {id === "S3" ? <DriftLogo width={93} height={28} /> : <Logo width={91} height={28} />}
+      {id === "S13D" ? (
+        <Logo width={91} height={28} />
+      ) : (
+        <DriftLogo variant={id} width={93} height={28} />
+      )}
     </span>
   );
 }
 
 export function LogoSwitch() {
   const current = useLogoChoice();
+  const jaw = current === "S13D" || current === "S3" ? "" : current;
   return (
     <div
       role="group"
       aria-label="Preview logo"
-      className="mx-2 inline-flex shrink-0 self-center rounded-lg border border-fd-border bg-fd-secondary p-0.5 align-middle"
+      className="ms-1 inline-flex shrink-0 self-center rounded-lg border border-fd-border bg-fd-secondary p-0.5 align-middle"
     >
       {(["S13D", "S3"] as const).map((id) => (
         <button
@@ -63,11 +74,34 @@ export function LogoSwitch() {
           title={id === "S13D" ? "Signal · solid jaw" : "Drift · trailing lines"}
           aria-pressed={current === id}
           onClick={() => selectLogo(id)}
-          className="h-6 min-w-10 cursor-pointer rounded-md px-1.5 font-mono text-[11px] font-medium text-fd-muted-foreground hover:text-fd-foreground focus-visible:outline-2 focus-visible:outline-fd-ring aria-pressed:bg-fd-background aria-pressed:text-fd-foreground aria-pressed:shadow-sm"
+          className="h-6 cursor-pointer rounded-md px-1 font-mono text-[11px] font-medium text-fd-muted-foreground hover:text-fd-foreground focus-visible:outline-2 focus-visible:outline-fd-ring aria-pressed:bg-fd-background aria-pressed:text-fd-foreground aria-pressed:shadow-sm"
         >
           {id}
         </button>
       ))}
+      <select
+        aria-label="Drift jaw"
+        title={jaw ? driftMarks[jaw].name : "Try a solid jaw on Drift"}
+        value={jaw}
+        onChange={(event) => {
+          const id = event.target.value;
+          if (isChoice(id)) selectLogo(id);
+        }}
+        className="h-6 w-12 cursor-pointer rounded-md bg-transparent ps-1 font-mono text-[11px] font-medium text-fd-muted-foreground hover:text-fd-foreground focus-visible:outline-2 focus-visible:outline-fd-ring data-[active=true]:bg-fd-background data-[active=true]:text-fd-foreground data-[active=true]:shadow-sm"
+        data-active={Boolean(jaw)}
+      >
+        <option value="" disabled>
+          Jaw
+        </option>
+        {Object.entries(driftMarks).map(
+          ([id, mark]) =>
+            id !== "S3" && (
+              <option key={id} value={id}>
+                {id} · {mark.name}
+              </option>
+            ),
+        )}
+      </select>
     </div>
   );
 }
