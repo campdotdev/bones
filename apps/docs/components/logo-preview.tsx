@@ -93,14 +93,20 @@ export function LogoSwitch() {
         <option value="" disabled>
           Jaw
         </option>
-        {Object.entries(driftMarks).map(
-          ([id, mark]) =>
-            id !== "S3" && (
-              <option key={id} value={id}>
-                {id} · {mark.name}
-              </option>
-            ),
-        )}
+        {[
+          ["G", "Glide studies"],
+          ["S3", "Drift jaws"],
+        ].map(([prefix, group]) => (
+          <optgroup key={group} label={group}>
+            {Object.entries(driftMarks)
+              .filter(([id]) => id !== "S3" && id.startsWith(prefix))
+              .map(([id, mark]) => (
+                <option key={id} value={id}>
+                  {id} · {mark.name}
+                </option>
+              ))}
+          </optgroup>
+        ))}
       </select>
     </div>
   );
