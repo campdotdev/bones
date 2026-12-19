@@ -26,7 +26,7 @@ export function Gallery({
     <>
       <div className="heading">
         <div>
-          <DocsTitle>Gallery</DocsTitle>
+          <DocsTitle className="font-display">Gallery</DocsTitle>
           <DocsDescription className="mb-0 mt-3 text-pretty">
             Change the loading state for all examples. Select an example’s title to compare layouts
             and see the code.

@@ -301,7 +301,7 @@
   .pane-title small {
     color: var(--subtle);
     font-size: 11px;
-    font-family: ui-monospace, monospace;
+    font-family: var(--font-mono);
   }
   .state-control {
     margin-left: -8px;
@@ -478,9 +478,9 @@
     max-height: calc(var(--code-height) - 2 * var(--code-scroll-inset));
     overflow: auto;
     padding: calc(16px - var(--code-scroll-inset)) 0;
-    font:
-      13px/1.7 ui-monospace,
-      monospace;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.7;
     tab-size: 2;
     scrollbar-width: thin;
     white-space: pre;
@@ -651,7 +651,6 @@
 .playground .sample {
   --success: color-mix(in srgb, var(--color-fd-success) 55%, black);
   --positive: color-mix(in srgb, var(--color-fd-success) 12%, transparent);
-  font-family: var(--font-geist-sans), sans-serif;
   font-synthesis: none;
   color: var(--ink);
 }

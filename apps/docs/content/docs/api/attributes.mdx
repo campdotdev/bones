@@ -77,6 +77,12 @@ Bones leaves focus and interaction under application control. The `aria-busy` at
 
 ## Browser support
 
-The stylesheet uses CSS `@scope`, nesting, `lh`, `color-mix()`, and masks. Browsers without `@scope` show the page without skeletons.
+Bones targets **Chrome 120+, Edge 120+, Firefox 146+, and Safari 17.4+**.
 
-Browsers without [typed `attr()`](https://caniuse.com/css3-attr) support the exact attribute values `1` through `6` for `data-bone-lines`. Other counts fall back to one. Width and radius use their defaults. CSS variables work in both cases. A paragraph with `--bone-lines: 8` and `data-bone-reserve` keeps eight lines in every browser that supports Bones.
+Bones uses [CSS `@scope`](https://caniuse.com/css-cascade-scope) to limit skeletons to the loading region. Browsers without `@scope` skip the skeletons and show your content when it arrives.
+
+Chrome and Edge added `@scope` in version 118. Bones also uses the [unprefixed `mask` property](https://caniuse.com/css-masks) to draw text bars. Both browsers added support for it in version 120. The stylesheet also uses CSS nesting, `lh`, and `color-mix()`.
+
+[Typed `attr()`](https://caniuse.com/css3-attr) is optional. Without it, `data-bone-width` and `data-bone-radius` use the default sizes. The values `1` through `6` still work for `data-bone-lines`. Other counts fall back to one line.
+
+For exact sizes across browsers that support Bones, [use CSS variables](/styling#browsers-without-typed-attr). For example, `--bone-lines: 8` with `data-bone-reserve` keeps eight lines of space.

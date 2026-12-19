@@ -126,7 +126,7 @@ export function Playground({ id, sources }: { id: string; sources: Sources }) {
       <div className="heading">
         <div>
           <div className="row">
-            <DocsTitle>{example.name}</DocsTitle>
+            <DocsTitle className="font-display">{example.name}</DocsTitle>
             <span className="level" data-level={example.level} title={levels[example.level]}>
               <i />
               {example.level}
