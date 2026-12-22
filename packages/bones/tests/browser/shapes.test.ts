@@ -238,6 +238,28 @@ test("only blocks back translucent fills with the surface, including during puls
   expectColor(style.backgroundColor, [0, 0, 0, 0]);
 });
 
+test("pulse fades text and blocks through intermediate shades of the inherited color", () => {
+  const root = mount('<h3></h3><div data-bone="block"></div>');
+  root.style.color = "white";
+  root.style.setProperty("--bone-animation", "bone-pulse");
+  root.style.setProperty("--bone-duration", "2s");
+  const [title, block] = root.children;
+  const animations = root.getAnimations({ subtree: true });
+  for (const animation of animations) animation.pause();
+
+  const sample = (time: number, alpha: number) => {
+    for (const animation of animations) animation.currentTime = time;
+    expectColor(bar(title).backgroundColor, [255, 255, 255, alpha]);
+    return getComputedStyle(block).backgroundImage;
+  };
+  const start = sample(0, 0.15);
+  const fading = sample(500, 0.1125);
+  const dimmest = sample(1000, 0.075);
+  expect(fading).not.toBe(start);
+  expect(fading).not.toBe(dimmest);
+  expect(sample(1500, 0.1125)).toBe(fading);
+});
+
 test("bars inherit local color, theme overrides, and motion settings", () => {
   const root = mount(`<span style="color:rgb(10, 120, 30);--bone-animation:none"></span>
     <section style="--bone-animation:bone-pulse;--bone-duration:3s"><p></p><div data-bone="block"></div></section>
