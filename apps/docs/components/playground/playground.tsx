@@ -8,7 +8,6 @@ import {
   Info,
   Columns2,
   PanelTop,
-  Layers2,
   Monitor,
   Tablet,
   Smartphone,
@@ -173,7 +172,6 @@ export function Playground({ id, sources }: { id: string; sources: Sources }) {
               [
                 ["Compare", Columns2],
                 ["Preview", PanelTop],
-                ["Overlay", Layers2],
                 ["Code", CodeXml],
               ] as const
             ).map(([name, Icon]) => (

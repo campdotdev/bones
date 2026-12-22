@@ -41,7 +41,7 @@ async function checkViewports(page) {
     await page.setViewportSize({ width, height: 900 });
     sizes.push(
       await page.evaluate(() => {
-        const root = document.querySelector(".layers .sample");
+        const root = document.querySelector(".pane:last-child .sample");
         return {
           viewport: innerWidth,
           frame: root.clientWidth,

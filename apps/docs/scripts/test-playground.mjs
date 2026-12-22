@@ -6,7 +6,7 @@ import { serve } from "./serve.mjs";
 // Check the generated Tailwind utilities in both the reference and live panes.
 // The frame, not the browser viewport, controls the grid breakpoints.
 async function checkTailwind(page, id, expectedWidth) {
-  const field = page.locator(".layers p[data-bone-width]").first();
+  const field = page.locator(".pane:last-child p[data-bone-width]").first();
   assert.equal(await field.getAttribute("data-bone-width"), expectedWidth, id);
   if (expectedWidth.endsWith("%")) {
     const fraction = await field.evaluate((el) => {
@@ -134,7 +134,12 @@ async function check(browser, url) {
   await page.evaluate(() => document.fonts.ready);
   const button = (name) => page.getByRole("button", { name, exact: true });
   const state = picker(page, "Loading state");
-  const preview = page.locator(".layers .sample").first();
+  const preview = page.locator(".pane:last-child .sample");
+  assert.deepEqual(await page.locator('[aria-label="View"] button').allTextContents(), [
+    "Compare",
+    "Preview",
+    "Code",
+  ]);
   const cases = await page
     .locator('#nd-sidebar a[href^="/playground/"]:not([href="/playground/gallery"])')
     .evaluateAll((links) => links.map((a) => [a.pathname.split("/").pop(), a.textContent]));
@@ -453,14 +458,9 @@ async function check(browser, url) {
   await page.getByRole("slider").fill("315");
   assert.equal(await preview.evaluate((el) => el.offsetWidth), 315);
   await button("Responsive").click();
-  await button("Overlay").click();
-  await page.getByRole("slider", { name: "Overlay opacity" }).fill("72");
-  assert.equal(
-    await page.locator(".overlay").evaluate((el) => getComputedStyle(el).opacity),
-    "0.72",
-  );
   await button("Preview").click();
   assert.equal(await page.locator(".sample").count(), 1);
+  assert.equal(await report.count(), 0);
   const animation = () =>
     preview.locator(".plot").evaluate((el) => getComputedStyle(el).animationName);
   await button("Playground settings").click();

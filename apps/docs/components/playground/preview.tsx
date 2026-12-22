@@ -1,5 +1,4 @@
 import { Select } from "@/components/ui/select";
-import { Slider } from "@/components/ui/slider";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { examples } from "@/examples";
 import { useEffect, useRef, useState } from "react";
@@ -8,7 +7,7 @@ import { type State, states } from "@/examples/shared";
 import type { Example } from "@/lib/catalog";
 import { measure, observe } from "@/lib/measure";
 
-export type View = "Compare" | "Preview" | "Overlay" | "Code";
+export type View = "Compare" | "Preview" | "Code";
 export type Motion = "Shimmer" | "Pulse" | "Static";
 
 export function Sample({
@@ -80,7 +79,6 @@ export function Preview({
   const left = useRef<HTMLDivElement>(null);
   const right = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState(0);
-  const [blend, setBlend] = useState(50);
   const [report, setReport] = useState<ReturnType<typeof measure>>([]);
   useEffect(() => {
     const current = right.current!;
@@ -94,7 +92,6 @@ export function Preview({
   }, [view, example]);
 
   const changed = report.filter((row) => row.delta);
-  const overlay = view === "Overlay";
   const compare = view === "Compare";
   const style = {
     "--bone-animation": motion === "Static" ? "none" : `bone-${motion.toLowerCase()}`,
@@ -126,31 +123,17 @@ export function Preview({
           <div className="pane">
             <div className="pane-title">
               <StateControl state={state} change={change} />
-              {overlay && (
-                <div className="blend">
-                  Loaded
-                  <Slider label="Overlay opacity" value={blend} onValueChange={setBlend} />
-                  {blend}%
-                </div>
-              )}
               <small>{size} px</small>
             </div>
             <div className="viewport">
-              <div className="layers">
-                <div ref={right} className="frame">
-                  <Sample example={example} state={state} retry={retry} />
-                </div>
-                {overlay && (
-                  <div ref={left} inert className="frame overlay" style={{ opacity: blend / 100 }}>
-                    <Sample example={example} state="Loaded" retry={retry} />
-                  </div>
-                )}
+              <div ref={right} className="frame">
+                <Sample example={example} state={state} retry={retry} />
               </div>
             </div>
           </div>
         </div>
       </div>
-      {(compare || overlay) && (
+      {compare && (
         <Collapsible className="report">
           <CollapsibleTrigger>
             <ScanLine size={16} />

@@ -10,9 +10,9 @@ Open **Gallery** in the sidebar. Choose a category such as **shadcn/ui** or **Ed
 
 1. Select an example or press `/` to search. Copy the page URL to share an example.
 2. In **Compare**, use the **Loading** menu to change the right pane. **Replay** runs through loading, partial data, and completion using local fixtures. **Refreshing** keeps the previous values visible.
-3. Select a device width or use the ruler to set a custom width. **Preview** shows one copy. **Overlay** lets you adjust the opacity of the loaded reference.
-4. Expand **Layout changes** to compare each named element’s position and size relative to its pane. The report measures two rendered states. It cannot detect intermediate movement or calculate cumulative layout shift.
-5. Read the component below the preview or select **Code** to see both side by side. On narrow screens, **Code** puts the source first. Highlighted lines show Bones attributes, CSS variables, `bone:` utilities, and `aria-busy`.
+3. Select a device width or use the ruler to set a custom width.
+4. In **Compare**, expand **Layout changes** to compare each named element’s position and size relative to its pane. The report measures two rendered states. It cannot detect intermediate movement or calculate cumulative layout shift.
+5. Select **Preview** to see the example without the loaded reference. Select **Code** to see the component source beside the preview. On narrow screens, **Code** puts the source first. Highlighted lines show Bones attributes, CSS variables, `bone:` utilities, and `aria-busy`.
 6. Select **Setup** to see the CSS import and the loading region around the component. Open **Files** for the full example file, shared helpers, and styles. **Copy code** copies the selected source without line numbers.
 
 The `data-check` attributes identify elements for the layout report. Bones ignores them.

@@ -56,7 +56,6 @@
   .report [data-slot="collapsible-trigger"],
   .level,
   .custom-width,
-  .blend,
   .preferences,
   .preferences label,
   .preferences button,
@@ -306,34 +305,15 @@
   .state-control {
     margin-left: -8px;
   }
-  .blend {
-    font-size: 12px;
-    gap: 7px;
-    color: var(--subtle);
-  }
-  .blend [data-slot="slider"] {
-    width: min(15cqw, 120px);
-  }
   .viewport {
     overflow-x: auto;
     margin: -5px;
     padding: 5px;
   }
-  .layers {
-    display: grid;
-    align-items: start;
-    grid-template-columns: 100%;
-    isolation: isolate;
-  }
   .frame {
     width: var(--frame-size);
     margin-inline: auto;
     container-type: inline-size;
-    grid-area: 1/1;
-  }
-  .overlay {
-    pointer-events: none;
-    z-index: 1;
   }
   .report {
     background: var(--paper);
@@ -622,8 +602,7 @@
   }
   @container (width < 370px) {
     .segment svg,
-    .animation-picker svg:first-child,
-    .blend ~ small {
+    .animation-picker svg:first-child {
       display: none;
     }
     .tools .icon {
