@@ -7,7 +7,6 @@ import { useState, useEffect } from "react";
 import {
   Info,
   Columns2,
-  PanelTop,
   Monitor,
   Tablet,
   Smartphone,
@@ -27,7 +26,7 @@ import { Select } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Gallery } from "./gallery";
-import { Source, type Sources } from "./source";
+import { Source } from "./source";
 
 function guideFor(component: string) {
   switch (component) {
@@ -70,7 +69,7 @@ export function PlaygroundGallery() {
   );
 }
 
-export function Playground({ id, sources }: { id: string; sources: Sources }) {
+export function Playground({ id, component }: { id: string; component: string }) {
   const example = catalog.find((item) => item.id === id)!;
   const guide = guideFor(example.component);
   const { resolvedTheme } = useTheme();
@@ -175,18 +174,14 @@ export function Playground({ id, sources }: { id: string; sources: Sources }) {
             value={view}
             onValueChange={setView}
           >
-            {(
-              [
-                ["Compare", Columns2],
-                ["Preview", PanelTop],
-                ["Code", CodeXml],
-              ] as const
-            ).map(([name, Icon]) => (
-              <ToggleGroupItem key={name} value={name}>
-                <Icon />
-                {name}
-              </ToggleGroupItem>
-            ))}
+            <ToggleGroupItem value="Compare">
+              <Columns2 />
+              Compare
+            </ToggleGroupItem>
+            <ToggleGroupItem value="Code">
+              <CodeXml />
+              Code
+            </ToggleGroupItem>
           </ToggleGroup>
           <div className="row tools">
             <ToggleGroup
@@ -291,7 +286,7 @@ export function Playground({ id, sources }: { id: string; sources: Sources }) {
             retry={playDemo}
             tint={tint}
           />
-          <Source example={example} sources={sources} />
+          {view === "Code" && <Source example={example} component={component} />}
         </div>
       </div>
       <div className="hint">

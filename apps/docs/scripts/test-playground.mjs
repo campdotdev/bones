@@ -137,7 +137,6 @@ async function check(browser, url) {
   const preview = page.locator(".pane:last-child .sample");
   assert.deepEqual(await page.locator('[aria-label="View"] button').allTextContents(), [
     "Compare",
-    "Preview",
     "Code",
   ]);
   const cases = await page
@@ -161,9 +160,19 @@ async function check(browser, url) {
       title,
     );
     assert.equal(await state.value(), "Loading", title);
+    assert.equal(await page.locator(".source-panel").count(), 0);
+    assert.equal(await page.locator(".sample").count(), 2);
+    await button("Code").click();
     const component = await page.locator(".file code").textContent();
     assert.match(component, /^export function /, title);
     assert.equal(component.match(/export function /g).length, 1, title);
+    assert.doesNotMatch(component, /data-check=/, title);
+    assert.deepEqual(await page.locator(".source-panel button").allTextContents(), [
+      "Component",
+      "Setup",
+    ]);
+    assert.equal(await page.locator(".source-panel [role=combobox]").count(), 0);
+    await button("Compare").click();
     // Test actual paint. Empty nodes alone are insufficient evidence that the selector works.
     const paint = await preview.evaluate((root) => {
       const elements = [...root.querySelectorAll("*")];
@@ -186,7 +195,8 @@ async function check(browser, url) {
     assert.equal(paint.controls, 0, title);
     if (tailwind[id]) await checkTailwind(page, id, tailwind[id]);
     if (id === "storefront") {
-      // At the bottom of the page a shorter snippet used to move the tabs under the pointer.
+      await button("Code").click();
+      // Switching to a shorter snippet should keep the tabs under the pointer.
       const code = page.locator(".file pre.shiki");
       const position = () =>
         code.evaluate((pre) => ({
@@ -203,15 +213,9 @@ async function check(browser, url) {
       assert.ok(componentPosition.scroll > 0);
       await button("Setup").click();
       assert.deepEqual(await position(), { ...componentPosition, scroll: 0 });
-      await picker(page, "Source file").choose("shared.tsx");
-      await code.evaluate((pre) => (pre.scrollTop = 300));
-      const filePosition = await position();
-      assert.equal(filePosition.scroll, 300);
       await button("Component").click();
       assert.deepEqual(await position(), componentPosition);
-      await picker(page, "Source file").choose("shared.tsx");
-      assert.deepEqual(await position(), filePosition);
-      await button("Component").click();
+      await button("Compare").click();
     }
     if (id === "dashboard" || id === "badges") {
       const selector = id === "dashboard" ? ".growth" : '[data-slot="badge"]';
@@ -292,19 +296,6 @@ async function check(browser, url) {
       await file.locator(".bone-line").first().waitFor();
       assert.match(await file.locator(".bone-line").first().textContent(), /data-bone-width="75%"/);
       assert.equal(await file.locator("code").textContent(), component);
-      // Exercise the real copy button without writing to the system clipboard.
-      await page.evaluate(() => {
-        Object.defineProperty(navigator, "clipboard", {
-          configurable: true,
-          value: {
-            writeText: async (text) => {
-              window.copiedCode = text;
-            },
-          },
-        });
-      });
-      await button("Copy code").click();
-      assert.equal(await page.evaluate(() => window.copiedCode), component);
       for (const width of [320, 1360]) {
         await page.setViewportSize({ width, height: 860 });
         const { beside, wrapped, fits } = await page.evaluate(() => {
@@ -321,24 +312,14 @@ async function check(browser, url) {
           { beside: width > 320, wrapped: true, fits: true },
         );
       }
-      await button("Wrap lines").click();
-      await checkCodeScroll(file.locator("pre"));
-      await button("Wrap lines").click();
-      await picker(page, "Source file").choose("tailwind.tsx");
-      assert.match(await file.textContent(), /export function FlexSizing/);
-      await picker(page, "Source file").choose("shared.tsx");
-      assert.match(await file.textContent(), /export function fields/);
-      await picker(page, "Source file").choose("examples.css");
-      await file.locator(".shiki").waitFor();
-      assert.match(await file.textContent(), /\.sample/);
-      await button("Component").click();
       await button("Compare").click();
     }
     if (id === "article") {
       assert.equal(await preview.getAttribute("data-bone-reserve"), "true");
+      await button("Code").click();
       await button("Setup").click();
       assert.match(await page.locator(".file code").textContent(), /data-bones data-bone-reserve/);
-      await button("Component").click();
+      await button("Compare").click();
       for (const [device, lines] of [
         ["Tablet", 3],
         ["Mobile", 5],
@@ -476,10 +457,7 @@ async function check(browser, url) {
     assert.equal(dimensions.overflow, false, `Page overflow at ${width}px`);
   }
   const report = page.getByRole("button", { name: /^Layout changes/ });
-  await report.click();
-  await page.locator(".report p").waitFor();
-  await report.click();
-  assert.equal(await report.getAttribute("aria-expanded"), "false");
+  assert.equal(await report.count(), 0);
   await button("Mobile").click();
   assert.equal(await preview.evaluate((el) => el.offsetWidth), 375);
   await button("Custom").click();
@@ -490,7 +468,7 @@ async function check(browser, url) {
   const loadedLabel = page.locator(".pane-title").first().getByText("Loaded", { exact: true });
   const reference = await loadedLabel.boundingBox();
   assert.ok(reference);
-  await button("Preview").click();
+  await button("Code").click();
   assert.equal(await page.locator(".sample").count(), 1);
   assert.equal(await report.count(), 0);
   assert.deepEqual(
@@ -519,16 +497,15 @@ async function check(browser, url) {
   await page.emulateMedia({ reducedMotion: "reduce" });
   assert.equal(await animation(), "none");
   await button("Toggle Theme").click();
-  await button("Expand code").click();
-  const dialog = page.getByRole("dialog", { name: "Dashboard source" });
-  await dialog.locator(".shiki").waitFor();
+  const source = page.locator(".source-panel");
+  await source.locator(".shiki").waitFor();
   assert.equal(
-    await dialog.locator(".file").evaluate((el) => getComputedStyle(el).animationName),
+    await source.locator(".file").evaluate((el) => getComputedStyle(el).animationName),
     "none",
   );
-  assert.match(await dialog.locator(".file").textContent(), /function Dashboard/);
+  assert.match(await source.locator(".file").textContent(), /function Dashboard/);
   assert.ok(
-    await dialog
+    await source
       .locator(".file .line")
       .first()
       .evaluate(
@@ -538,15 +515,6 @@ async function check(browser, url) {
       ),
     "Code clears the line numbers",
   );
-  await picker(page, "Source file", dialog).choose("shared.tsx");
-  assert.match(await dialog.locator(".file").textContent(), /export function fields/);
-  await dialog.getByRole("combobox", { name: "Source file" }).press("Enter");
-  await page.getByRole("listbox").waitFor();
-  await page.keyboard.press("Escape");
-  await page.getByRole("listbox").waitFor({ state: "hidden" });
-  assert.ok(await dialog.isVisible());
-  await page.keyboard.press("Escape");
-  await dialog.waitFor({ state: "hidden" });
   assert.equal(await state.value(), "Loading");
   await button("Play demo").click();
   await button("Stop").click();
@@ -605,7 +573,10 @@ async function check(browser, url) {
   assert.equal(await gallery.locator('.sample[aria-busy="false"]').count(), 8);
   await gallery.getByRole("link", { name: "Team members" }).click();
   await page.getByRole("heading", { name: "Team members" }).waitFor();
+  await button("Code").click();
   assert.match(await page.locator(".file code").textContent(), /function TeamMembers/);
+  await button("Setup").click();
+  assert.match(await page.locator(".file code").textContent(), /<TeamMembers state=\{state\}/);
   await page.goBack();
   await gallery.waitFor();
   assert.equal(await category.value(), "shadcn/ui");

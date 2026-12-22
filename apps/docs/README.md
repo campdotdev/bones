@@ -11,11 +11,8 @@ Open **Gallery** in the sidebar. Choose a category such as **shadcn/ui** or **Ed
 1. Select an example or press `/` to search. Copy the page URL to share an example.
 2. In **Compare**, use the **Loading** menu to change the right pane. **Refreshing** keeps the previous values visible. Select **Play demo** to watch the example load in stages. Select **Stop** to inspect the current stage or **Replay** to repeat a completed demo.
 3. Select a device width or use the ruler to set a custom width.
-4. In **Compare**, expand **Layout changes** to compare each named element’s position and size relative to its pane. The report measures two rendered states. It cannot detect intermediate movement or calculate cumulative layout shift.
-5. Select **Preview** to see the example without the loaded reference. Select **Code** to see the component source beside the preview. On narrow screens, **Code** puts the source first. Highlighted lines show Bones attributes, CSS variables, `bone:` utilities, and `aria-busy`.
-6. Select **Setup** to see the CSS import and the loading region around the component. Open **Files** for the full example file, shared helpers, and styles. **Copy code** copies the selected source without line numbers.
-
-The `data-check` attributes identify elements for the layout report. Bones ignores them.
+4. Select **Code** to see the live example beside its source. On narrow screens, the source appears first. Long lines wrap automatically.
+5. **Component** shows the example function. **Setup** shows the CSS import and the loading region around the component. Highlighted lines show Bones attributes, CSS variables, `bone:` utilities, and `aria-busy`.
 
 Use **All integrations** to filter by how much markup an example needs. **Unsupported** examples deliberately include a case the stylesheet cannot infer. Try **Unmarked slots** to compare two versions of a shadcn card.
 
@@ -23,15 +20,15 @@ Use **All integrations** to filter by how much markup an example needs. **Unsupp
 
 Open **Social feed** at **Tablet** width. The caption uses `data-bone-lines="2"` and shrinks to one line when its text arrives. In **Typography**, the paragraph adds `data-bone-reserve` to keep its space.
 
-Open **Article** and switch between **Tablet** and **Mobile**. Here, the whole region uses `data-bone-reserve`. The headline keeps two lines of space. Below 390px, a container query changes the paragraph minimum from three lines to five. Check **Layout changes** to see whether the headline or the next paragraph moved.
+Open **Article** and switch between **Tablet** and **Mobile**. Here, the whole region uses `data-bone-reserve`. The headline keeps two lines of space. Below 390px, a container query changes the paragraph minimum from three lines to five. In **Compare**, check where the second paragraph starts in each pane.
 
-Open **Typography** to inspect a percentage width and a custom bar radius. Browsers without typed `attr()` use the default width and radius. In **Dashboard**, **Profile**, and the **Tailwind** examples, the components use `data-bone-width`. Open **Files** and choose **examples.css** to see the CSS variable fallbacks for browsers without typed `attr()`.
+Open **Typography** to inspect a percentage width and a custom bar radius. Browsers without typed `attr()` use the default width and radius. **Dashboard**, **Profile**, and the **Tailwind** examples use `data-bone-width` with [CSS variable fallbacks](app/playground/examples.css).
 
 Open **Flex and grid** and set a custom width of 240px. The first row pairs a two-line field with a badge that sizes itself around a percentage bar. The labels below can still wrap onto a different row when the text arrives.
 
 In **Tailwind**, open **Flex sizing** at 240px. Compare the equal columns in `flex-1` with the labels in `flex-auto`. In the mixed row, `min-w-8` keeps the count visible. Try **Truncation** at the same width to see how `min-w-0` lets the filename shrink. Widen **Width limits** to see where the second bar stops growing. In **Responsive grid**, drag the ruler past 360px and 640px to change the column count.
 
-Open **Type and spacing** to inspect a padded field that reserves two lines. In **Media**, each photo keeps its own busy state until it decodes. Open **Files** and choose **shared.tsx** to inspect the image handling.
+Open **Type and spacing** to inspect a padded field that reserves two lines. In **Media**, each photo keeps its own busy state until it decodes. See [the shared photo helper](examples/shared.tsx) for the image handling.
 
 ## Run the checks
 

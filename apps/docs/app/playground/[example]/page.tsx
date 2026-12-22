@@ -21,15 +21,14 @@ export default async function Page({ params }: Props) {
   const item = catalog.find((item) => item.id === example);
   if (!item) notFound();
 
-  return (
-    <Playground
-      key={item.id}
-      id={item.id}
-      sources={{
-        file: readFileSync(`examples/${item.file}.tsx`, "utf8"),
-        shared: readFileSync("examples/shared.tsx", "utf8"),
-        css: readFileSync("app/playground/examples.css", "utf8"),
-      }}
-    />
-  );
+  const file = readFileSync(`examples/${item.file}.tsx`, "utf8");
+  const start = file.indexOf(`export function ${item.component}(`);
+  const end = file.indexOf("\n}", start);
+  if (start < 0 || end < 0) throw new Error(`Missing example source for ${item.component}`);
+
+  // Keep the layout test markers out of the snippet.
+  const component = file
+    .slice(start, end + 2)
+    .replace(/\s+data-check=(?:"[^"]*"|\{.*?\}(?=[\s>]))/g, "");
+  return <Playground key={item.id} id={item.id} component={component} />;
 }

@@ -1,13 +1,11 @@
 import { Select } from "@/components/ui/select";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { examples } from "@/examples";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, ScanLine, Inbox, CircleAlert } from "lucide-react";
+import { Inbox, CircleAlert } from "lucide-react";
 import { type State, states } from "@/examples/shared";
 import type { Example } from "@/lib/catalog";
-import { measure, observe } from "@/lib/measure";
 
-export type View = "Compare" | "Preview" | "Code";
+export type View = "Compare" | "Code";
 export type Motion = "Shimmer" | "Pulse" | "Static";
 
 export function Sample({
@@ -76,22 +74,15 @@ export function Preview({
   retry: () => void;
   tint: string;
 }) {
-  const left = useRef<HTMLDivElement>(null);
-  const right = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState(0);
-  const [report, setReport] = useState<ReturnType<typeof measure>>([]);
   useEffect(() => {
-    const current = right.current!;
+    const current = frame.current!;
     const resize = new ResizeObserver(() => setSize(current.offsetWidth));
     resize.observe(current);
-    const stop = left.current && observe(current, left.current, setReport);
-    return () => {
-      resize.disconnect();
-      stop?.();
-    };
-  }, [view, example]);
+    return () => resize.disconnect();
+  }, []);
 
-  const changed = report.filter((row) => row.delta);
   const compare = view === "Compare";
   const style = {
     "--bone-animation": motion === "Static" ? "none" : `bone-${motion.toLowerCase()}`,
@@ -101,63 +92,36 @@ export function Preview({
     "--frame-size": width ? `${width}px` : "100%",
   };
   return (
-    <>
-      <div className="stage" style={style} data-view={view}>
-        <div className="panes">
-          {compare && (
-            <div className="pane">
-              <div className="pane-title">
-                <div className="state-label">
-                  <i className="status-dot" data-state="Loaded" />
-                  <span>Loaded</span>
-                </div>
-                <small>{size} px</small>
-              </div>
-              <div className="viewport">
-                <div ref={left} className="frame">
-                  <Sample example={example} state="Loaded" retry={retry} />
-                </div>
-              </div>
-            </div>
-          )}
+    <div className="stage" style={style} data-view={view}>
+      <div className="panes">
+        {compare && (
           <div className="pane">
             <div className="pane-title">
-              <StateControl state={state} change={change} />
+              <div className="state-label">
+                <i className="status-dot" data-state="Loaded" />
+                <span>Loaded</span>
+              </div>
               <small>{size} px</small>
             </div>
             <div className="viewport">
-              <div ref={right} className="frame">
-                <Sample example={example} state={state} retry={retry} />
+              <div className="frame">
+                <Sample example={example} state="Loaded" retry={retry} />
               </div>
+            </div>
+          </div>
+        )}
+        <div className="pane">
+          <div className="pane-title">
+            <StateControl state={state} change={change} />
+            <small>{size} px</small>
+          </div>
+          <div className="viewport">
+            <div ref={frame} className="frame">
+              <Sample example={example} state={state} retry={retry} />
             </div>
           </div>
         </div>
       </div>
-      {compare && (
-        <Collapsible className="report">
-          <CollapsibleTrigger>
-            <ScanLine size={16} />
-            Layout changes{" "}
-            <span className="muted">
-              {changed.length} of {report.length} landmarks
-            </span>
-            <ChevronDown size={16} />
-          </CollapsibleTrigger>
-          <CollapsibleContent>
-            <p>
-              Position and size differences from {state.toLowerCase()} to loaded, rounded to the
-              nearest pixel. These measurements describe the two previews. They do not measure
-              cumulative layout shift over time.
-            </p>
-            {report.map(({ label, delta }) => (
-              <div className="between" key={label}>
-                <span>{label}</span>
-                <code>{delta || "Stable"}</code>
-              </div>
-            ))}
-          </CollapsibleContent>
-        </Collapsible>
-      )}
-    </>
+    </div>
   );
 }

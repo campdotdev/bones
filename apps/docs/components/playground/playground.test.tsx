@@ -2,7 +2,6 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 import { Photo, Portrait, people } from "@/examples/shared";
 import { catalog, groups } from "@/lib/catalog";
-import { measure } from "@/lib/measure";
 import { Sample } from "./preview";
 
 afterEach(() => {
@@ -127,24 +126,4 @@ test("the chart and sales rows reuse their geometry across partial and loaded st
   expect(screen.getByText("$92,658")).toBeDefined();
   fireEvent.click(screen.getByText("View all"));
   expect(container.querySelectorAll(".sale")).toHaveLength(4);
-});
-
-test("layout measurements discount pane offsets and identify moved and missing elements", () => {
-  function pane(left: number, top: number, height: number, label: string) {
-    const root = document.createElement("div");
-    root.getBoundingClientRect = () => new DOMRect(left, top, 400, height);
-    for (const name of ["Heading", label]) {
-      const field = document.createElement("div");
-      field.dataset.check = name;
-      field.getBoundingClientRect = () => new DOMRect(left + 10, top + height - 20, 100, 20);
-      root.append(field);
-    }
-    return root;
-  }
-  expect(measure(pane(600, 10, 80, "Before"), pane(10, 500, 100, "After"))).toEqual([
-    { label: "Example", delta: "height +20px" },
-    { label: "Heading", delta: "y +20px" },
-    { label: "Before", delta: "Removed" },
-    { label: "After", delta: "Added" },
-  ]);
 });
