@@ -51,7 +51,7 @@
   .segment,
   .segment button,
   .pane-title,
-  .state-control,
+  .state-label,
   .animation-picker,
   .report [data-slot="collapsible-trigger"],
   .level,
@@ -225,7 +225,7 @@
     color: var(--active);
   }
   .animation-picker,
-  .state-control {
+  .state-label {
     gap: 7px;
     padding: 5px 8px;
     border-radius: 6px;
@@ -236,7 +236,7 @@
     color: var(--subtle);
   }
   .animation-picker svg:last-of-type,
-  .state-control svg {
+  .state-label svg {
     width: 14px;
     color: var(--subtle);
   }
@@ -294,15 +294,15 @@
     height: 30px;
     margin-bottom: 13px;
   }
-  .pane-title .row {
-    gap: 8px;
-  }
   .pane-title small {
     color: var(--subtle);
     font-size: 11px;
     font-family: var(--font-mono);
   }
-  .state-control {
+  .pane-title .state-label {
+    line-height: inherit;
+  }
+  .state-label {
     margin-left: -8px;
   }
   .viewport {

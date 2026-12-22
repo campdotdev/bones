@@ -47,7 +47,7 @@ export function StateControl({
 }) {
   return (
     <Select
-      className="state-control"
+      className="state-label"
       label={label}
       value={state}
       options={states}
@@ -107,9 +107,9 @@ export function Preview({
           {compare && (
             <div className="pane">
               <div className="pane-title">
-                <div className="row">
+                <div className="state-label">
                   <i className="status-dot" data-state="Loaded" />
-                  Loaded
+                  <span>Loaded</span>
                 </div>
                 <small>{size} px</small>
               </div>

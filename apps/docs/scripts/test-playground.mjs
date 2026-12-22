@@ -458,9 +458,19 @@ async function check(browser, url) {
   await page.getByRole("slider").fill("315");
   assert.equal(await preview.evaluate((el) => el.offsetWidth), 315);
   await button("Responsive").click();
+  await state.choose("Loaded");
+  const loadedLabel = page.locator(".pane-title").first().getByText("Loaded", { exact: true });
+  const reference = await loadedLabel.boundingBox();
+  assert.ok(reference);
   await button("Preview").click();
   assert.equal(await page.locator(".sample").count(), 1);
   assert.equal(await report.count(), 0);
+  assert.deepEqual(
+    await loadedLabel.boundingBox(),
+    reference,
+    "Loaded stays in place across views",
+  );
+  await state.choose("Loading");
   const animation = () =>
     preview.locator(".plot").evaluate((el) => getComputedStyle(el).animationName);
   await button("Playground settings").click();
