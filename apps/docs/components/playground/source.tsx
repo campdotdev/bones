@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Check, CodeXml, Copy, Maximize2, WrapText, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,14 +14,19 @@ import type { Example } from "@/lib/catalog";
 export type Sources = Record<"file" | "shared" | "css", string>;
 type Tab = "component" | "setup" | "file" | "shared" | "css";
 
-function Code({ source, css }: { source: string; css: boolean }) {
-  const [html, setHtml] = useState("");
+function Code({ source, tab }: { source: string; tab: Tab }) {
+  const file = useRef<HTMLDivElement>(null);
+  const positions = useRef<Partial<Record<Tab, ScrollToOptions>>>({});
+  const [highlighted, setHighlighted] = useState<Partial<Record<Tab, string>>>({});
+  const html = highlighted[tab];
+
   useEffect(() => {
+    if (html) return;
     let current = true;
     import("@/lib/highlight")
-      .then(({ highlight }) => highlight(source, css ? "css" : "tsx"))
+      .then(({ highlight }) => highlight(source, tab === "css" ? "css" : "tsx"))
       .then((markup) => {
-        if (current) setHtml(markup);
+        if (current) setHighlighted((prev) => ({ ...prev, [tab]: markup }));
       })
       .catch(() => {
         // The plain source remains readable if the syntax highlighter fails to load.
@@ -29,11 +34,24 @@ function Code({ source, css }: { source: string; css: boolean }) {
     return () => {
       current = false;
     };
-  }, [source, css]);
+  }, [source, tab, html]);
+
+  // Highlighting replaces the plain pre, so restore its position before either version paints.
+  useLayoutEffect(() => {
+    const pre = file.current!.querySelector("pre")!;
+    const position = positions.current[tab];
+    if (position) pre.scrollTo(position);
+    function remember() {
+      positions.current[tab] = { top: pre.scrollTop, left: pre.scrollLeft };
+    }
+    pre.addEventListener("scroll", remember);
+    return () => pre.removeEventListener("scroll", remember);
+  }, [tab, html]);
+
   return html ? (
-    <div className="file" dangerouslySetInnerHTML={{ __html: html }} />
+    <div key={tab} ref={file} className="file" dangerouslySetInnerHTML={{ __html: html }} />
   ) : (
-    <div className="file">
+    <div key={tab} ref={file} className="file">
       <pre tabIndex={0}>
         <code>{source}</code>
       </pre>
@@ -144,7 +162,7 @@ export function Source({ example, sources }: { example: Example; sources: Source
             )}
           </div>
         </div>
-        <Code key={tab} source={source} css={tab === "css"} />
+        <Code source={source} tab={tab} />
       </div>
     );
   }

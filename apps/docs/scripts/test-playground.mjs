@@ -185,6 +185,34 @@ async function check(browser, url) {
     assert(paint.count > 0, `No bars or blocks in ${title}`);
     assert.equal(paint.controls, 0, title);
     if (tailwind[id]) await checkTailwind(page, id, tailwind[id]);
+    if (id === "storefront") {
+      // At the bottom of the page a shorter snippet used to move the tabs under the pointer.
+      const code = page.locator(".file pre.shiki");
+      const position = () =>
+        code.evaluate((pre) => ({
+          page: window.scrollY,
+          top: pre.getBoundingClientRect().top,
+          height: pre.clientHeight,
+          scroll: pre.scrollTop,
+        }));
+      await code.evaluate((pre) => {
+        window.scrollTo(0, document.documentElement.scrollHeight);
+        pre.scrollTop = 120;
+      });
+      const componentPosition = await position();
+      assert.ok(componentPosition.scroll > 0);
+      await button("Setup").click();
+      assert.deepEqual(await position(), { ...componentPosition, scroll: 0 });
+      await picker(page, "Source file").choose("shared.tsx");
+      await code.evaluate((pre) => (pre.scrollTop = 300));
+      const filePosition = await position();
+      assert.equal(filePosition.scroll, 300);
+      await button("Component").click();
+      assert.deepEqual(await position(), componentPosition);
+      await picker(page, "Source file").choose("shared.tsx");
+      assert.deepEqual(await position(), filePosition);
+      await button("Component").click();
+    }
     if (id === "dashboard" || id === "badges") {
       const selector = id === "dashboard" ? ".growth" : '[data-slot="badge"]';
       const [loaded, loading] = await page.locator(".sample").evaluateAll(
@@ -494,6 +522,10 @@ async function check(browser, url) {
   await button("Expand code").click();
   const dialog = page.getByRole("dialog", { name: "Dashboard source" });
   await dialog.locator(".shiki").waitFor();
+  assert.equal(
+    await dialog.locator(".file").evaluate((el) => getComputedStyle(el).animationName),
+    "none",
+  );
   assert.match(await dialog.locator(".file").textContent(), /function Dashboard/);
   assert.ok(
     await dialog

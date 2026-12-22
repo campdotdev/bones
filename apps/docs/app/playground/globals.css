@@ -391,6 +391,9 @@
   }
   .source {
     --code-height: min(55dvh, 520px);
+    /* Keep the code row in place even while React swaps out the snippet. */
+    display: grid;
+    grid-template: auto var(--code-height) / minmax(0, 1fr);
     background: var(--soft);
   }
   :scope.source-dialog .source {
@@ -456,8 +459,13 @@
   .file {
     padding: var(--code-scroll-inset);
   }
+  @media (prefers-reduced-motion: no-preference) {
+    .file {
+      animation: code-fade-in 120ms ease-out;
+    }
+  }
   .file pre {
-    max-height: calc(var(--code-height) - 2 * var(--code-scroll-inset));
+    height: 100%;
     overflow: auto;
     padding: calc(16px - var(--code-scroll-inset)) 0;
     font-family: var(--font-mono);
@@ -626,6 +634,12 @@
     .heading > div > .row {
       flex-wrap: wrap;
     }
+  }
+}
+
+@keyframes code-fade-in {
+  from {
+    opacity: 0;
   }
 }
 
