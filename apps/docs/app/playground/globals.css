@@ -547,9 +547,6 @@
     .file-tabs {
       gap: 12px;
     }
-    .file-tabs button[aria-pressed] svg {
-      display: none;
-    }
     .files {
       padding: 0 6px 0 12px;
     }

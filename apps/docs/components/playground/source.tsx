@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Check, CodeXml, Copy, Maximize2, WrapText, X } from "lucide-react";
+import { Check, Copy, Maximize2, WrapText, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -98,7 +98,6 @@ export function Source({ example, sources }: { example: Example; sources: Source
         <div className="between files">
           <div className="row file-tabs" role="group" aria-label="Example code">
             <button aria-pressed={tab === "component"} onClick={() => select("component")}>
-              <CodeXml />
               Component
             </button>
             <button aria-pressed={tab === "setup"} onClick={() => select("setup")}>
