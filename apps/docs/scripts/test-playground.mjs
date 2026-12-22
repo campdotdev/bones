@@ -464,12 +464,12 @@ async function check(browser, url) {
   const animation = () =>
     preview.locator(".plot").evaluate((el) => getComputedStyle(el).animationName);
   await button("Playground settings").click();
-  const duration = picker(page, "Replay duration");
+  const duration = picker(page, "Demo duration");
   await duration.choose("1 second");
   assert.equal(await duration.value(), "1 second");
   await button("Reset").click();
   assert.equal(await duration.value(), "2.4 seconds");
-  await page.getByRole("combobox", { name: "Replay duration" }).click();
+  await page.getByRole("combobox", { name: "Demo duration" }).click();
   await page.getByRole("listbox").waitFor();
   await page.keyboard.press("Escape");
   await page.getByRole("listbox").waitFor({ state: "hidden" });
@@ -505,12 +505,20 @@ async function check(browser, url) {
   assert.ok(await dialog.isVisible());
   await page.keyboard.press("Escape");
   await dialog.waitFor({ state: "hidden" });
+  assert.equal(await state.value(), "Loading");
+  await button("Play demo").click();
+  await button("Stop").click();
+  await button("Play demo").click();
+  await button("Replay").waitFor();
+  assert.equal(await state.value(), "Loaded");
   await button("Replay").click();
-  await page.waitForFunction(
-    () =>
-      document.querySelector('[aria-label="Loading state"] [data-slot="select-value"]')
-        .textContent === "Loaded",
-  );
+  await button("Stop").waitFor();
+  assert.equal(await state.value(), "Loading");
+  await button("Stop").click();
+  assert.ok(await button("Replay").isVisible());
+  await page.locator('#nd-sidebar a[href="/playground/storefront"]').click();
+  await button("Play demo").waitFor();
+  assert.equal(await state.value(), "Loading");
   await page.keyboard.press("/");
   await page.waitForSelector('input[aria-label="Search examples"]:focus');
   await page.getByLabel("Search examples").fill("RTL");

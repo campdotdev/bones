@@ -23,6 +23,7 @@ export default async function Page({ params }: Props) {
 
   return (
     <Playground
+      key={item.id}
       id={item.id}
       sources={{
         file: readFileSync(`examples/${item.file}.tsx`, "utf8"),

@@ -17,7 +17,7 @@ import {
   SlidersHorizontal,
   Waves,
   Play,
-  Pause,
+  Square,
 } from "lucide-react";
 import { catalog, levels } from "@/lib/catalog";
 import type { State } from "@/examples/shared";
@@ -89,7 +89,8 @@ export function Playground({ id, sources }: { id: string; sources: Sources }) {
     setDuration,
   } = usePlayground();
   const [state, setState] = useState<State>("Loading");
-  const [playing, play] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [hasCompleted, setHasCompleted] = useState(false);
   const [options, setOptions] = useState(false);
 
   useEffect(() => {
@@ -107,7 +108,8 @@ export function Playground({ id, sources }: { id: string; sources: Sources }) {
     const middle = setTimeout(() => setState("Partial"), duration / 2);
     const end = setTimeout(() => {
       setState("Loaded");
-      play(false);
+      setHasCompleted(true);
+      setPlaying(false);
     }, duration);
     return () => {
       clearTimeout(middle);
@@ -115,9 +117,9 @@ export function Playground({ id, sources }: { id: string; sources: Sources }) {
     };
   }, [playing, duration]);
 
-  function replay() {
+  function playDemo() {
     setState("Loading");
-    play(true);
+    setPlaying(true);
   }
 
   return (
@@ -144,18 +146,23 @@ export function Playground({ id, sources }: { id: string; sources: Sources }) {
           </DocsDescription>
         </div>
         <Button
-          className="min-w-[91px] rounded-lg text-[13px] shadow-sm"
-          onClick={() => (playing ? play(false) : replay())}
+          className="min-w-28 rounded-lg text-[13px] shadow-sm"
+          onClick={() => (playing ? setPlaying(false) : playDemo())}
         >
           {playing ? (
             <>
-              <Pause />
+              <Square fill="currentColor" />
               Stop
+            </>
+          ) : hasCompleted ? (
+            <>
+              <RotateCw />
+              Replay
             </>
           ) : (
             <>
               <Play fill="currentColor" />
-              Replay
+              Play demo
             </>
           )}
         </Button>
@@ -246,10 +253,10 @@ export function Playground({ id, sources }: { id: string; sources: Sources }) {
               />
             </label>
             <div className="row">
-              Replay
+              Demo duration
               <Select
                 className="rounded-md border bg-background px-2 py-1"
-                label="Replay duration"
+                label="Demo duration"
                 value={duration}
                 options={[1000, 2400, 5000]}
                 format={(ms) => (ms === 1000 ? "1 second" : ms / 1000 + " seconds")}
@@ -270,18 +277,18 @@ export function Playground({ id, sources }: { id: string; sources: Sources }) {
             </Button>
           </div>
         )}
-        <div key={example.id} className="workarea" data-split={view === "Code"}>
+        <div className="workarea" data-split={view === "Code"}>
           <Preview
             example={example}
             state={state}
             change={(s) => {
-              play(false);
+              setPlaying(false);
               setState(s);
             }}
             width={device === -1 ? custom : device}
             view={view}
             motion={motion}
-            retry={replay}
+            retry={playDemo}
             tint={tint}
           />
           <Source example={example} sources={sources} />

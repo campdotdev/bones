@@ -9,7 +9,7 @@ Open **Gallery** in the sidebar. Choose a category such as **shadcn/ui** or **Ed
 ## Inspect an example
 
 1. Select an example or press `/` to search. Copy the page URL to share an example.
-2. In **Compare**, use the **Loading** menu to change the right pane. **Replay** runs through loading, partial data, and completion using local fixtures. **Refreshing** keeps the previous values visible.
+2. In **Compare**, use the **Loading** menu to change the right pane. **Refreshing** keeps the previous values visible. Select **Play demo** to watch the example load in stages. Select **Stop** to inspect the current stage or **Replay** to repeat a completed demo.
 3. Select a device width or use the ruler to set a custom width.
 4. In **Compare**, expand **Layout changes** to compare each named element’s position and size relative to its pane. The report measures two rendered states. It cannot detect intermediate movement or calculate cumulative layout shift.
 5. Select **Preview** to see the example without the loaded reference. Select **Code** to see the component source beside the preview. On narrow screens, **Code** puts the source first. Highlighted lines show Bones attributes, CSS variables, `bone:` utilities, and `aria-busy`.
