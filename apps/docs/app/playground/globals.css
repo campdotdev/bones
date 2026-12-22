@@ -10,7 +10,6 @@
   --subtle: var(--color-fd-muted-foreground);
   --icon: var(--subtle);
   --active: var(--color-fd-primary);
-  --wash: color-mix(in srgb, var(--active) 10%, transparent);
   --bar: var(--fd-docs-row-2);
   color: var(--ink);
   font-size: 0.875rem;
@@ -49,7 +48,7 @@
   .icon,
   .toolbar,
   .segment,
-  .segment button,
+  :is(.segment, .file-tabs) button,
   .pane-title,
   .state-label,
   .animation-picker,
@@ -82,12 +81,6 @@
     flex: none;
     border-radius: 7px;
     color: var(--subtle);
-  }
-  .icon:hover,
-  .icon[aria-pressed="true"],
-  .icon[aria-expanded="true"] {
-    color: var(--ink);
-    background: var(--soft);
   }
   .gallery-tools {
     position: sticky;
@@ -126,7 +119,7 @@
   }
   .gallery-item h2 a:hover {
     color: var(--active);
-    background: var(--wash);
+    background: var(--primary-wash);
   }
   .gallery-item .stage {
     padding: clamp(12px, 1.6vw, 22px);
@@ -196,7 +189,7 @@
     border-radius: 9px;
     gap: 2px;
   }
-  .segment button {
+  :is(.segment, .file-tabs) button {
     gap: 7px;
     justify-content: center;
     font-size: 13px;
@@ -206,22 +199,25 @@
     color: var(--subtle);
     border-radius: 6px;
   }
-  .segment button[aria-pressed="true"] {
-    background: var(--paper);
-    color: var(--active);
-    box-shadow: 0 1px 3px #15153b18;
+  @media (hover: hover) and (pointer: fine) {
+    :is(.segment, .file-tabs) button:hover,
+    .icon:hover {
+      color: var(--ink);
+      background: var(--soft);
+    }
+    .sample button[aria-pressed="false"]:hover {
+      background: color-mix(in srgb, var(--selected-background) 50%, transparent);
+    }
   }
-  .segment button:hover {
-    color: var(--ink);
+  :scope button[aria-pressed="true"],
+  .icon[aria-expanded="true"] {
+    background: var(--selected-background);
+    color: var(--color-fd-accent-foreground);
   }
   .devices {
     gap: 2px;
     border-right: 1px solid var(--line);
     padding-right: 12px;
-  }
-  .devices .icon[aria-pressed="true"] {
-    background: var(--wash);
-    color: var(--active);
   }
   .animation-picker,
   .state-label {
@@ -356,24 +352,9 @@
     background: var(--soft);
   }
   .file-tabs {
-    padding-inline: 18px;
+    padding: 9px;
     border-bottom: 1px solid var(--line);
-    gap: 18px;
-  }
-  .file-tabs button {
-    height: 48px;
-    color: var(--subtle);
-    font-size: 13px;
-    font-weight: 520;
-    border-bottom: 2px solid transparent;
-    padding-top: 2px;
-  }
-  .file-tabs button:hover {
-    color: var(--ink);
-  }
-  .file-tabs button[aria-pressed="true"] {
-    color: var(--active);
-    border-color: currentColor;
+    gap: 2px;
   }
   .file {
     padding: var(--code-scroll-inset);
@@ -432,7 +413,7 @@
     color: var(--icon);
   }
   .file .bone-line {
-    background: color-mix(in srgb, var(--wash) 62%, transparent);
+    background: color-mix(in srgb, var(--primary-wash) 62%, transparent);
     box-shadow: inset 2px 0 var(--active);
   }
   .file :is(.line, pre:not(.shiki)) {
@@ -454,10 +435,6 @@
     }
   }
   @container (width < 455px) {
-    .file-tabs {
-      padding-inline: 12px;
-      gap: 12px;
-    }
     .file pre {
       font-size: 12px;
     }

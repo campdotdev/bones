@@ -111,7 +111,11 @@ async function examplePalette(page, action, card) {
     });
   for (const theme of ["dark", "light"]) {
     await page.locator("html." + theme).waitFor();
-    const primary = (await colors(activeLink)).color;
+    const { color: primary, backgroundColor } = await colors(activeLink);
+    if (theme === "light") {
+      const themeIcon = page.getByRole("button", { name: "Toggle Theme" }).locator(".bg-fd-accent");
+      assert.equal(backgroundColor, (await colors(themeIcon)).backgroundColor);
+    }
     const mono = theme === "dark" ? "rgb(245, 245, 245)" : "rgb(34, 34, 37)";
     assert.equal(primary, mono, theme + " sidebar uses Mono");
     const button = await colors(action);
@@ -133,6 +137,8 @@ async function check(browser, url) {
   );
   await page.evaluate(() => document.fonts.ready);
   const button = (name) => page.getByRole("button", { name, exact: true });
+  const background = (item) => item.evaluate((el) => getComputedStyle(el).backgroundColor);
+  const selectedDevice = page.locator('.devices [aria-pressed="true"]');
   const state = picker(page, "Loading state");
   const preview = page.locator(".pane:last-child .sample");
   assert.deepEqual(await page.locator('[aria-label="View"] button').allTextContents(), [
@@ -260,6 +266,9 @@ async function check(browser, url) {
       const avatar = preview.locator('[data-slot="avatar"]');
       for (const theme of ["Light", "Dark"]) {
         if (theme === "Dark") await button("Toggle Theme").click();
+        await page.locator("html." + theme.toLowerCase()).waitFor();
+        const themeIcon = button("Toggle Theme").locator(".bg-fd-accent");
+        assert.equal(await background(selectedDevice), await background(themeIcon));
         const { surface, backing, overlap, height } = await avatar.evaluate((node) => {
           const card = node.closest(".profile");
           const cover = card.querySelector(".photo").getBoundingClientRect();
@@ -573,9 +582,17 @@ async function check(browser, url) {
   assert.equal(await gallery.locator('.sample[aria-busy="false"]').count(), 8);
   await gallery.getByRole("link", { name: "Team members" }).click();
   await page.getByRole("heading", { name: "Team members" }).waitFor();
+  await button("Compare").click();
+  const selected = await background(selectedDevice);
+  assert.notEqual(selected, await background(button("Code")));
+  assert.equal(await background(button("Compare")), selected);
   await button("Code").click();
+  assert.equal(await background(button("Code")), selected);
+  assert.equal(await background(button("Component")), selected);
   assert.match(await page.locator(".file code").textContent(), /function TeamMembers/);
   await button("Setup").click();
+  assert.equal(await background(button("Setup")), selected);
+  assert.notEqual(await background(button("Component")), selected);
   assert.match(await page.locator(".file code").textContent(), /<TeamMembers state=\{state\}/);
   await page.goBack();
   await gallery.waitFor();

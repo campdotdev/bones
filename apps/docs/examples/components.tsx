@@ -182,7 +182,7 @@ export function Navigation({ state }: Props) {
             key={label}
             size="sm"
             aria-pressed={tab === label}
-            variant={label === tab ? "default" : "outline"}
+            variant="outline"
             onClick={() => setTab(label)}
           >
             {label}

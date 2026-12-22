@@ -25,12 +25,14 @@
 
 .switcher {
   display: flex;
+  gap: 0.125rem;
   padding: 0.125rem;
   border: 1px solid var(--color-fd-border);
   border-radius: 0.625rem;
 }
 
 .switcher button {
+  color: var(--color-fd-muted-foreground);
   min-height: 1.875rem;
   padding-inline: 0.75rem;
   border-radius: 0.4375rem;
@@ -39,16 +41,20 @@
   font-weight: 500;
 }
 
-.switcher button[aria-pressed="true"] {
-  color: var(--color-fd-primary);
-  background: var(--color-fd-background);
-  box-shadow: 0 1px 3px #15153b18;
+@media (hover: hover) and (pointer: fine) {
+  .switcher button:hover {
+    color: var(--color-fd-foreground);
+  }
 }
 
-.switcher button:hover,
+.switcher button[aria-pressed="true"] {
+  color: var(--color-fd-accent-foreground);
+  background: var(--selected-background);
+}
+
 .switcher button:focus-visible {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  outline: 2px solid var(--color-fd-primary);
+  outline-offset: 3px;
 }
 
 .stage {
