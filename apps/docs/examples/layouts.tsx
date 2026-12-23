@@ -19,6 +19,7 @@ const products = [
   ["watch", "Classic watch", "$180"],
   ["camera", "Digital camera", "$849"],
   ["speaker", "Portable speaker", "$135"],
+  ["music-player", "Music player", "$149"],
 ];
 
 export function Storefront({ state }: Props) {
