@@ -29,7 +29,15 @@ const periods = [
   },
 ];
 
-function RevenueChart({ period, ready }: { period: (typeof periods)[number]; ready: boolean }) {
+function RevenueChart({
+  period,
+  ready,
+  ...marker
+}: {
+  period: (typeof periods)[number];
+  ready: boolean;
+  "data-field"?: string;
+}) {
   const fillId = useId();
   const line = period.points
     .map((value, i) => {
@@ -42,7 +50,7 @@ function RevenueChart({ period, ready }: { period: (typeof periods)[number]; rea
     .join(" ");
   return (
     <div data-check="Revenue chart">
-      <div className="plot" data-bone="block">
+      <div className="plot" {...marker} data-bone="block">
         {ready && (
           <svg
             viewBox="0 0 420 150"
@@ -103,10 +111,10 @@ export function Dashboard({ state }: Props) {
           <div key={label}>
             <div className="muted">{label}</div>
             <div className="metric">
-              <span data-bone-width={i ? "4.3ch" : "5.8ch"}>
+              <span data-field="Metric" data-bone-width={i ? "4.3ch" : "5.8ch"}>
                 {partial && (i ? period.orders : period.revenue)}
               </span>
-              <span className="growth" data-bone-width="6ch">
+              <span data-field="Growth" className="growth" data-bone-width="6ch">
                 {partial && (
                   <>
                     <ArrowUpRight size={13} />
@@ -118,7 +126,7 @@ export function Dashboard({ state }: Props) {
           </div>
         ))}
       </div>
-      <RevenueChart period={period} ready={ready} />
+      <RevenueChart data-field="Revenue chart" period={period} ready={ready} />
       <div className="sales" data-check="Recent sales">
         <div className="between">
           <h3>Recent sales</h3>
@@ -129,10 +137,11 @@ export function Dashboard({ state }: Props) {
         {people.slice(0, all ? 4 : 3).map((person, i) => (
           <div className="between sale" data-check={`Sale ${i + 1}`} key={person.id}>
             <Identity
+              data-field="Customer"
               person={ready ? person : undefined}
               detail={ready ? person.email : undefined}
             />
-            <span className="amount" data-bone-width={i ? "6ch" : "7ch"}>
+            <span data-field="Amount" className="amount" data-bone-width={i ? "6ch" : "7ch"}>
               {ready && person.amount}
             </span>
           </div>

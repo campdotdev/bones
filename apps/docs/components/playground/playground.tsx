@@ -24,6 +24,7 @@ import { Slider } from "@/components/ui/slider";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 export { Gallery as PlaygroundGallery } from "./gallery";
 import { Source } from "./source";
+import type { ExampleSource } from "@/lib/example-source";
 import { Timeline, atStep, defaultSteps, type Playback } from "./timeline";
 
 function guideFor(component: string) {
@@ -53,7 +54,7 @@ const widths = [
   ["Custom", Ruler, -1],
 ] as const;
 
-export function Playground({ id, component }: { id: string; component: string }) {
+export function Playground({ id, source }: { id: string; source: ExampleSource }) {
   const example = catalog.find((item) => item.id === id)!;
   const guide = guideFor(example.component);
   const { resolvedTheme } = useTheme();
@@ -237,7 +238,7 @@ export function Playground({ id, component }: { id: string; component: string })
             retry={() => change("Loading", true)}
             tint={tint}
           />
-          {view === "Code" && <Source example={example} component={component} />}
+          {view === "Code" && <Source example={example} source={source} />}
         </div>
       </div>
     </>

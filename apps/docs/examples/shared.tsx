@@ -52,10 +52,12 @@ function usePhoto(id?: string) {
   };
 }
 
-export function Portrait({ person }: { person?: Person }) {
+type Marker = { "data-field"?: string };
+
+export function Portrait({ person, ...marker }: { person?: Person } & Marker) {
   const photo = usePhoto(person?.id);
   return (
-    <Avatar data-bone="block" {...photo.region}>
+    <Avatar {...marker} data-bone="block" {...photo.region}>
       {photo.src && <img alt="" className="size-full object-cover" src={photo.src} />}
       {photo.failed && person && (
         <AvatarFallback>
@@ -69,9 +71,13 @@ export function Portrait({ person }: { person?: Person }) {
   );
 }
 
-export function Identity({ person, detail }: { person?: Person; detail?: string }) {
+export function Identity({
+  person,
+  detail,
+  ...marker
+}: { person?: Person; detail?: string } & Marker) {
   return (
-    <div className="identity">
+    <div className="identity" {...marker}>
       <Portrait person={person} />
       <div className="byline">
         <span data-bone-width="12ch">{person?.name}</span>
@@ -81,10 +87,10 @@ export function Identity({ person, detail }: { person?: Person; detail?: string 
   );
 }
 
-export function Photo({ src, alt }: { src?: string; alt: string }) {
+export function Photo({ src, alt, ...marker }: { src?: string; alt: string } & Marker) {
   const photo = usePhoto(src);
   return (
-    <div className="photo" data-bone="block" {...photo.region}>
+    <div className="photo" {...marker} data-bone="block" {...photo.region}>
       {photo.src && <img src={photo.src} alt={alt} />}
       {photo.failed && <span>{alt} (image unavailable)</span>}
     </div>

@@ -1,13 +1,26 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Example } from "@/lib/catalog";
 
-type Tab = "component" | "setup";
+import type { ExampleSource, Field } from "@/lib/example-source";
+import { useInspector, type Tab } from "./inspector";
 
-function Code({ source, tab }: { source: string; tab: Tab }) {
+function Code({
+  source,
+  fields,
+  tab,
+  setTab,
+}: {
+  source: string;
+  fields: Field[];
+  tab: Tab;
+  setTab: (tab: Tab) => void;
+}) {
   const file = useRef<HTMLDivElement>(null);
   const positions = useRef<Partial<Record<Tab, ScrollToOptions>>>({});
   const [highlighted, setHighlighted] = useState<Partial<Record<Tab, string>>>({});
   const html = highlighted[tab];
+  // Keep Shiki's DOM, including keyboard focus and line markers, across hover updates.
+  const markup = useMemo(() => ({ __html: html ?? "" }), [html]);
 
   useEffect(() => {
     if (html) return;
@@ -37,25 +50,47 @@ function Code({ source, tab }: { source: string; tab: Tab }) {
     return () => pre.removeEventListener("scroll", remember);
   }, [tab, html]);
 
-  return html ? (
-    <div key={tab} ref={file} className="file" dangerouslySetInnerHTML={{ __html: html }} />
-  ) : (
-    <div key={tab} ref={file} className="file">
-      <pre tabIndex={0}>
-        <code>{source}</code>
-      </pre>
-    </div>
+  const active = useInspector(file, fields, tab, setTab, html);
+  return (
+    <>
+      {html ? (
+        <div key={tab} ref={file} className="file" dangerouslySetInnerHTML={markup} />
+      ) : (
+        <div key={tab} ref={file} className="file">
+          <pre tabIndex={0}>
+            <code>{source}</code>
+          </pre>
+        </div>
+      )}
+      <div className="inspection-hint">
+        {tab === "setup" ? (
+          "The loading region stays busy while any request is in progress."
+        ) : active ? (
+          <span>
+            <strong>{active.name}</strong> {active.hint}
+          </span>
+        ) : (
+          "Select a field in the preview or its code to see how it loads."
+        )}
+      </div>
+    </>
   );
 }
 
-export function Source({ example, component }: { example: Example; component: string }) {
+export function Source({
+  example,
+  source: { component, fields },
+}: {
+  example: Example;
+  source: ExampleSource;
+}) {
   const [tab, setTab] = useState<Tab>("component");
   const setup = component.includes("bone:")
     ? '/* In globals.css, include both imports.\n@import "tailwindcss";\n@import "@camp.dev/bones/tailwind";\n*/'
     : 'import "@camp.dev/bones/css";';
   const snippets = {
     component,
-    setup: `${setup}\n\nconst busy = ["Loading", "Partial", "Refreshing"].includes(state);\n\n<div data-bones${example.reserve ? " data-bone-reserve" : ""} aria-busy={busy}>\n  <${example.component} state={state} />\n</div>`,
+    setup: `${setup}\n\nconst busy = ["Loading", "Partial", "Refreshing"].includes(state);\n\n<div data-bones${example.reserve ? " data-bone-reserve" : ""} aria-busy={busy}>\n  <${example.component} state={state}${example.steps ? " step={step}" : ""} />\n</div>`,
   };
 
   return (
@@ -69,7 +104,7 @@ export function Source({ example, component }: { example: Example; component: st
             Setup
           </button>
         </div>
-        <Code source={snippets[tab]} tab={tab} />
+        <Code source={snippets[tab]} fields={fields} tab={tab} setTab={setTab} />
       </div>
     </section>
   );

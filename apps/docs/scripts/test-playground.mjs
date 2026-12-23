@@ -172,12 +172,51 @@ async function check(browser, url) {
     const component = await page.locator(".file code").textContent();
     assert.match(component, /^export function /, title);
     assert.equal(component.match(/export function /g).length, 1, title);
-    assert.doesNotMatch(component, /data-check=/, title);
+    assert.doesNotMatch(component, /data-(?:field|check)=/, title);
     assert.deepEqual(await page.locator(".source-panel button").allTextContents(), [
       "Component",
       "Setup",
     ]);
     assert.equal(await page.locator(".source-panel [role=combobox]").count(), 0);
+    if (id === "stay-details") {
+      const photo = preview.locator(".photo");
+      await page.locator(".file pre.shiki").waitFor();
+      await photo.hover();
+      const line = page.locator(".file .line[data-inspected]").first();
+      assert.match(await line.textContent(), /<Photo/);
+      assert.equal(await line.evaluate((el) => getComputedStyle(el).boxShadow), "none");
+      assert.ok(
+        await photo.evaluate((el) => {
+          const style = getComputedStyle(el);
+          return (
+            style.outlineStyle === "solid" &&
+            parseFloat(style.outlineOffset) <= -parseFloat(style.outlineWidth)
+          );
+        }),
+        "The full outline stays inside the clipped photo",
+      );
+      await photo.click();
+      await page.mouse.move(0, 0);
+      assert.equal(await button("Inspect Cover photo").getAttribute("aria-pressed"), "true");
+      await button("Inspect Nightly rate").press("Enter");
+      assert.equal(
+        await preview.locator("[data-inspected]").getAttribute("data-field"),
+        "Nightly rate",
+      );
+      await page.keyboard.press("Escape");
+      assert.equal(await preview.locator("[data-inspected]").count(), 0);
+      await button("Setup").click();
+      await photo.click();
+      assert.match(await line.textContent(), /<Photo/);
+      await preview.locator('[data-field="Nightly rate"]').click();
+      await page.waitForFunction(() => {
+        const pre = document.querySelector(".file pre");
+        const last = pre.querySelector('[data-field="Nightly rate"][data-end][data-inspected]');
+        return last && last.getBoundingClientRect().bottom <= pre.getBoundingClientRect().bottom;
+      });
+      await page.keyboard.press("Escape");
+      assert.equal(await preview.locator("[data-inspected]").count(), 0);
+    }
     await button("Compare").click();
     // Test actual paint. Empty nodes alone are insufficient evidence that the selector works.
     const paint = await preview.evaluate((root) => {

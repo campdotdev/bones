@@ -425,7 +425,7 @@
     --code-height: min(55dvh, 520px);
     /* Keep the code row in place even while React swaps out the snippet. */
     display: grid;
-    grid-template: auto var(--code-height) / minmax(0, 1fr);
+    grid-template: auto var(--code-height) auto / minmax(0, 1fr);
     background: var(--soft);
   }
   .file-tabs {
@@ -489,9 +489,52 @@
     user-select: none;
     color: var(--icon);
   }
-  .file .bone-line {
+  .file:not(:has([data-inspected])) .bone-line {
     background: color-mix(in srgb, var(--primary-wash) 62%, transparent);
-    box-shadow: inset 2px 0 var(--active);
+    border-radius: 5px;
+  }
+  .inspection-hint {
+    display: flex;
+    align-items: center;
+    min-height: calc(3lh + 20px);
+    border-top: 1px solid var(--line);
+    padding: 9px 16px;
+    color: var(--subtle);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .inspection-hint strong {
+    margin-right: 4px;
+    color: var(--ink);
+  }
+  .workarea[data-split="true"] [data-field] {
+    cursor: pointer;
+  }
+  .sample [data-inspected]:not([data-bone="block"]) {
+    --bone-base: color-mix(in srgb, var(--inspection-color) 35%, var(--paper));
+    background-color: var(--inspection-wash);
+  }
+  .sample [data-inspected][data-bone="block"] {
+    outline: 2px solid var(--inspection-color);
+    outline-offset: -2px;
+  }
+  .file .line:focus-visible {
+    outline-offset: -2px;
+  }
+  .file .line[data-inspected] {
+    background: var(--inspection-wash);
+    border-radius: 0;
+  }
+  .file .line[data-inspected][role="button"] {
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+  }
+  .file .line[data-inspected][data-end] {
+    border-bottom-left-radius: 6px;
+    border-bottom-right-radius: 6px;
+  }
+  .file .line[data-inspected]::before {
+    color: var(--inspection-color);
   }
   .file :is(.line, pre:not(.shiki)) {
     white-space: pre-wrap;

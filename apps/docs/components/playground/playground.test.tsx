@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, describe, expect, test, vi } from "vite-plus/test";
 import { Photo, Portrait, people } from "@/examples/shared";
 import { catalog, groups } from "@/lib/catalog";
+import { readExample } from "@/lib/example-source";
 import { Sample } from "./preview";
 
 afterEach(() => {
@@ -62,6 +63,26 @@ test("every example has one stable link", () => {
 
 for (const example of catalog) {
   describe(example.name, () => {
+    test("connects preview fields to distinct JSX ranges in the displayed source", () => {
+      controlImages();
+      const { component, fields } = readExample(example);
+      const { container } = render(<Sample example={example} state="Loading" retry={() => {}} />);
+      const names = Array.from(container.querySelectorAll("[data-field]"), (el) =>
+        el.getAttribute("data-field"),
+      );
+      expect(component).not.toMatch(/data-(?:check|field)=/);
+      expect(fields.length).toBeGreaterThan(0);
+      expect(new Set(names)).toEqual(new Set(fields.map((field) => field.name)));
+      expect(new Set(fields.map((field) => field.name)).size).toBe(fields.length);
+      let previous = 0;
+      for (const field of fields) {
+        expect(field.start).toBeGreaterThan(previous);
+        const lines = component.split("\n").slice(field.start - 1, field.end);
+        expect(lines[0]).toMatch(/<\w/);
+        expect(lines.at(-1)).toContain(">");
+        previous = field.end;
+      }
+    });
     test("streams values, retains populated content during refresh and clears busy on completion", async () => {
       const requests = controlImages();
       const decode = () =>

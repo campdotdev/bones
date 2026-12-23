@@ -41,6 +41,8 @@
     color-mix(in srgb, var(--color-fd-primary) 7.5%, transparent),
     var(--color-fd-accent)
   );
+  --inspection-color: light-dark(#2659bf, #92baff);
+  --inspection-wash: color-mix(in srgb, var(--inspection-color) 10%, transparent);
   --color-fd-ring: var(--color-fd-primary);
 }
 

@@ -37,9 +37,13 @@ export function Storefront({ state }: Props) {
           const available = ready || (partial && i < 2);
           return (
             <Card key={id} className="product" data-check={`Product ${i + 1}`}>
-              <Photo src={available ? id : undefined} alt={title} />
-              <h3 data-bone-width="13ch">{available && title}</h3>
-              <span data-bone-width="4ch">{available && price}</span>
+              <Photo data-field="Product photo" src={available ? id : undefined} alt={title} />
+              <h3 data-field="Product name" data-bone-width="13ch">
+                {available && title}
+              </h3>
+              <span data-field="Price" data-bone-width="4ch">
+                {available && price}
+              </span>
               <Button
                 size="sm"
                 variant="outline"
@@ -65,14 +69,15 @@ export function Feed({ state }: Props) {
   return (
     <Card className="example-card stack">
       <Identity
+        data-field="Author"
         person={partial ? people[0] : undefined}
         detail={partial ? "Yesterday at 4:38 PM" : undefined}
       />
-      <p data-bone-lines="2">
+      <p data-field="Caption" data-bone-lines="2">
         {partial &&
           "Out of office for a few days. A quiet morning on the lake before the next leg of the trip."}
       </p>
-      <Photo src={ready ? "lake" : undefined} alt="A boat on an alpine lake" />
+      <Photo data-field="Photo" src={ready ? "lake" : undefined} alt="A boat on an alpine lake" />
       <div className="between" data-check="Post actions">
         <Button variant="ghost" size="sm" aria-pressed={liked} onClick={() => setLiked(!liked)}>
           <Heart fill={liked ? "currentColor" : "none"} />
@@ -110,6 +115,7 @@ export function Inbox({ state }: Props) {
           <div key={person.id} data-check={`Message ${i + 1}`}>
             <div className="between">
               <Identity
+                data-field="Sender and subject"
                 person={visible ? person : undefined}
                 detail={visible ? subjects[i] : undefined}
               />
@@ -151,27 +157,39 @@ export function Profile({ state }: Props) {
   const [follow, setFollow] = useState(false);
   return (
     <Card className="example-card stack profile">
-      <Photo src={ready ? "mountains" : undefined} alt="Cabin by the water" />
+      <Photo
+        data-field="Cover photo"
+        src={ready ? "mountains" : undefined}
+        alt="Cabin by the water"
+      />
       <div className="between">
-        <Portrait person={partial ? people[0] : undefined} />
+        <Portrait data-field="Avatar" person={partial ? people[0] : undefined} />
         <Button size="sm" disabled={!partial} onClick={() => setFollow(!follow)}>
           {follow ? "Following" : "Follow"}
         </Button>
       </div>
       <div>
-        <h2>{partial && people[0].name}</h2>
-        <span className="muted">{partial && "@olivia"}</span>
+        <h2 data-field="Name">{partial && people[0].name}</h2>
+        <span data-field="Handle" className="muted">
+          {partial && "@olivia"}
+        </span>
       </div>
-      <p data-bone-lines="2" data-bone-reserve>
+      <p data-field="Biography" data-bone-lines="2" data-bone-reserve>
         {ready &&
           "Designer and photographer based in Lisbon. Keeping a field journal of quiet places."}
       </p>
       <div className="row" data-check="Profile stats">
         <strong>
-          <span data-bone-width="3ch">{ready && "148"}</span> posts
+          <span data-field="Posts" data-bone-width="3ch">
+            {ready && "148"}
+          </span>{" "}
+          posts
         </strong>
         <strong>
-          <span data-bone-width="3ch">{ready && (follow ? "925" : "924")}</span> followers
+          <span data-field="Followers" data-bone-width="3ch">
+            {ready && (follow ? "925" : "924")}
+          </span>{" "}
+          followers
         </strong>
       </div>
     </Card>
@@ -185,6 +203,7 @@ export function Settings({ state }: Props) {
     <Card className="example-card stack">
       <h2>Account settings</h2>
       <Identity
+        data-field="Account"
         person={partial ? people[1] : undefined}
         detail={partial ? "Personal workspace" : undefined}
       />
@@ -199,7 +218,7 @@ export function Settings({ state }: Props) {
         {["Display name", "Email address"].map((label, i) => (
           <label className="stack gap-2" key={label}>
             {label}
-            <div className="input-frame" data-bone="block">
+            <div data-field="Input" className="input-frame" data-bone="block">
               {ready && (
                 <Input
                   type={i ? "email" : "text"}
@@ -234,19 +253,24 @@ export function Article({ state }: Props) {
   return (
     <article className="example-card story stack">
       <div className="muted">Field notes · No. 18</div>
-      <h2 data-bone-lines="2" data-check="Headline">
+      <h2 data-field="Headline" data-bone-lines="2" data-check="Headline">
         {partial && "A slower route through the Alps"}
       </h2>
       <Identity
+        data-field="Author"
         person={partial ? people[2] : undefined}
         detail={partial ? "May 19 · 4 min read" : undefined}
       />
-      <Photo src={ready ? "mountains" : undefined} alt="A mountain lake framed by trees" />
-      <p data-bone-lines="3">
+      <Photo
+        data-field="Cover"
+        src={ready ? "mountains" : undefined}
+        alt="A mountain lake framed by trees"
+      />
+      <p data-field="Introduction" data-bone-lines="3">
         {ready &&
           "There’s a small wooden cabin where the trail meets the lake. We arrived just before sunrise, when the only sound was a pair of boots on the gravel."}
       </p>
-      <p data-bone-lines="3" data-check="Second paragraph">
+      <p data-field="Paragraph" data-bone-lines="3" data-check="Second paragraph">
         {ready &&
           "The longer route takes another hour. It follows the water around the bend, past a stand of pine trees and up to the ridge."}
       </p>
@@ -278,20 +302,24 @@ export function Orders({ state }: Props) {
           {rows.map((person, i) => (
             <TableRow key={person.id} data-check={`Order ${i + 1}`}>
               <TableCell>
-                <span data-bone-width="6ch">
+                <span data-field="Order number" data-bone-width="6ch">
                   {partial && "#" + (1024 + people.indexOf(person))}
                 </span>
               </TableCell>
               <TableCell>
-                <span data-bone-width="12ch">{partial && person.name}</span>
+                <span data-field="Customer" data-bone-width="12ch">
+                  {partial && person.name}
+                </span>
               </TableCell>
               <TableCell>
-                <Badge variant="secondary" data-bone-width="4ch">
+                <Badge data-field="Status" variant="secondary" data-bone-width="4ch">
                   {ready && (person.id === "leo" ? "Pending" : "Paid")}
                 </Badge>
               </TableCell>
               <TableCell className="text-right">
-                <span data-bone-width="6ch">{ready && person.amount}</span>
+                <span data-field="Amount" data-bone-width="6ch">
+                  {ready && person.amount}
+                </span>
               </TableCell>
             </TableRow>
           ))}

@@ -14,7 +14,7 @@ In **Scenarios**, open **Stay details** to see the price arrive before the photo
 2. In **Compare**, select **Play demo** to load the example in stages. Pause, drag the timeline, or select a step to inspect it. Select **Replay** to run the sequence again. On small screens, press and hold **Hold to compare** to see the loaded version.
 3. Select a device width or use the ruler to set a custom width. Use the **Loading** menu to try other states such as **Refreshing**, **Empty**, and **Error**.
 4. Select **Code** to see the live example beside its source. On narrow screens, the source appears first. Long lines wrap automatically.
-5. **Component** shows the example function. **Setup** shows the CSS import and the loading region around the component. Highlighted lines show Bones attributes, CSS variables, `bone:` utilities, and `aria-busy`.
+5. In **Component**, hover over a field to highlight its JSX. Select the field or its code to keep both highlighted. Press Escape to clear the selection. **Setup** shows the CSS import and the loading region around the component.
 
 Under **Edge cases**, open **Unmarked slots** to see why Bones skips unmarked divs. Compare the original shadcn card with a version that sets the title width and description line count.
 

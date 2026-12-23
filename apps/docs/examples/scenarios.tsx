@@ -9,7 +9,11 @@ export function StayDetails({ state, step = 1 }: Props) {
   const hasPrice = ready || (partial && step >= 2);
   return (
     <article className="example-card stay">
-      <Photo src={ready ? "mountains" : undefined} alt="A cabin on Lago di Braies" />
+      <Photo
+        data-field="Cover photo"
+        src={ready ? "mountains" : undefined}
+        alt="A cabin on Lago di Braies"
+      />
       <button
         className="save-stay"
         aria-pressed={saved}
@@ -20,17 +24,24 @@ export function StayDetails({ state, step = 1 }: Props) {
       </button>
       <div className="stay-info">
         <div className="between">
-          <h2 data-bone-width="12ch">{partial && "Lago di Braies"}</h2>
+          <h2 data-field="Name" data-bone-width="12ch">
+            {partial && "Lago di Braies"}
+          </h2>
           <div className="rating">
-            <Star fill="currentColor" /> <span data-bone-width="4ch">{partial && "4.96"}</span>
+            <Star fill="currentColor" />{" "}
+            <span data-field="Rating" data-bone-width="4ch">
+              {partial && "4.96"}
+            </span>
           </div>
         </div>
-        <p className="muted" data-bone-width="23ch">
+        <p data-field="Location" className="muted" data-bone-width="23ch">
           {partial && "Private cabin · South Tyrol"}
         </p>
         <div className="mt-3" data-check="Nightly rate">
           <strong>
-            <span data-bone-width="5ch">{hasPrice && "$284"}</span>
+            <span data-field="Nightly rate" data-bone-width="5ch">
+              {hasPrice && "$284"}
+            </span>
           </strong>{" "}
           per night
         </div>
@@ -52,9 +63,11 @@ export function SalesOverview({ state, step = 1 }: Props) {
       </div>
       <div className="between mt-2 mb-5">
         <div className="sales-total">
-          <span data-bone-width="7ch">{partial && "$24,780"}</span>
+          <span data-field="Revenue" data-bone-width="7ch">
+            {partial && "$24,780"}
+          </span>
         </div>
-        <span className="sales-change" data-bone-width="6ch">
+        <span data-field="Change" className="sales-change" data-bone-width="6ch">
           {hasChange && (
             <>
               <ArrowUpRight />
@@ -63,7 +76,7 @@ export function SalesOverview({ state, step = 1 }: Props) {
           )}
         </span>
       </div>
-      <div className="plot sales-plot" data-bone="block">
+      <div data-field="Sales chart" className="plot sales-plot" data-bone="block">
         {ready && (
           <svg
             viewBox="0 0 420 110"
@@ -107,9 +120,15 @@ export function ProductShelf({ state, step = 1 }: Props) {
       <div className="grid grid-cols-2 gap-4">
         {products.map(([id, name, price], i) => (
           <div key={id} className="shelf-item">
-            <Photo src={ready || (partial && i === 0 && step >= 2) ? id : undefined} alt={name} />
-            <h3 data-bone-width="9ch">{partial && name}</h3>
-            <span className="muted" data-bone-width="5ch">
+            <Photo
+              data-field="Product photo"
+              src={ready || (partial && i === 0 && step >= 2) ? id : undefined}
+              alt={name}
+            />
+            <h3 data-field="Name" data-bone-width="9ch">
+              {partial && name}
+            </h3>
+            <span data-field="Price" className="muted" data-bone-width="5ch">
               {partial && price}
             </span>
           </div>
@@ -137,14 +156,16 @@ export function RestaurantAvailability({ state, step = 1 }: Props) {
         return (
           <section key={name} data-check={name}>
             <div className="between">
-              <h3 data-bone-width="11ch">{partial && name}</h3>
-              <span className="muted" data-bone-width="6ch">
+              <h3 data-field="Restaurant" data-bone-width="11ch">
+                {partial && name}
+              </h3>
+              <span data-field="Cuisine" className="muted" data-bone-width="6ch">
                 {partial && cuisine}
               </span>
             </div>
             <div className="mt-2 grid grid-cols-3 gap-2">
               {times.map((time) => (
-                <div key={time} className="time-slot" data-bone="block">
+                <div data-field="Time slot" key={time} className="time-slot" data-bone="block">
                   {available && (
                     <Button
                       size="sm"
