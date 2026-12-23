@@ -238,6 +238,15 @@
     background: var(--paper);
     box-shadow: 0 1px 4px #0002;
   }
+  @media (hover: hover) and (pointer: fine) {
+    .stay .save-stay[aria-pressed="false"]:hover {
+      background: var(--soft);
+    }
+  }
+  .stay .save-stay[aria-pressed="true"] {
+    /* The translucent selection color needs a solid surface over the photo. */
+    background: linear-gradient(var(--selected-background) 0 0) var(--paper);
+  }
   .stay-info {
     padding: clamp(14px, 4cqw, 24px);
   }

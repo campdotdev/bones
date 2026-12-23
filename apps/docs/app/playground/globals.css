@@ -116,20 +116,20 @@
     /* Keep the frame measurable until the first ResizeObserver callback. */
     scale: 0;
   }
-  .gallery-item h2 a {
+  .gallery-item > h2 a {
     justify-content: space-between;
     padding: 10px 2px 4px;
     font-size: 15px;
     font-weight: 600;
     letter-spacing: -0.02em;
   }
-  .gallery-item h2 a::after {
+  .gallery-item > h2 a::after {
     position: absolute;
     inset: 0;
     content: "";
     border-radius: 14px;
   }
-  .gallery-item h2 svg {
+  .gallery-item > h2 svg {
     color: var(--subtle);
   }
   .gallery-item p {
@@ -137,10 +137,10 @@
     font-size: 13px;
     text-wrap: pretty;
   }
-  .gallery-item:has(a:is(:hover, :focus-visible)) .stage {
+  .gallery-item:has(> h2 a:is(:hover, :focus-visible)) .stage {
     border-color: var(--subtle);
   }
-  .gallery-item:has(a:is(:hover, :focus-visible)) svg {
+  .gallery-item > h2 a:is(:hover, :focus-visible) svg {
     color: var(--ink);
   }
   @media (max-width: 405px) {

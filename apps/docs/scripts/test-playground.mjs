@@ -164,6 +164,11 @@ async function checkGalleryLoad(browser, url) {
   await loaded.last().waitFor();
   assert.equal(await loaded.count(), count, "All examples load automatically");
   assert.deepEqual(await overflow(), [], "Thumbnails fit after hydration");
+  const chart = page.locator(".sales-plot svg");
+  const chartColor = () => chart.evaluate((el) => getComputedStyle(el).color);
+  const original = await chartColor();
+  await page.locator(".gallery-grid").getByRole("link", { name: "Sales overview" }).hover();
+  assert.equal(await chartColor(), original, "Hovering the Gallery link preserves the chart color");
   await page.close();
 }
 
@@ -281,6 +286,17 @@ async function check(browser, url) {
     assert.equal(paint.controls, 0, title);
     if (tailwind[id]) await checkTailwind(page, id, tailwind[id]);
     if (id === "stay-details") {
+      const save = page.locator(".pane:first-child").getByRole("button", { name: "Save stay" });
+      await save.hover();
+      assert.match(
+        await background(save),
+        /^rgb\(/,
+        "The heart stays opaque over the photo on hover",
+      );
+      await save.click();
+      await page.mouse.move(0, 0);
+      assert.equal(await save.getAttribute("aria-pressed"), "true");
+      assert.match(await background(save), /^rgb\(/, "The saved heart keeps its opaque background");
       await button("Jump to Price").click();
       assert.equal(await state.value(), "Partial");
       assert.match(await preview.textContent(), /\$284/);
