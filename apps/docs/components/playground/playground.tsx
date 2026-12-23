@@ -14,8 +14,6 @@ import {
   CodeXml,
   SlidersHorizontal,
   Waves,
-  Play,
-  Square,
 } from "lucide-react";
 import { catalog } from "@/lib/catalog";
 import type { State } from "@/examples/shared";
@@ -26,6 +24,7 @@ import { Slider } from "@/components/ui/slider";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 export { Gallery as PlaygroundGallery } from "./gallery";
 import { Source } from "./source";
+import { Timeline, atStep, defaultSteps, type Playback } from "./timeline";
 
 function guideFor(component: string) {
   switch (component) {
@@ -72,9 +71,16 @@ export function Playground({ id, component }: { id: string; component: string })
     duration,
     setDuration,
   } = usePlayground();
-  const [state, setState] = useState<State>("Loading");
-  const [playing, setPlaying] = useState(false);
-  const [hasCompleted, setHasCompleted] = useState(false);
+  const steps = example.steps ?? defaultSteps;
+  const last = steps.length - 1;
+  const [playback, setPlayback] = useState<Playback>(atStep(0, last));
+  const [session, setSession] = useState({ id: 0, autoplay: false });
+  function change(state: State, autoplay = false) {
+    const step = state === "Loaded" ? last : state === "Partial" ? 1 : 0;
+    setPlayback({ state, step });
+    setSession((prev) => ({ id: prev.id + 1, autoplay }));
+  }
+
   const [options, setOptions] = useState(false);
 
   useEffect(() => {
@@ -86,25 +92,6 @@ export function Playground({ id, component }: { id: string; component: string })
     window.addEventListener("keydown", key, true);
     return () => window.removeEventListener("keydown", key, true);
   }, [options]);
-
-  useEffect(() => {
-    if (!playing) return;
-    const middle = setTimeout(() => setState("Partial"), duration / 2);
-    const end = setTimeout(() => {
-      setState("Loaded");
-      setHasCompleted(true);
-      setPlaying(false);
-    }, duration);
-    return () => {
-      clearTimeout(middle);
-      clearTimeout(end);
-    };
-  }, [playing, duration]);
-
-  function playDemo() {
-    setState("Loading");
-    setPlaying(true);
-  }
 
   return (
     <>
@@ -123,27 +110,6 @@ export function Playground({ id, component }: { id: string; component: string })
             )}
           </DocsDescription>
         </div>
-        <Button
-          className="min-w-28 rounded-lg text-[13px] shadow-sm"
-          onClick={() => (playing ? setPlaying(false) : playDemo())}
-        >
-          {playing ? (
-            <>
-              <Square fill="currentColor" />
-              Stop
-            </>
-          ) : hasCompleted ? (
-            <>
-              <RotateCw />
-              Replay
-            </>
-          ) : (
-            <>
-              <Play fill="currentColor" />
-              Play demo
-            </>
-          )}
-        </Button>
       </div>
       <div className="bench">
         <div className="toolbar">
@@ -251,18 +217,24 @@ export function Playground({ id, component }: { id: string; component: string })
             </Button>
           </div>
         )}
+        <Timeline
+          key={session.id}
+          steps={steps}
+          duration={duration}
+          initial={playback}
+          autoplay={session.autoplay}
+          onStep={setPlayback}
+        />
         <div className="workarea" data-split={view === "Code"}>
           <Preview
             example={example}
-            state={state}
-            change={(s) => {
-              setPlaying(false);
-              setState(s);
-            }}
+            state={playback.state}
+            step={playback.step}
+            change={change}
             width={device === -1 ? custom : device}
             view={view}
             motion={motion}
-            retry={playDemo}
+            retry={() => change("Loading", true)}
             tint={tint}
           />
           {view === "Code" && <Source example={example} component={component} />}

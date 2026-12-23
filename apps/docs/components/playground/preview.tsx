@@ -1,7 +1,7 @@
 import { Select } from "@/components/ui/select";
 import { examples } from "@/examples";
 import { useEffect, useRef, useState } from "react";
-import { Inbox, CircleAlert } from "lucide-react";
+import { Inbox, CircleAlert, Eye } from "lucide-react";
 import { type State, states } from "@/examples/shared";
 import type { Example } from "@/lib/catalog";
 
@@ -11,10 +11,12 @@ export type Motion = "Shimmer" | "Pulse" | "Static";
 export function Sample({
   example,
   state,
+  step,
   retry,
 }: {
   example: Example;
   state: State;
+  step?: number;
   retry?: () => void;
 }) {
   const Component = examples[example.component];
@@ -28,7 +30,7 @@ export function Sample({
           <button onClick={retry}>{state === "Error" ? "Try again" : "Reload example"}</button>
         </div>
       ) : (
-        <Component state={state} />
+        <Component state={state} step={step} />
       )}
     </div>
   );
@@ -58,6 +60,7 @@ export function StateControl({
 export function Preview({
   example,
   state,
+  step,
   change,
   view,
   motion,
@@ -67,6 +70,7 @@ export function Preview({
 }: {
   example: Example;
   state: State;
+  step: number;
   change: (s: State) => void;
   view: View;
   motion: Motion;
@@ -75,6 +79,7 @@ export function Preview({
   tint: string;
 }) {
   const frame = useRef<HTMLDivElement>(null);
+  const [holding, setHolding] = useState(false);
   const [size, setSize] = useState(0);
   useEffect(() => {
     const current = frame.current!;
@@ -93,7 +98,7 @@ export function Preview({
   };
   return (
     <div className="stage" style={style} data-view={view}>
-      <div className="panes">
+      <div className="panes" data-holding={compare && holding}>
         {compare && (
           <div className="pane">
             <div className="pane-title">
@@ -113,11 +118,29 @@ export function Preview({
         <div className="pane">
           <div className="pane-title">
             <StateControl state={state} change={change} />
+            {compare && (
+              <button
+                className="hold"
+                aria-pressed={holding}
+                onPointerDown={(e) => {
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  setHolding(true);
+                }}
+                onLostPointerCapture={() => setHolding(false)}
+                onKeyDown={(e) => {
+                  if (e.key === " " || e.key === "Enter") setHolding(true);
+                }}
+                onKeyUp={() => setHolding(false)}
+                onBlur={() => setHolding(false)}
+              >
+                <Eye /> Hold to compare
+              </button>
+            )}
             <small>{size} px</small>
           </div>
           <div className="viewport">
             <div ref={frame} className="frame">
-              <Sample example={example} state={state} retry={retry} />
+              <Sample example={example} state={state} step={step} retry={retry} />
             </div>
           </div>
         </div>

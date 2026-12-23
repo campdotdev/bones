@@ -3,7 +3,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 export const states = ["Loading", "Partial", "Loaded", "Refreshing", "Empty", "Error"] as const;
 export type State = (typeof states)[number];
-export type Props = { state: State };
+export type Props = { state: State; step?: number };
 
 export function fields(state: State) {
   const ready = state === "Loaded" || state === "Refreshing";

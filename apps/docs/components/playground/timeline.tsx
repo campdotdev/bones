@@ -1,0 +1,129 @@
+import { useEffect, useRef, useState } from "react";
+import { Pause, Play, RotateCw } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import type { State } from "@/examples/shared";
+
+export const defaultSteps = ["Loading", "Partial", "Loaded"];
+
+export type Playback = {
+  state: State;
+  step: number;
+};
+
+export function atStep(step: number, last: number): Playback {
+  return { step, state: step === 0 ? "Loading" : step === last ? "Loaded" : "Partial" };
+}
+
+export function Timeline({
+  steps,
+  duration,
+  initial,
+  autoplay,
+  onStep,
+}: {
+  steps: string[];
+  duration: number;
+  initial: Playback;
+  autoplay: boolean;
+  onStep: (value: Playback) => void;
+}) {
+  const last = steps.length - 1;
+  const [position, setPosition] = useState(initial.step / last);
+  const cursor = useRef(position);
+  const [playing, setPlaying] = useState(autoplay);
+  const [manual, setManual] = useState(initial.state !== atStep(initial.step, last).state);
+  const step = Math.floor(position * last);
+  const completed = position === 1;
+
+  // Only the player needs frame updates. Render the example when a request resolves.
+  useEffect(() => {
+    if (!playing) return;
+    let frame: number;
+    let previous = -1;
+    let start: number;
+    const from = cursor.current;
+    function tick(now: number) {
+      start ??= now;
+      const next = Math.min(1, (now - start) / duration + from);
+      cursor.current = next;
+      setPosition(next);
+      const index = Math.floor(next * last);
+      if (index !== previous) {
+        previous = index;
+        onStep(atStep(index, last));
+      }
+      if (next === 1) setPlaying(false);
+      else frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [playing, duration, last, onStep]);
+
+  function seek(value: number) {
+    setPlaying(false);
+    setManual(false);
+    cursor.current = value;
+    setPosition(value);
+    onStep(atStep(Math.floor(value * last), last));
+  }
+
+  function toggle() {
+    if (playing) {
+      setPlaying(false);
+      return;
+    }
+    const from = completed || manual ? 0 : position;
+    seek(from);
+    setPlaying(true);
+  }
+
+  const label = playing ? "Pause" : completed ? "Replay" : position ? "Resume" : "Play demo";
+  return (
+    <div className="timeline">
+      <div className="row">
+        <Button size="sm" className="transport" onClick={toggle}>
+          {playing ? (
+            <Pause fill="currentColor" />
+          ) : completed ? (
+            <RotateCw />
+          ) : (
+            <Play fill="currentColor" />
+          )}
+          {label}
+        </Button>
+        <input
+          type="range"
+          aria-label="Loading timeline"
+          value={Math.round(position * duration)}
+          min={0}
+          max={duration}
+          step={10}
+          aria-valuetext={
+            manual
+              ? initial.state
+              : steps[step] + ", " + ((position * duration) / 1000).toFixed(1) + " seconds"
+          }
+          onChange={(e) => seek(e.target.valueAsNumber / duration)}
+          style={{ "--progress": position * 100 + "%" } as React.CSSProperties}
+        />
+        <span className="clock">
+          {(Math.floor((position * duration) / 100) / 10).toFixed(1)} /{" "}
+          {(duration / 1000).toFixed(1)}s
+        </span>
+      </div>
+      <div className="steps" role="group" aria-label="Loading steps">
+        {steps.map((name, i) => (
+          <button
+            aria-label={"Jump to " + name}
+            key={name}
+            aria-pressed={!manual && i === step}
+            onClick={() => seek(i / last)}
+          >
+            <small>{(((i / last) * duration) / 1000).toFixed(1)}s</small>
+            {name}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}

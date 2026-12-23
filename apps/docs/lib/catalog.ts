@@ -47,6 +47,7 @@ export type Example = {
   group: (typeof groups)[number];
   icon: LucideIcon;
   reserve?: boolean;
+  steps?: string[];
   note: string;
   file: FileName;
   component: keyof typeof examples;
@@ -57,7 +58,7 @@ function example(
   icon: LucideIcon,
   component: Example["component"],
   note: string,
-  options: Pick<Example, "reserve"> = {},
+  options: Pick<Example, "reserve" | "steps"> = {},
 ): Example {
   return {
     id: name.toLowerCase().replaceAll(" ", "-"),

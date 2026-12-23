@@ -9,8 +9,8 @@ Open **Gallery** in the sidebar to browse loaded examples. Choose a category suc
 ## Inspect an example
 
 1. Select an example or press `/` to search. Copy the page URL to share an example.
-2. In **Compare**, use the **Loading** menu to change the right pane. **Refreshing** keeps the previous values visible. Select **Play demo** to watch the example load in stages. Select **Stop** to inspect the current stage or **Replay** to repeat a completed demo.
-3. Select a device width or use the ruler to set a custom width.
+2. In **Compare**, select **Play demo** to load the example in stages. Pause, drag the timeline, or select a step to inspect it. Select **Replay** to run the sequence again. On small screens, press and hold **Hold to compare** to see the loaded version.
+3. Select a device width or use the ruler to set a custom width. Use the **Loading** menu to try other states such as **Refreshing**, **Empty**, and **Error**.
 4. Select **Code** to see the live example beside its source. On narrow screens, the source appears first. Long lines wrap automatically.
 5. **Component** shows the example function. **Setup** shows the CSS import and the loading region around the component. Highlighted lines show Bones attributes, CSS variables, `bone:` utilities, and `aria-busy`.
 

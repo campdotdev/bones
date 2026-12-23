@@ -247,7 +247,7 @@ async function check(browser, url) {
     }
     if (id === "team-members") {
       await button("Custom").click();
-      await page.getByRole("slider").fill("240");
+      await page.getByRole("slider", { name: "Custom width" }).fill("240");
       for (const phase of ["Loading", "Partial", "Loaded"]) {
         await state.choose(phase);
         const fits = await preview.evaluate((root) =>
@@ -467,10 +467,19 @@ async function check(browser, url) {
   }
   const report = page.getByRole("button", { name: /^Layout changes/ });
   assert.equal(await report.count(), 0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const hold = button("Hold to compare");
+  await hold.focus();
+  await page.keyboard.down("Space");
+  assert.ok(await page.locator(".pane:first-child .sample").isVisible());
+  assert.equal(await preview.isVisible(), false);
+  await page.keyboard.up("Space");
+  assert.ok(await preview.isVisible());
+  await page.setViewportSize({ width: 1440, height: 900 });
   await button("Mobile").click();
   assert.equal(await preview.evaluate((el) => el.offsetWidth), 375);
   await button("Custom").click();
-  await page.getByRole("slider").fill("315");
+  await page.getByRole("slider", { name: "Custom width" }).fill("315");
   assert.equal(await preview.evaluate((el) => el.offsetWidth), 315);
   await button("Responsive").click();
   await state.choose("Loaded");
@@ -526,15 +535,21 @@ async function check(browser, url) {
   );
   assert.equal(await state.value(), "Loading");
   await button("Play demo").click();
-  await button("Stop").click();
-  await button("Play demo").click();
+  await button("Pause").click();
+  const timeline = page.getByRole("slider", { name: "Loading timeline" });
+  await timeline.fill("1600");
+  assert.equal(await state.value(), "Partial");
+  await button("Resume").click();
   await button("Replay").waitFor();
   assert.equal(await state.value(), "Loaded");
   await button("Replay").click();
-  await button("Stop").waitFor();
+  await button("Pause").waitFor();
   assert.equal(await state.value(), "Loading");
-  await button("Stop").click();
+  await button("Jump to Loaded").click();
   assert.ok(await button("Replay").isVisible());
+  await state.choose("Error");
+  await button("Try again").click();
+  await button("Pause").waitFor();
   await page.locator('#nd-sidebar a[href="/playground/storefront"]').click();
   await button("Play demo").waitFor();
   assert.equal(await state.value(), "Loading");
