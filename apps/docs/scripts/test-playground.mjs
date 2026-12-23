@@ -126,6 +126,41 @@ async function examplePalette(page, action, card) {
   return palette;
 }
 
+async function checkGalleryLoad(browser, url) {
+  const page = await browser.newPage({ viewport: { width: 1746, height: 1080 } });
+  // Hold the app scripts so the server-rendered gallery gets a paint before hydration.
+  const scripts = Promise.withResolvers();
+  await page.route(/\.js(\?|$)/, async (route) => {
+    await scripts.promise;
+    await route.continue();
+  });
+  await page.goto(new URL("/playground/gallery", url).href, { waitUntil: "commit" });
+  await page.locator(".gallery-item .stage").first().waitFor();
+  const frames = page.locator(".gallery-item .frame");
+  const overflow = () =>
+    frames.evaluateAll((items) =>
+      items
+        .filter((frame) => {
+          const box = frame.getBoundingClientRect();
+          const stage = frame.parentElement.getBoundingClientRect();
+          return (
+            box.left < stage.left ||
+            box.right > stage.right ||
+            box.top < stage.top ||
+            box.bottom > stage.bottom
+          );
+        })
+        .map((frame) => frame.closest(".gallery-item").querySelector(":scope > h2").textContent),
+    );
+  const initial = await overflow();
+  scripts.resolve();
+  assert.deepEqual(initial, [], "Thumbnails fit before hydration");
+  await frames.last().waitFor();
+  assert.equal(await page.locator(".gallery-item .frame:visible").count(), await frames.count());
+  assert.deepEqual(await overflow(), [], "Thumbnails fit after hydration");
+  await page.close();
+}
+
 async function check(browser, url) {
   const page = await browser.newPage({ viewport: { width: 1360, height: 900 } });
   const errors = [];
@@ -742,6 +777,7 @@ try {
   for (const engine of [chromium, firefox, webkit]) {
     const browser = await engine.launch();
     try {
+      await checkGalleryLoad(browser, site.url);
       await check(browser, site.url);
     } finally {
       await browser.close();

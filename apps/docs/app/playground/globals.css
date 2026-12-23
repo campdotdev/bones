@@ -113,6 +113,8 @@
   }
   .gallery-item .frame {
     width: 420px;
+    /* Keep the frame measurable until Thumbnail sets its fitted scale. */
+    scale: 0;
   }
   .gallery-item h2 a {
     justify-content: space-between;
