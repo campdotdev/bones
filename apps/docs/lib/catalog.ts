@@ -32,7 +32,6 @@ import {
 } from "lucide-react";
 import type { examples } from "@/examples";
 export const groups = ["Layouts", "Components", "Tailwind", "shadcn/ui", "Edge cases"] as const;
-export type Level = "Automatic" | "Configured" | "Adapted" | "Unsupported";
 const groupByFile = {
   dashboard: "Layouts",
   layouts: "Layouts",
@@ -47,7 +46,6 @@ export type Example = {
   name: string;
   group: (typeof groups)[number];
   icon: LucideIcon;
-  level: Level;
   reserve?: boolean;
   note: string;
   file: FileName;
@@ -58,7 +56,6 @@ function example(
   name: string,
   icon: LucideIcon,
   component: Example["component"],
-  level: Level,
   note: string,
   options: Pick<Example, "reserve"> = {},
 ): Example {
@@ -69,7 +66,6 @@ function example(
     icon,
     component,
     ...options,
-    level,
     note,
     file,
   };
@@ -80,7 +76,6 @@ export const catalog = [
     "Dashboard",
     LayoutDashboard,
     "Dashboard",
-    "Configured",
     "Keep chart and avatar boxes in place while values and sales arrive separately.",
   ),
   example(
@@ -88,7 +83,6 @@ export const catalog = [
     "Storefront",
     Store,
     "Storefront",
-    "Configured",
     "Product images reserve a square. Try a narrow grid and a partially loaded catalog.",
   ),
   example(
@@ -96,7 +90,6 @@ export const catalog = [
     "Social feed",
     MessagesSquare,
     "Feed",
-    "Configured",
     "The caption uses data-bone-lines alone. Try a wide preview to see two bars give way to one line of text.",
   ),
   example(
@@ -104,7 +97,6 @@ export const catalog = [
     "Inbox",
     Inbox,
     "Inbox",
-    "Configured",
     "Search a list where individual senders and messages arrive at different times.",
   ),
   example(
@@ -112,7 +104,6 @@ export const catalog = [
     "Profile",
     CircleUser,
     "Profile",
-    "Configured",
     "The portrait overlaps the cover. Load the profile name before the bio and follower count.",
   ),
   example(
@@ -120,7 +111,6 @@ export const catalog = [
     "Settings",
     Settings2,
     "Settings",
-    "Adapted",
     "Inputs need sized wrappers. The weekly digest checkbox stays available during loading.",
   ),
   example(
@@ -128,7 +118,6 @@ export const catalog = [
     "Article",
     Newspaper,
     "Article",
-    "Configured",
     "The region uses data-bone-reserve. The headline keeps two lines and the paragraphs keep three, or five below 390px.",
     { reserve: true },
   ),
@@ -137,7 +126,6 @@ export const catalog = [
     "Data table",
     Table2,
     "Orders",
-    "Adapted",
     "Each cell has a text field. Try sorting while amounts and badges are pending.",
   ),
   example(
@@ -145,7 +133,6 @@ export const catalog = [
     "Typography",
     Type,
     "Typography",
-    "Configured",
     "Only the paragraph uses data-bone-reserve. Its minimum height stays in place when the text arrives.",
   ),
   example(
@@ -153,7 +140,6 @@ export const catalog = [
     "Avatars",
     Users,
     "Avatars",
-    "Configured",
     "Mark the avatar as a block and mount the image and fallback when data arrives.",
   ),
   example(
@@ -161,7 +147,6 @@ export const catalog = [
     "Badges",
     Tags,
     "Badges",
-    "Automatic",
     "These shadcn badges are spans. Narrow the preview to see which labels wrap.",
   ),
   example(
@@ -169,7 +154,6 @@ export const catalog = [
     "Cards",
     PanelsTopLeft,
     "Cards",
-    "Configured",
     "The title uses a text marker. A line count on the description gives the shadcn slot its own bars.",
   ),
   example(
@@ -177,7 +161,6 @@ export const catalog = [
     "Accordion and dialog",
     ListCollapse,
     "Disclosures",
-    "Configured",
     "Expand a section or open the dialog. The controls work while their content loads.",
   ),
   example(
@@ -185,7 +168,6 @@ export const catalog = [
     "Media",
     Images,
     "Media",
-    "Configured",
     "Each photo stays busy until its image decodes. A failed request shows the image description.",
   ),
   example(
@@ -193,7 +175,6 @@ export const catalog = [
     "Form controls",
     SlidersHorizontal,
     "Controls",
-    "Automatic",
     "Try typing and switching formats. The form stays usable while the row count loads.",
   ),
   example(
@@ -201,7 +182,6 @@ export const catalog = [
     "Navigation",
     PanelTop,
     "Navigation",
-    "Automatic",
     "Switch tabs while the breadcrumb and selected panel are still waiting on data.",
   ),
   example(
@@ -209,7 +189,6 @@ export const catalog = [
     "Flex sizing",
     Columns2,
     "FlexSizing",
-    "Configured",
     "Compare flex-1 with flex-auto as labels arrive. At 240px, check how min-w-8 protects the count in the mixed row.",
   ),
   example(
@@ -217,7 +196,6 @@ export const catalog = [
     "Width limits",
     MoveHorizontal,
     "WidthLimits",
-    "Configured",
     "Resize the frame to compare w-full and max-w-56. The last field keeps its min-h-20 after loading.",
   ),
   example(
@@ -225,7 +203,6 @@ export const catalog = [
     "Truncation",
     Ellipsis,
     "Truncation",
-    "Configured",
     "A min-w-0 wrapper lets filenames truncate while the icon and file size keep their widths.",
   ),
   example(
@@ -233,7 +210,6 @@ export const catalog = [
     "Responsive grid",
     Grid3x3,
     "ResponsiveGrid",
-    "Configured",
     "Tailwind container queries switch the grid to two columns at 360px and three at 640px. Try the custom width slider.",
   ),
   example(
@@ -241,7 +217,6 @@ export const catalog = [
     "Team members",
     Users,
     "TeamMembers",
-    "Configured",
     "Switch to Partial to see names and avatars appear before job titles and roles.",
   ),
   example(
@@ -249,7 +224,6 @@ export const catalog = [
     "Project overview",
     Layers,
     "ProjectOverview",
-    "Configured",
     "The card title and description use text markers. The labels stay visible while the values load.",
   ),
   example(
@@ -257,7 +231,6 @@ export const catalog = [
     "Billing history",
     Table2,
     "BillingHistory",
-    "Configured",
     "Invoice numbers arrive before payment statuses and totals. The table headings stay visible.",
   ),
   example(
@@ -265,7 +238,6 @@ export const catalog = [
     "Account preferences",
     Settings2,
     "AccountPreferences",
-    "Configured",
     "Try the notification switches while the profile loads.",
   ),
   example(
@@ -273,7 +245,6 @@ export const catalog = [
     "Store order",
     Store,
     "StoreOrder",
-    "Configured",
     "Product photos keep their square frames. The subtotal arrives after the prices.",
   ),
   example(
@@ -281,7 +252,6 @@ export const catalog = [
     "Monthly revenue",
     LayoutDashboard,
     "MonthlyRevenue",
-    "Configured",
     "The bone:ms-1 utility adds space after the dollar sign while the amount loads.",
   ),
   example(
@@ -289,7 +259,6 @@ export const catalog = [
     "Article preview",
     Newspaper,
     "ArticlePreview",
-    "Configured",
     "The cover keeps its aspect ratio. Narrow the preview to see when the headline wraps.",
   ),
   example(
@@ -297,7 +266,6 @@ export const catalog = [
     "Project checklist",
     ListCollapse,
     "ProjectChecklist",
-    "Configured",
     "The task count uses an inline bar beside “done”. Switch to Partial to load the first task.",
   ),
   example(
@@ -305,7 +273,6 @@ export const catalog = [
     "Nested requests",
     Layers,
     "Nested",
-    "Configured",
     "Resolve the inner request independently. Even a loaded parent can have a busy child.",
   ),
   example(
@@ -313,7 +280,6 @@ export const catalog = [
     "Mixed content",
     TextCursorInput,
     "Mixed",
-    "Adapted",
     "Split a value from its currency sign. Zero is content. Status and opted-out fields stay clear.",
   ),
   example(
@@ -321,7 +287,6 @@ export const catalog = [
     "Flex and grid",
     LayoutGrid,
     "Wrapping",
-    "Configured",
     "The status badge sizes itself around a 75% bar. Narrow the frame to test shrinking text and wrapping labels.",
   ),
   example(
@@ -329,7 +294,6 @@ export const catalog = [
     "Long text and RTL",
     Languages,
     "Languages",
-    "Configured",
     "Check German compounds, right-to-left Arabic, and truncated filenames at narrow widths.",
   ),
   example(
@@ -337,7 +301,6 @@ export const catalog = [
     "Mixed themes",
     Contrast,
     "Surfaces",
-    "Automatic",
     "The same markup inherits a different text color on each surface. Check contrast across themes.",
   ),
   example(
@@ -345,7 +308,6 @@ export const catalog = [
     "Whitespace",
     Space,
     "EmptyFields",
-    "Unsupported",
     "A space or a child prevents :empty from matching. Put the changing value in its own empty span.",
   ),
   example(
@@ -353,7 +315,6 @@ export const catalog = [
     "Unmarked slots",
     SquareDashed,
     "Slots",
-    "Unsupported",
     "Bones skips unmarked divs. Compare the original shadcn card with two small markup changes.",
   ),
   example(
@@ -361,7 +322,6 @@ export const catalog = [
     "Pseudo-elements",
     Braces,
     "PseudoElements",
-    "Unsupported",
     "Bones and the currency sign both use ::before. A separate field lets both appear.",
   ),
   example(
@@ -369,14 +329,6 @@ export const catalog = [
     "Type and spacing",
     Scaling,
     "Density",
-    "Configured",
     "Test border-box sizing, large type, and text that exceeds its reserved height.",
   ),
 ];
-
-export const levels: Record<Level, string> = {
-  Automatic: "Only the loading region needs markers.",
-  Configured: "Uses sizing attributes, CSS variables, or field markers.",
-  Adapted: "Uses an extra field or wrapper.",
-  Unsupported: "Demonstrates a limitation in the original markup.",
-};

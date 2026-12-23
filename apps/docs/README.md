@@ -14,7 +14,7 @@ Open **Gallery** in the sidebar. Choose a category such as **shadcn/ui** or **Ed
 4. Select **Code** to see the live example beside its source. On narrow screens, the source appears first. Long lines wrap automatically.
 5. **Component** shows the example function. **Setup** shows the CSS import and the loading region around the component. Highlighted lines show Bones attributes, CSS variables, `bone:` utilities, and `aria-busy`.
 
-Use **All integrations** to filter by how much markup an example needs. **Unsupported** examples deliberately include a case the stylesheet cannot infer. Try **Unmarked slots** to compare two versions of a shadcn card.
+Under **Edge cases**, open **Unmarked slots** to see why Bones skips unmarked divs. Compare the original shadcn card with a version that sets the title width and description line count.
 
 ## Check skeleton sizing
 

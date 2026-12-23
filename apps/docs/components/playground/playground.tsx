@@ -5,7 +5,6 @@ import { useTheme } from "next-themes";
 import { hasOpenPopup, usePlayground } from "./layout";
 import { useState, useEffect } from "react";
 import {
-  Info,
   Columns2,
   Monitor,
   Tablet,
@@ -18,7 +17,7 @@ import {
   Play,
   Square,
 } from "lucide-react";
-import { catalog, levels } from "@/lib/catalog";
+import { catalog } from "@/lib/catalog";
 import type { State } from "@/examples/shared";
 import { Preview, type Motion, type View } from "./preview";
 import { Button } from "@/components/ui/button";
@@ -125,13 +124,7 @@ export function Playground({ id, component }: { id: string; component: string })
     <>
       <div className="heading">
         <div>
-          <div className="row">
-            <DocsTitle className="font-display">{example.name}</DocsTitle>
-            <span className="level" data-level={example.level} title={levels[example.level]}>
-              <i />
-              {example.level}
-            </span>
-          </div>
+          <DocsTitle className="font-display">{example.name}</DocsTitle>
           <DocsDescription className="mb-0 mt-3 text-pretty">
             {example.note}
             {guide && (
@@ -288,10 +281,6 @@ export function Playground({ id, component }: { id: string; component: string })
           />
           {view === "Code" && <Source example={example} component={component} />}
         </div>
-      </div>
-      <div className="hint">
-        <Info size={15} />
-        {levels[example.level]}
       </div>
     </>
   );

@@ -5,18 +5,16 @@ import { DocsPage } from "fumadocs-ui/layouts/docs/page";
 import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import { useSidebar } from "fumadocs-ui/layouts/docs/slots/sidebar";
 import type { Root } from "fumadocs-core/page-tree";
-import { BookOpen, LayoutGrid, Search, SlidersHorizontal } from "lucide-react";
-import { Select } from "@/components/ui/select";
+import { BookOpen, LayoutGrid, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { site } from "@/components/site";
-import { catalog, groups, levels } from "@/lib/catalog";
+import { catalog, groups } from "@/lib/catalog";
 import type { State } from "@/examples/shared";
 import type { Motion, View } from "./preview";
 
 // Keep filters and preview preferences when following links between examples.
 function useSettings() {
   const [query, setQuery] = useState("");
-  const [level, setLevel] = useState("All");
   const [group, setGroup] = useState("All");
   const [galleryState, setGalleryState] = useState<State>("Loading");
   const [view, setView] = useState<View>("Compare");
@@ -25,24 +23,17 @@ function useSettings() {
   const [custom, setCustom] = useState(420);
   const [tint, setTint] = useState("");
   const [duration, setDuration] = useState(2400);
-  const matches = catalog.filter(
-    (item) =>
-      (level === "All" || item.level === level) &&
-      [item.name, item.group, item.note]
-        .join(" ")
-        .toLowerCase()
-        .includes(query.trim().toLowerCase()),
+  const search = query.trim().toLowerCase();
+  const matches = catalog.filter((item) =>
+    [item.name, item.group, item.note].join(" ").toLowerCase().includes(search),
   );
   function clearFilters() {
-    setLevel("All");
     setGroup("All");
     setQuery("");
   }
   return {
     query,
     setQuery,
-    level,
-    setLevel,
     group,
     setGroup,
     galleryState,
@@ -112,7 +103,7 @@ function SearchShortcut() {
 }
 
 function ExampleSearch() {
-  const { query, setQuery, matches, clearFilters } = usePlayground();
+  const { query, setQuery, matches } = usePlayground();
   return (
     <>
       <label className="flex min-h-9 items-center gap-2 rounded-lg border bg-fd-secondary/50 p-1.5 ps-2 text-sm text-fd-muted-foreground focus-within:ring-2 focus-within:ring-fd-ring">
@@ -130,27 +121,12 @@ function ExampleSearch() {
       {!matches.length && (
         <p className="text-sm text-fd-muted-foreground">
           No matches.{" "}
-          <button onClick={clearFilters} className="underline">
-            Clear filters
+          <button onClick={() => setQuery("")} className="underline">
+            Clear search
           </button>
         </p>
       )}
     </>
-  );
-}
-
-function IntegrationFilter() {
-  const { level, setLevel } = usePlayground();
-  return (
-    <Select
-      label="Filter by integration"
-      value={level}
-      onValueChange={setLevel}
-      options={["All", ...Object.keys(levels)]}
-      format={(key) => (key === "All" ? "All integrations" : key)}
-      icon={<SlidersHorizontal size={16} />}
-      className="order-first mb-2 rounded-lg border p-2 text-fd-muted-foreground"
-    />
   );
 }
 
@@ -180,7 +156,7 @@ export function PlaygroundLayout({ children }: { children: ReactNode }) {
         tree={tree}
         links={[{ text: "Documentation", url: "/", icon: <BookOpen /> }]}
         searchToggle={{ enabled: false }}
-        sidebar={{ prefetch: false, banner: <ExampleSearch />, footer: <IntegrationFilter /> }}
+        sidebar={{ prefetch: false, banner: <ExampleSearch /> }}
       >
         <SearchShortcut />
         <main className="playground">

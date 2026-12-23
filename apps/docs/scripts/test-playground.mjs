@@ -602,10 +602,12 @@ async function check(browser, url) {
   await category.choose("All categories");
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
   await button("Open Sidebar").click();
-  const integration = picker(page, "Filter by integration");
-  await integration.choose("Configured");
-  assert.equal(await integration.value(), "Configured");
-  await integration.choose("All integrations");
+  const sidebar = page.locator("#nd-sidebar-mobile");
+  const search = sidebar.getByLabel("Search examples");
+  await search.fill("no matching example");
+  await sidebar.getByRole("button", { name: "Clear search" }).click();
+  assert.equal(await search.inputValue(), "");
+  assert.equal(await sidebar.locator('a[href^="/playground/"]').count(), cases.length + 1);
   await page.getByRole("link", { name: "Documentation", exact: true }).click();
   await page.waitForURL(new URL("/", url).href);
   const code = page.locator(".comparison-grid figure .fd-scroll-container");
