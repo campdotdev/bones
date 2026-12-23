@@ -655,6 +655,18 @@ async function check(browser, url) {
   assert.equal(await gallery.locator('.sample[aria-busy="false"]').count(), 8);
   await gallery.getByRole("link", { name: "Team members" }).click();
   await page.getByRole("heading", { name: "Team members" }).waitFor();
+  const nav = page.getByRole("navigation", { name: "Browse examples" });
+  assert.match(await nav.textContent(), /1 \/ 8/);
+  await nav.getByRole("link", { name: "Previous example" }).click();
+  await page.waitForFunction(() =>
+    document.querySelector(".example-nav")?.textContent.includes("8 / 8"),
+  );
+  assert.equal(
+    await nav.getByRole("link", { name: "Next example" }).getAttribute("href"),
+    "/playground/team-members",
+  );
+  await page.goBack();
+  await page.getByRole("heading", { name: "Team members" }).waitFor();
   await button("Compare").click();
   const selected = await background(selectedDevice);
   assert.notEqual(selected, await background(button("Code")));

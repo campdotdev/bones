@@ -10,7 +10,7 @@ In **Scenarios**, open **Stay details** to see the price arrive before the photo
 
 ## Inspect an example
 
-1. Select an example or press `/` to search. Copy the page URL to share an example.
+1. Select an example or press `/` to search. Use the arrows beside the title to browse the filtered gallery. Copy the page URL to share an example.
 2. In **Compare**, select **Play demo** to load the example in stages. Pause, drag the timeline, or select a step to inspect it. Select **Replay** to run the sequence again. On small screens, press and hold **Hold to compare** to see the loaded version.
 3. Select a device width or use the ruler to set a custom width. Use the **Loading** menu to try other states such as **Refreshing**, **Empty**, and **Error**.
 4. Select **Code** to see the live example beside its source. On narrow screens, the source appears first. Long lines wrap automatically.

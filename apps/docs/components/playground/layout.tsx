@@ -50,6 +50,7 @@ function useSettings() {
     duration,
     setDuration,
     matches,
+    visible: matches.filter((item) => group === "All" || item.group === group),
     clearFilters,
   };
 }

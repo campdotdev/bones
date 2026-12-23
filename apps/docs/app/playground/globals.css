@@ -159,6 +159,20 @@
     gap: 20px;
     margin-bottom: 24px;
   }
+  .example-nav {
+    gap: 2px;
+    flex: none;
+    color: var(--subtle);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .example-nav span {
+    margin-right: 6px;
+  }
+  .example-nav a {
+    border: 1px solid var(--line);
+    margin-left: 4px;
+  }
   .status-dot {
     display: block;
     width: 7px;
@@ -659,16 +673,12 @@
       font-size: 12px;
     }
   }
-  @media (max-width: 1020px) {
-    .heading {
-      align-items: start;
-      flex-direction: column;
-      gap: 15px;
+  @media (max-width: 535px) {
+    .example-nav span {
+      display: none;
     }
-  }
-  @media (max-width: 430px) {
-    .heading > div > .row {
-      flex-wrap: wrap;
+    .example-nav {
+      align-self: flex-start;
     }
   }
 }

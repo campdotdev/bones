@@ -39,9 +39,8 @@ function Thumbnail({ example, loading }: { example: Example; loading: boolean })
 }
 
 export function Gallery() {
-  const { matches, group, setGroup, showSkeletons, setShowSkeletons, clearFilters } =
+  const { visible, group, setGroup, showSkeletons, setShowSkeletons, clearFilters } =
     usePlayground();
-  const visible = matches.filter((item) => group === "All" || item.group === group);
   return (
     <>
       <div className="heading">

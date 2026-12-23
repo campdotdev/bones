@@ -5,6 +5,8 @@ import { useTheme } from "next-themes";
 import { hasOpenPopup, usePlayground } from "./layout";
 import { useState, useEffect } from "react";
 import {
+  ChevronLeft,
+  ChevronRight,
   Columns2,
   Monitor,
   Tablet,
@@ -54,6 +56,38 @@ const widths = [
   ["Custom", Ruler, -1],
 ] as const;
 
+function ExampleNavigation({ id }: { id: string }) {
+  const { visible } = usePlayground();
+  const index = visible.findIndex((item) => item.id === id);
+  const count = visible.length;
+  if (index < 0 || count < 2) return null;
+  const previous = visible[(index + count - 1) % count];
+  const next = visible[(index + 1) % count];
+  return (
+    <nav className="row example-nav" aria-label="Browse examples">
+      <span>
+        {index + 1} / {count}
+      </span>
+      <Link
+        className="icon"
+        href={"/playground/" + previous.id}
+        title={previous.name}
+        aria-label="Previous example"
+      >
+        <ChevronLeft />
+      </Link>
+      <Link
+        className="icon"
+        href={"/playground/" + next.id}
+        title={next.name}
+        aria-label="Next example"
+      >
+        <ChevronRight />
+      </Link>
+    </nav>
+  );
+}
+
 export function Playground({ id, source }: { id: string; source: ExampleSource }) {
   const example = catalog.find((item) => item.id === id)!;
   const guide = guideFor(example.component);
@@ -97,8 +131,11 @@ export function Playground({ id, source }: { id: string; source: ExampleSource }
   return (
     <>
       <div className="heading">
-        <div>
-          <DocsTitle className="font-display">{example.name}</DocsTitle>
+        <div className="w-full">
+          <div className="between">
+            <DocsTitle className="font-display">{example.name}</DocsTitle>
+            <ExampleNavigation id={id} />
+          </div>
           <DocsDescription className="mb-0 mt-3 text-pretty">
             {example.note}
             {guide && (
