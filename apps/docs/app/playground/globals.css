@@ -113,7 +113,7 @@
   }
   .gallery-item .frame {
     width: 420px;
-    /* Keep the frame measurable until Thumbnail sets its fitted scale. */
+    /* Keep the frame measurable until the first ResizeObserver callback. */
     scale: 0;
   }
   .gallery-item h2 a {

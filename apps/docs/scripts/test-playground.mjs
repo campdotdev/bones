@@ -135,7 +135,6 @@ async function checkGalleryLoad(browser, url) {
     await route.continue();
   });
   await page.goto(new URL("/playground/gallery", url).href, { waitUntil: "commit" });
-  await page.locator(".gallery-item .stage").first().waitFor();
   const frames = page.locator(".gallery-item .frame");
   const overflow = () =>
     frames.evaluateAll((items) =>
@@ -152,11 +151,18 @@ async function checkGalleryLoad(browser, url) {
         })
         .map((frame) => frame.closest(".gallery-item").querySelector(":scope > h2").textContent),
     );
-  const initial = await overflow();
-  scripts.resolve();
-  assert.deepEqual(initial, [], "Thumbnails fit before hydration");
   await frames.last().waitFor();
-  assert.equal(await page.locator(".gallery-item .frame:visible").count(), await frames.count());
+  const count = await frames.count();
+  assert.equal(
+    await frames.locator('.sample[data-bones][aria-busy="true"]:visible').count(),
+    count,
+    "Every thumbnail shows its skeleton while app scripts load",
+  );
+  assert.deepEqual(await overflow(), [], "Thumbnails fit before hydration");
+  scripts.resolve();
+  const loaded = frames.locator('.sample[aria-busy="false"]:visible');
+  await loaded.last().waitFor();
+  assert.equal(await loaded.count(), count, "All examples load automatically");
   assert.deepEqual(await overflow(), [], "Thumbnails fit after hydration");
   await page.close();
 }

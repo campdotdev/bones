@@ -1,6 +1,7 @@
 import { readExample } from "@/lib/example-source";
 import { notFound } from "next/navigation";
 import { catalog } from "@/lib/catalog";
+import { fitThumbnail } from "@/lib/thumbnail";
 import { Playground, PlaygroundGallery } from "@/components/playground/playground";
 
 type Props = { params: Promise<{ example: string }> };
@@ -17,7 +18,13 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function Page({ params }: Props) {
   const { example } = await params;
-  if (example === "gallery") return <PlaygroundGallery />;
+  if (example === "gallery") {
+    return (
+      <PlaygroundGallery>
+        <script>{`document.querySelectorAll(".gallery-item .frame").forEach(${fitThumbnail})`}</script>
+      </PlaygroundGallery>
+    );
+  }
   const item = catalog.find((item) => item.id === example);
   if (!item) notFound();
 

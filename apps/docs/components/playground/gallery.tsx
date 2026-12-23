@@ -1,46 +1,36 @@
 import { DocsTitle, DocsDescription } from "fumadocs-ui/layouts/docs/page";
 import Link from "next/link";
 import { ArrowUpRight, ListFilter } from "lucide-react";
-import { useLayoutEffect, useRef } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { groups, type Example } from "@/lib/catalog";
+import { fitThumbnail } from "@/lib/thumbnail";
 import { Sample } from "./preview";
 import { usePlayground } from "./layout";
 
-// Keep the sample at a predictable layout width. Only its thumbnail scales.
+const noopSubscribe = () => () => {};
+
 function Thumbnail({ example, loading }: { example: Example; loading: boolean }) {
-  const frame = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const content = frame.current!;
-    const stage = content.parentElement!;
-    function fit() {
-      content.style.scale = String(
-        Math.min(
-          (stage.clientWidth - 32) / content.offsetWidth,
-          (stage.clientHeight - 32) / content.offsetHeight,
-          1,
-        ),
-      );
-    }
-    fit();
-    const observer = new ResizeObserver(fit);
-    observer.observe(content);
-    observer.observe(stage);
-    return () => observer.disconnect();
-  }, []);
   return (
     <div className="stage" inert>
-      <div className="frame" ref={frame}>
+      {/* The inline observer may have set the scale before hydration. */}
+      <div className="frame" ref={fitThumbnail} suppressHydrationWarning>
         <Sample example={example} state={loading ? "Loading" : "Loaded"} />
       </div>
     </div>
   );
 }
 
-export function Gallery() {
+export function Gallery({ children }: { children: ReactNode }) {
   const { visible, group, setGroup, showSkeletons, setShowSkeletons, clearFilters } =
     usePlayground();
+  // Only a document load needs skeletons. Client navigation already has the examples.
+  const hydrating = useSyncExternalStore(
+    noopSubscribe,
+    () => false,
+    () => true,
+  );
   return (
     <>
       <div className="heading">
@@ -69,7 +59,7 @@ export function Gallery() {
       <div className="gallery-grid">
         {visible.map((example) => (
           <section className="gallery-item" key={example.id}>
-            <Thumbnail example={example} loading={showSkeletons} />
+            <Thumbnail example={example} loading={hydrating || showSkeletons} />
             <h2>
               <Link prefetch={false} href={"/playground/" + example.id} className="row">
                 {example.name}
@@ -80,6 +70,7 @@ export function Gallery() {
           </section>
         ))}
       </div>
+      {hydrating && children}
       {!visible.length && (
         <p className="muted py-6">
           No examples match these filters.{" "}
