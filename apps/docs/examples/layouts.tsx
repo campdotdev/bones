@@ -265,7 +265,7 @@ export function Article({ state }: Props) {
       <Photo
         data-field="Cover"
         src={ready ? "mountains" : undefined}
-        alt="A mountain lake framed by trees"
+        alt="A timber cabin among pines on the lakeshore"
       />
       <p data-field="Introduction" data-bone-lines="3">
         {ready &&

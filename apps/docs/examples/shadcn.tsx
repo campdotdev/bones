@@ -294,7 +294,11 @@ export function ArticlePreview({ state }: Props) {
   return (
     <Card>
       <CardContent>
-        <Photo data-field="Cover" src={partial ? "lake" : undefined} alt="A mountain lake" />
+        <Photo
+          data-field="Cover"
+          src={partial ? "lake" : undefined}
+          alt="A wooden rowboat on an alpine lake"
+        />
       </CardContent>
       <CardHeader data-check="Article details">
         <div className="row muted text-xs">

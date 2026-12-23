@@ -222,6 +222,9 @@
     aspect-ratio: 2.4;
     border-radius: 13px 13px 0 0;
   }
+  :is(.stay, .profile) .photo img {
+    object-position: 50% 25%;
+  }
   .stay .save-stay {
     position: absolute;
     top: 12px;
