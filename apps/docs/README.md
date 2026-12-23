@@ -6,6 +6,8 @@ Run `vp install` and `vp run docs` from the repository root. Open the local URL 
 
 Open **Gallery** in the sidebar to browse loaded examples. Choose a category such as **shadcn/ui** or **Edge cases**. Turn on **Show skeletons** to see the loading layouts. Select a card to inspect it. Go back to return to the same category and view.
 
+In **Scenarios**, open **Stay details** to see the price arrive before the photo. **Sales overview** loads totals before the chart. **Product shelf** loads photos separately. In **Restaurant availability**, choose a time while the second restaurant checks its tables.
+
 ## Inspect an example
 
 1. Select an example or press `/` to search. Copy the page URL to share an example.

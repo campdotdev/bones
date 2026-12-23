@@ -200,6 +200,22 @@ async function check(browser, url) {
     assert(paint.count > 0, `No bars or blocks in ${title}`);
     assert.equal(paint.controls, 0, title);
     if (tailwind[id]) await checkTailwind(page, id, tailwind[id]);
+    if (id === "stay-details") {
+      await button("Jump to Price").click();
+      assert.equal(await state.value(), "Partial");
+      assert.match(await preview.textContent(), /\$284/);
+      assert.equal(await preview.locator(".photo:empty").count(), 1);
+      await button("Jump to Loading").click();
+    }
+    if (id === "restaurant-availability") {
+      await button("Jump to First table").click();
+      const slot = preview.getByRole("button", { name: "Olive & Vine at 6:15 PM" });
+      await slot.click();
+      assert.equal(await preview.locator(".time-slot:empty").count(), 3);
+      await button("Jump to All tables").click();
+      assert.equal(await slot.getAttribute("aria-pressed"), "true");
+      await button("Jump to Loading").click();
+    }
     if (id === "storefront") {
       await button("Code").click();
       // Switching to a shorter snippet should keep the tabs under the pointer.

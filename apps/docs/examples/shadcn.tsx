@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/table";
 import { fields, Identity, people, Photo, Portrait, type Props } from "./shared";
 
-export function TeamMembers({ state }: Props) {
+export function TeamMembers({ state, step = 1 }: Props) {
   const { partial, ready } = fields(state);
   const roles = ["Owner", "Editor", "Viewer"];
   const jobs = ["Design lead", "Engineering", "Marketing"];
@@ -38,7 +38,13 @@ export function TeamMembers({ state }: Props) {
       <CardContent className="grid grid-cols-1 gap-5">
         {people.slice(0, 3).map((person, i) => (
           <div key={person.id} className="between" data-check={person.name}>
-            <Identity person={partial ? person : undefined} detail={ready ? jobs[i] : undefined} />
+            <div className="identity">
+              <Portrait person={ready || (partial && step >= 2) ? person : undefined} />
+              <div className="byline">
+                <span data-bone-width="12ch">{partial && person.name}</span>
+                <span data-bone-width="17ch">{partial && jobs[i]}</span>
+              </div>
+            </div>
             <Badge variant="secondary" data-bone-width="5ch">
               {ready && roles[i]}
             </Badge>

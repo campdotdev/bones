@@ -1,4 +1,6 @@
 import {
+  Mountain,
+  Utensils,
   LayoutDashboard,
   Store,
   MessagesSquare,
@@ -31,8 +33,16 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { examples } from "@/examples";
-export const groups = ["Layouts", "Components", "Tailwind", "shadcn/ui", "Edge cases"] as const;
+export const groups = [
+  "Scenarios",
+  "Layouts",
+  "Components",
+  "Tailwind",
+  "shadcn/ui",
+  "Edge cases",
+] as const;
 const groupByFile = {
+  scenarios: "Scenarios",
   dashboard: "Layouts",
   layouts: "Layouts",
   components: "Components",
@@ -72,6 +82,38 @@ function example(
   };
 }
 export const catalog = [
+  example(
+    "scenarios",
+    "Stay details",
+    Mountain,
+    "StayDetails",
+    "The nightly rate arrives before the cover photo. Save the stay while it loads.",
+    { steps: ["Loading", "Details", "Price", "Photo"] },
+  ),
+  example(
+    "scenarios",
+    "Sales overview",
+    LayoutDashboard,
+    "SalesOverview",
+    "Show revenue and growth while the sales chart loads.",
+    { steps: ["Loading", "Revenue", "Growth", "Chart"] },
+  ),
+  example(
+    "scenarios",
+    "Product shelf",
+    Store,
+    "ProductShelf",
+    "Show product prices first, then load each photo independently.",
+    { steps: ["Loading", "Prices", "Audio", "Camera"] },
+  ),
+  example(
+    "scenarios",
+    "Restaurant availability",
+    Utensils,
+    "RestaurantAvailability",
+    "Choose a time at the first restaurant while the second checks availability.",
+    { steps: ["Loading", "Places", "First table", "All tables"] },
+  ),
   example(
     "dashboard",
     "Dashboard",
@@ -218,7 +260,8 @@ export const catalog = [
     "Team members",
     Users,
     "TeamMembers",
-    "Switch to Partial to see names and avatars appear before job titles and roles.",
+    "Names arrive first, followed by portraits and access levels.",
+    { steps: ["Loading", "Names", "Avatars", "Access"] },
   ),
   example(
     "shadcn",

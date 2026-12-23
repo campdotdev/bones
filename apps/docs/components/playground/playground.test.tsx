@@ -110,14 +110,15 @@ test("empty and error states have no active loaders and let the user retry", () 
 
 test("the chart and sales rows reuse their geometry across partial and loaded states", async () => {
   controlImages();
+  const dashboard = catalog.find((item) => item.id === "dashboard")!;
   const { container, rerender } = render(
-    <Sample example={catalog[0]} state="Partial" retry={() => {}} />,
+    <Sample example={dashboard} state="Partial" retry={() => {}} />,
   );
   const plot = container.querySelector(".plot")!;
   expect(plot.matches('[data-bone="block"]:empty')).toBe(true);
   expect(screen.getByText("$24,780")).toBeDefined();
   expect(container.querySelectorAll(".sale")).toHaveLength(3);
-  rerender(<Sample example={catalog[0]} state="Loaded" retry={() => {}} />);
+  rerender(<Sample example={dashboard} state="Loaded" retry={() => {}} />);
   expect(within(plot as HTMLElement).getByRole("img")).toBeDefined();
   fireEvent.click(screen.getByRole("combobox"));
   const month = await screen.findByRole("option", { name: "Last 30 days" });

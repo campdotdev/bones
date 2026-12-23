@@ -81,6 +81,11 @@ function validate({ examples, viewports }) {
         if (
           row.profile === "default" &&
           [
+            "Stay details",
+            "Sales overview",
+            "Product shelf",
+            "Restaurant availability",
+            "Team members",
             "Dashboard",
             "Article",
             "Data table",
