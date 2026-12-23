@@ -15,7 +15,7 @@ export function Sample({
 }: {
   example: Example;
   state: State;
-  retry: () => void;
+  retry?: () => void;
 }) {
   const Component = examples[example.component];
   const busy = state === "Loading" || state === "Partial" || state === "Refreshing";

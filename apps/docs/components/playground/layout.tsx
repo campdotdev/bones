@@ -9,14 +9,13 @@ import { BookOpen, LayoutGrid, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { site } from "@/components/site";
 import { catalog, groups } from "@/lib/catalog";
-import type { State } from "@/examples/shared";
 import type { Motion, View } from "./preview";
 
 // Keep filters and preview preferences when following links between examples.
 function useSettings() {
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState("All");
-  const [galleryState, setGalleryState] = useState<State>("Loading");
+  const [showSkeletons, setShowSkeletons] = useState(false);
   const [view, setView] = useState<View>("Compare");
   const [motion, setMotion] = useState<Motion>("Shimmer");
   const [device, setDevice] = useState(0);
@@ -36,8 +35,8 @@ function useSettings() {
     setQuery,
     group,
     setGroup,
-    galleryState,
-    setGalleryState,
+    showSkeletons,
+    setShowSkeletons,
     view,
     setView,
     motion,

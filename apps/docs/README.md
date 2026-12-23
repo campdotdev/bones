@@ -4,7 +4,7 @@ Run `vp install` and `vp run docs` from the repository root. Open the local URL 
 
 ## Browse the gallery
 
-Open **Gallery** in the sidebar. Choose a category such as **shadcn/ui** or **Edge cases**, then switch all visible examples from **Loading** to **Loaded**. Select an example’s title to inspect it. Go back to return to the same category and loading state.
+Open **Gallery** in the sidebar to browse loaded examples. Choose a category such as **shadcn/ui** or **Edge cases**. Turn on **Show skeletons** to see the loading layouts. Select a card to inspect it. Go back to return to the same category and view.
 
 ## Inspect an example
 

@@ -555,7 +555,10 @@ async function check(browser, url) {
   await page.getByLabel("Search examples").clear();
   assert.equal(await gallery.locator(".gallery-item").count(), cases.length);
   const category = picker(page, "Gallery category");
-  const galleryState = picker(page, "Gallery state");
+  const skeletons = page.getByRole("switch", { name: "Show skeletons" });
+  assert.equal(await skeletons.isChecked(), false);
+  assert.equal(await gallery.locator('.sample[aria-busy="false"]').count(), cases.length);
+  await skeletons.click();
   await category.choose("shadcn/ui");
   assert.equal(await gallery.locator(".gallery-item").count(), 8);
   const gap = () =>
@@ -563,7 +566,7 @@ async function check(browser, url) {
       .locator('[class~="bone:ms-1"]')
       .evaluate((el) => getComputedStyle(el, "::before").marginInlineStart);
   assert.equal(await gap(), "4px");
-  const chart = gallery.getByRole("img", { name: "Loading revenue chart" });
+  const chart = gallery.locator('[aria-label="Loading revenue chart"]');
   assert.equal(await chart.locator('[data-bone="block"]').count(), 12);
   assert.equal(
     await chart
@@ -577,7 +580,7 @@ async function check(browser, url) {
     await thumbnail.evaluate((el) => el.offsetHeight === el.offsetWidth && el.offsetWidth > 0),
     true,
   );
-  await galleryState.choose("Loaded");
+  await skeletons.click();
   assert.equal(await gap(), "0px");
   assert.equal(await gallery.locator('.sample[aria-busy="false"]').count(), 8);
   await gallery.getByRole("link", { name: "Team members" }).click();
@@ -597,7 +600,7 @@ async function check(browser, url) {
   await page.goBack();
   await gallery.waitFor();
   assert.equal(await category.value(), "shadcn/ui");
-  assert.equal(await galleryState.value(), "Loaded");
+  assert.equal(await skeletons.isChecked(), false);
   await page.setViewportSize({ width: 320, height: 760 });
   await category.choose("All categories");
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
@@ -635,7 +638,7 @@ async function check(browser, url) {
   assert.equal(await linkTop(), docsLinkTop, "The link below search stays put across routes");
   const galleryPalette = await examplePalette(
     page,
-    button("Delivery details"),
+    gallery.locator("button").filter({ hasText: "Delivery details" }),
     gallery.locator(".example-card").first(),
   );
   assert.deepEqual(galleryPalette, docsPalette, "Examples share card and action colors");

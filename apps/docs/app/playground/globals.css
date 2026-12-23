@@ -87,41 +87,69 @@
     padding: 10px 0;
     border-block: 1px solid var(--line);
   }
+  .gallery-tools label {
+    flex: none;
+    font-weight: 500;
+    font-size: 13px;
+    cursor: pointer;
+  }
   .gallery-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
-    align-items: start;
-    gap: 24px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 295px), 1fr));
+    gap: 28px 20px;
     margin-top: 22px;
   }
   .gallery-item {
+    position: relative;
     min-width: 0;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    overflow: hidden;
-  }
-  .gallery-item h2 a {
-    background: var(--paper);
-    padding: 14px 16px;
-    font-weight: 600;
-  }
-  .gallery-item h2 svg:first-child {
-    color: var(--active);
-  }
-  .gallery-item h2 svg:last-child {
-    margin-left: auto;
-  }
-  .gallery-item h2 a:focus-visible {
-    outline-offset: -3px;
-  }
-  .gallery-item h2 a:hover {
-    color: var(--active);
-    background: var(--primary-wash);
   }
   .gallery-item .stage {
-    padding: clamp(12px, 1.6vw, 22px);
-    border-bottom: 0;
-    overflow-x: auto;
+    display: grid;
+    place-content: center;
+    height: clamp(205px, 17vw, 260px);
+    overflow: clip;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+  }
+  .gallery-item .frame {
+    width: 420px;
+  }
+  .gallery-item h2 a {
+    justify-content: space-between;
+    padding: 10px 2px 4px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .gallery-item h2 a::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    border-radius: 14px;
+  }
+  .gallery-item h2 svg {
+    color: var(--subtle);
+  }
+  .gallery-item p {
+    margin-inline: 2px;
+    font-size: 13px;
+    text-wrap: pretty;
+  }
+  .gallery-item:has(a:is(:hover, :focus-visible)) .stage {
+    border-color: var(--subtle);
+  }
+  .gallery-item:has(a:is(:hover, :focus-visible)) svg {
+    color: var(--ink);
+  }
+  @media (max-width: 405px) {
+    .gallery-tools .animation-picker svg:first-child {
+      display: none;
+    }
+    .gallery-tools label,
+    .gallery-tools .animation-picker {
+      font-size: 12px;
+      gap: 5px;
+    }
   }
   .heading {
     font-size: 1rem;

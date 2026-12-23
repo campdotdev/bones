@@ -24,7 +24,7 @@ import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { Gallery } from "./gallery";
+export { Gallery as PlaygroundGallery } from "./gallery";
 import { Source } from "./source";
 
 function guideFor(component: string) {
@@ -53,20 +53,6 @@ const widths = [
   ["Mobile", Smartphone, 375],
   ["Custom", Ruler, -1],
 ] as const;
-
-export function PlaygroundGallery() {
-  const { matches, group, setGroup, galleryState, setGalleryState, clearFilters } = usePlayground();
-  return (
-    <Gallery
-      examples={matches}
-      group={group}
-      setGroup={setGroup}
-      state={galleryState}
-      setState={setGalleryState}
-      clearFilters={clearFilters}
-    />
-  );
-}
 
 export function Playground({ id, component }: { id: string; component: string }) {
   const example = catalog.find((item) => item.id === id)!;
