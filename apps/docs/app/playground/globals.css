@@ -286,10 +286,6 @@
   .timeline .row {
     gap: 16px;
   }
-  .transport {
-    width: 106px;
-    font-size: 13px;
-  }
   .timeline input {
     flex: 1;
     min-width: 0;
@@ -613,11 +609,6 @@
     }
     .timeline .row {
       gap: 8px;
-    }
-    .transport {
-      width: 94px;
-      gap: 5px;
-      font-size: 12px;
     }
     .steps button {
       font-size: 12px;

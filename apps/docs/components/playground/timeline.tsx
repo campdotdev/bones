@@ -78,18 +78,19 @@ export function Timeline({
   }
 
   const label = playing ? "Pause" : completed ? "Replay" : position ? "Resume" : "Play demo";
+  const Icon = playing ? Pause : completed ? RotateCw : Play;
   return (
     <div className="timeline">
       <div className="row">
-        <Button size="sm" className="transport" onClick={toggle}>
-          {playing ? (
-            <Pause fill="currentColor" />
-          ) : completed ? (
-            <RotateCw />
-          ) : (
-            <Play fill="currentColor" />
-          )}
-          {label}
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className="icon"
+          aria-label={label}
+          title={label}
+          onClick={toggle}
+        >
+          <Icon />
         </Button>
         <input
           type="range"

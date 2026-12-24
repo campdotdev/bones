@@ -646,13 +646,21 @@ async function check(browser, url) {
     "Code clears the line numbers",
   );
   assert.equal(await state.value(), "Loading");
+  const iconLeft = (name) =>
+    button(name)
+      .locator("svg")
+      .evaluate((icon) => icon.getBoundingClientRect().left);
+  const playLeft = await iconLeft("Play demo");
+  assert.equal(await button("Play demo").textContent(), "");
   await button("Play demo").click();
+  assert.equal(await iconLeft("Pause"), playLeft);
   await button("Pause").click();
   const timeline = page.getByRole("slider", { name: "Loading timeline" });
   await timeline.fill("1600");
   assert.equal(await state.value(), "Partial");
+  assert.equal(await iconLeft("Resume"), playLeft);
   await button("Resume").click();
-  await button("Replay").waitFor();
+  assert.equal(await iconLeft("Replay"), playLeft);
   assert.equal(await state.value(), "Loaded");
   await button("Replay").click();
   await button("Pause").waitFor();
