@@ -67,6 +67,16 @@ export function Timeline({
     onStep(atStep(Math.floor(value * last), last));
   }
 
+  // Keep 10 ms arrow steps without snapping playback to that interval.
+  function nudge(event: React.KeyboardEvent<HTMLInputElement>) {
+    const forward = event.key === "ArrowRight" || event.key === "ArrowUp";
+    const backward = event.key === "ArrowLeft" || event.key === "ArrowDown";
+    if (!forward && !backward) return;
+    event.preventDefault();
+    const ms = event.currentTarget.valueAsNumber + (forward ? 10 : -10);
+    seek(Math.min(1, Math.max(0, ms / duration)));
+  }
+
   function toggle() {
     if (playing) {
       setPlaying(false);
@@ -95,16 +105,17 @@ export function Timeline({
         <input
           type="range"
           aria-label="Loading timeline"
-          value={Math.round(position * duration)}
+          value={position * duration}
           min={0}
           max={duration}
-          step={10}
+          step="any"
           aria-valuetext={
             manual
               ? initial.state
               : steps[step] + ", " + ((position * duration) / 1000).toFixed(1) + " seconds"
           }
           onChange={(e) => seek(e.target.valueAsNumber / duration)}
+          onKeyDown={nudge}
           style={{ "--progress": position * 100 + "%" } as React.CSSProperties}
         />
         <span className="clock">

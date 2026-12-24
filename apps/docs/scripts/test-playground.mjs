@@ -656,7 +656,11 @@ async function check(browser, url) {
   assert.equal(await iconLeft("Pause"), playLeft);
   await button("Pause").click();
   const timeline = page.getByRole("slider", { name: "Loading timeline" });
-  await timeline.fill("1600");
+  // Keep fractional frame positions while retaining 10 ms keyboard increments.
+  await timeline.fill("1608.25");
+  assert.ok(Math.abs(Number(await timeline.inputValue()) - 1608.25) < 0.01);
+  await timeline.press("ArrowRight");
+  assert.ok(Math.abs(Number(await timeline.inputValue()) - 1618.25) < 0.01);
   assert.equal(await state.value(), "Partial");
   assert.equal(await iconLeft("Resume"), playLeft);
   await button("Resume").click();
