@@ -1,7 +1,7 @@
 "use client";
 
 import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox";
-import { Check } from "lucide-react";
+import { Check } from "iconoir-react";
 import { cn } from "@/lib/utils";
 
 export function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {

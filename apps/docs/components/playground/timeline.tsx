@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Pause, Play, RotateCw } from "lucide-react";
+import { PauseSolid, PlaySolid, Refresh } from "iconoir-react";
 import { Button } from "@/components/ui/button";
 import type { State } from "@/examples/shared";
 
@@ -78,7 +78,7 @@ export function Timeline({
   }
 
   const label = playing ? "Pause" : completed ? "Replay" : position ? "Resume" : "Play demo";
-  const Icon = playing ? Pause : completed ? RotateCw : Play;
+  const Icon = playing ? PauseSolid : completed ? Refresh : PlaySolid;
   return (
     <div className="timeline">
       <div className="row">

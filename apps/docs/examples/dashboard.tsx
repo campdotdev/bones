@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { ArrowUpRight, CalendarDays } from "lucide-react";
+import { ArrowUpRight, Calendar } from "iconoir-react";
 import { Select } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
 import { fields, Identity, people, type Props } from "./shared";
@@ -99,7 +99,7 @@ export function Dashboard({ state }: Props) {
         <Select
           className="date-range"
           label="Reporting period"
-          icon={<CalendarDays size={14} />}
+          icon={<Calendar className="size-3.5" />}
           value={index}
           options={periods.map((_, i) => i)}
           format={(i) => periods[i].label}
@@ -117,7 +117,7 @@ export function Dashboard({ state }: Props) {
               <span data-field="Growth" className="growth" data-bone-width="6ch">
                 {partial && (
                   <>
-                    <ArrowUpRight size={13} />
+                    <ArrowUpRight className="size-[13px]" />
                     {period.growth[i]}
                   </>
                 )}

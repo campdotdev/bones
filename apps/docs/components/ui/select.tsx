@@ -1,7 +1,7 @@
 "use client";
 
 import { Select as SelectPrimitive } from "@base-ui/react/select";
-import { Check, ChevronDown } from "lucide-react";
+import { Check, NavArrowDown } from "iconoir-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
@@ -51,7 +51,7 @@ export function Select<T extends string | number>({
           className="truncate"
           placeholder={placeholder}
         />
-        <ChevronDown aria-hidden="true" className="ms-auto size-3.5 text-fd-muted-foreground" />
+        <NavArrowDown aria-hidden="true" className="ms-auto size-3.5 text-fd-muted-foreground" />
       </SelectPrimitive.Trigger>
       <SelectPrimitive.Portal>
         <SelectPrimitive.Positioner

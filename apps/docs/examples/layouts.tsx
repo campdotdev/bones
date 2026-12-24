@@ -1,5 +1,13 @@
 import { useState } from "react";
-import { ArrowDownUp, Bookmark, Check, Heart, ShoppingBag } from "lucide-react";
+import {
+  Bookmark,
+  BookmarkSolid,
+  Check,
+  Heart,
+  HeartSolid,
+  ShoppingBag,
+  Sort,
+} from "iconoir-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -81,11 +89,11 @@ export function Feed({ state }: Props) {
       <Photo data-field="Photo" src={ready ? "lake" : undefined} alt="A boat on an alpine lake" />
       <div className="between" data-check="Post actions">
         <Button variant="ghost" size="sm" aria-pressed={liked} onClick={() => setLiked(!liked)}>
-          <Heart fill={liked ? "currentColor" : "none"} />
+          {liked ? <HeartSolid /> : <Heart />}
           {liked ? "Liked" : "Like"}
         </Button>
         <Button variant="ghost" size="sm" aria-pressed={saved} onClick={() => setSaved(!saved)}>
-          <Bookmark fill={saved ? "currentColor" : "none"} />
+          {saved ? <BookmarkSolid /> : <Bookmark />}
           {saved ? "Saved" : "Save"}
         </Button>
       </div>
@@ -291,7 +299,7 @@ export function Orders({ state }: Props) {
           <TableRow>
             <TableHead aria-sort={reverse ? "descending" : "ascending"}>
               <button className="row" onClick={() => setReverse(!reverse)}>
-                Order <ArrowDownUp size={14} />
+                Order <Sort className="size-3.5" />
               </button>
             </TableHead>
             <TableHead>Customer</TableHead>

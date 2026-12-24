@@ -5,18 +5,18 @@ import { useTheme } from "next-themes";
 import { hasOpenPopup, usePlayground } from "./layout";
 import { useState, useEffect } from "react";
 import {
-  ChevronLeft,
-  ChevronRight,
-  Columns2,
-  Monitor,
-  Tablet,
-  Smartphone,
+  AppleImac2021,
+  Code,
+  NavArrowLeft,
+  NavArrowRight,
+  PenTablet,
+  Refresh,
   Ruler,
-  RotateCw,
-  CodeXml,
-  SlidersHorizontal,
-  Waves,
-} from "lucide-react";
+  Settings,
+  SineWave,
+  SmartphoneDevice,
+  ViewColumns2,
+} from "iconoir-react";
 import { catalog } from "@/lib/catalog";
 import type { State } from "@/examples/shared";
 import { Preview, type Motion, type View } from "./preview";
@@ -50,9 +50,9 @@ function guideFor(component: string) {
 }
 
 const widths = [
-  ["Responsive", Monitor, 0],
-  ["Tablet", Tablet, 768],
-  ["Mobile", Smartphone, 375],
+  ["Responsive", AppleImac2021, 0],
+  ["Tablet", PenTablet, 768],
+  ["Mobile", SmartphoneDevice, 375],
   ["Custom", Ruler, -1],
 ] as const;
 
@@ -74,7 +74,7 @@ function ExampleNavigation({ id }: { id: string }) {
         title={previous.name}
         aria-label="Previous example"
       >
-        <ChevronLeft />
+        <NavArrowLeft />
       </Link>
       <Link
         className="icon"
@@ -82,7 +82,7 @@ function ExampleNavigation({ id }: { id: string }) {
         title={next.name}
         aria-label="Next example"
       >
-        <ChevronRight />
+        <NavArrowRight />
       </Link>
     </nav>
   );
@@ -158,11 +158,11 @@ export function Playground({ id, source }: { id: string; source: ExampleSource }
             onValueChange={setView}
           >
             <ToggleGroupItem value="Compare">
-              <Columns2 />
+              <ViewColumns2 />
               Compare
             </ToggleGroupItem>
             <ToggleGroupItem value="Code">
-              <CodeXml />
+              <Code />
               Code
             </ToggleGroupItem>
           </ToggleGroup>
@@ -191,7 +191,7 @@ export function Playground({ id, source }: { id: string; source: ExampleSource }
               value={motion}
               onValueChange={setMotion}
               options={["Shimmer", "Pulse", "Static"]}
-              icon={<Waves />}
+              icon={<SineWave />}
             />
             <Button
               variant="ghost"
@@ -202,7 +202,7 @@ export function Playground({ id, source }: { id: string; source: ExampleSource }
               aria-expanded={options}
               onClick={() => setOptions(!options)}
             >
-              <SlidersHorizontal />
+              <Settings />
             </Button>
           </div>
         </div>
@@ -250,7 +250,7 @@ export function Playground({ id, source }: { id: string; source: ExampleSource }
                 setDuration(2400);
               }}
             >
-              <RotateCw />
+              <Refresh />
               Reset
             </Button>
           </div>

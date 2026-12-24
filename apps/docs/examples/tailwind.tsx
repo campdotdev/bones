@@ -1,4 +1,4 @@
-import { FileText, Folder, ImageIcon } from "lucide-react";
+import { Folder, MediaImage, Page } from "iconoir-react";
 import { fields, type Props } from "./shared";
 
 export function FlexSizing({ state }: Props) {
@@ -96,8 +96,8 @@ export function Truncation({ state }: Props) {
   const { partial, ready } = fields(state);
   const files = [
     [Folder, "Research and customer interviews", "Shared folder", "8 files"],
-    [FileText, "Quarterly planning notes and priorities.pdf", "Updated today", "2 MB"],
-    [ImageIcon, "Brand guidelines for partner sites.png", "Updated yesterday", "4 MB"],
+    [Page, "Quarterly planning notes and priorities.pdf", "Updated today", "2 MB"],
+    [MediaImage, "Brand guidelines for partner sites.png", "Updated yesterday", "4 MB"],
   ] as const;
   return (
     <div className="example-card stack">
@@ -105,7 +105,7 @@ export function Truncation({ state }: Props) {
       {files.map(([Icon, name, detail, size], i) => (
         <div className="flex items-center gap-3" key={name} data-check={"File " + (i + 1)}>
           <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted">
-            <Icon size={17} />
+            <Icon className="size-[17px]" />
           </div>
           <div className="min-w-0 flex-1">
             <p data-field="Filename" className="truncate font-medium">

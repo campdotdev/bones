@@ -1,4 +1,5 @@
 import { RootProvider } from "fumadocs-ui/provider/next";
+import { IconoirProvider } from "iconoir-react";
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import "./global.css";
@@ -15,7 +16,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body className="flex min-h-screen flex-col">
-        <RootProvider>{children}</RootProvider>
+        <IconoirProvider iconProps={{ strokeWidth: 1.75, "aria-hidden": true }}>
+          <RootProvider>{children}</RootProvider>
+        </IconoirProvider>
       </body>
     </html>
   );

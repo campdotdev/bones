@@ -5,7 +5,7 @@ import { DocsPage } from "fumadocs-ui/layouts/docs/page";
 import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import { useSidebar } from "fumadocs-ui/layouts/docs/slots/sidebar";
 import type { Root } from "fumadocs-core/page-tree";
-import { BookOpen, LayoutGrid, Search } from "lucide-react";
+import { OpenBook, Search, ViewGrid } from "iconoir-react";
 import { Input } from "@/components/ui/input";
 import { site } from "@/components/site";
 import { catalog, groups } from "@/lib/catalog";
@@ -107,7 +107,7 @@ function ExampleSearch() {
   return (
     <>
       <label className="flex min-h-9 items-center gap-2 rounded-lg border bg-fd-secondary/50 p-1.5 ps-2 text-sm text-fd-muted-foreground focus-within:ring-2 focus-within:ring-fd-ring">
-        <Search size={16} />
+        <Search className="size-4" />
         <Input
           type="search"
           aria-label="Search examples"
@@ -134,7 +134,7 @@ export function PlaygroundLayout({ children }: { children: ReactNode }) {
   const settings = useSettings();
   const tree: Root = {
     name: "Playground",
-    children: [{ type: "page", name: "Gallery", url: "/playground/gallery", icon: <LayoutGrid /> }],
+    children: [{ type: "page", name: "Gallery", url: "/playground/gallery", icon: <ViewGrid /> }],
   };
   for (const group of groups) {
     const items = settings.matches.filter((item) => item.group === group);
@@ -154,7 +154,7 @@ export function PlaygroundLayout({ children }: { children: ReactNode }) {
       <DocsLayout
         {...site}
         tree={tree}
-        links={[{ text: "Documentation", url: "/", icon: <BookOpen /> }]}
+        links={[{ text: "Documentation", url: "/", icon: <OpenBook /> }]}
         searchToggle={{ enabled: false }}
         sidebar={{ prefetch: false, banner: <ExampleSearch /> }}
       >

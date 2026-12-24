@@ -1,7 +1,7 @@
 import { Select } from "@/components/ui/select";
 import { examples } from "@/examples";
 import { useEffect, useRef, useState } from "react";
-import { Inbox, CircleAlert, Eye } from "lucide-react";
+import { Eye, Mail, WarningCircle } from "iconoir-react";
 import { type State, states } from "@/examples/shared";
 import type { Example } from "@/lib/catalog";
 
@@ -25,7 +25,7 @@ export function Sample({
     <div className="sample" data-bones data-bone-reserve={example.reserve} aria-busy={busy}>
       {state === "Error" || state === "Empty" ? (
         <div className="example-card notice" role="status">
-          {state === "Error" ? <CircleAlert /> : <Inbox />}
+          {state === "Error" ? <WarningCircle /> : <Mail />}
           <h3>{state === "Error" ? "Couldn’t load data" : "No results"}</h3>
           <button onClick={retry}>{state === "Error" ? "Try again" : "Reload example"}</button>
         </div>

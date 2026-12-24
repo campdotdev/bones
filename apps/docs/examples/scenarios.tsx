@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowUpRight, Heart, Star } from "lucide-react";
+import { ArrowUpRight, Heart, HeartSolid, StarSolid } from "iconoir-react";
 import { Button } from "@/components/ui/button";
 import { fields, Photo, type Props } from "./shared";
 
@@ -20,7 +20,7 @@ export function StayDetails({ state, step = 1 }: Props) {
         aria-label="Save stay"
         onClick={() => setSaved(!saved)}
       >
-        <Heart fill={saved ? "currentColor" : "none"} />
+        {saved ? <HeartSolid /> : <Heart />}
       </button>
       <div className="stay-info">
         <div className="between">
@@ -28,7 +28,7 @@ export function StayDetails({ state, step = 1 }: Props) {
             {partial && "Lago di Braies"}
           </h2>
           <div className="rating">
-            <Star fill="currentColor" />{" "}
+            <StarSolid />{" "}
             <span data-field="Rating" data-bone-width="4ch">
               {partial && "4.96"}
             </span>
