@@ -1,9 +1,89 @@
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist/wght-italic.css";
+@import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource-variable/jetbrains-mono/wght-italic.css";
+@import "@fontsource-variable/space-grotesk";
 @import "tailwindcss";
-@import "fumadocs-ui/css/catppuccin.css";
+@import "fumadocs-ui/css/lib/default-colors.css";
 @import "fumadocs-ui/css/preset.css";
-@import "@camp.dev/bones/css";
+@import "@camp.dev/bones/tailwind";
 
 @source "../node_modules/fumadocs-ui/dist/**/*.js";
+
+@source not "../dx";
+
+@theme {
+  --font-sans: "Geist Variable", system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", var(--font-sans);
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+}
+
+/* Mono is shared by the docs, playground and examples. */
+:root {
+  color-scheme: light;
+  --color-fd-background: light-dark(#ffffff, #161617);
+  --color-fd-card: light-dark(#f5f5f5, #101011);
+  --color-fd-foreground: light-dark(#202022, #efeff0);
+  --color-fd-muted-foreground: light-dark(#606064, #aaaab0);
+  --color-fd-border: light-dark(#dedee1, #343436);
+  --color-fd-primary: light-dark(#222225, #f5f5f5);
+  --color-fd-primary-foreground: light-dark(white, var(--color-fd-card));
+  --color-fd-card-foreground: var(--color-fd-foreground);
+  --color-fd-popover: var(--color-fd-background);
+  --color-fd-popover-foreground: var(--color-fd-foreground);
+  --color-fd-muted: var(--color-fd-card);
+  --color-fd-secondary: var(--color-fd-card);
+  --color-fd-secondary-foreground: var(--color-fd-foreground);
+  --color-fd-accent: var(--color-fd-border);
+  --color-fd-accent-foreground: var(--color-fd-foreground);
+  --color-fd-ring: var(--color-fd-primary);
+}
+
+:root.dark {
+  color-scheme: dark;
+}
+
+#nd-sidebar {
+  --color-fd-secondary: var(--color-fd-border);
+  --color-fd-muted: var(--color-fd-border);
+}
+
+/* Map shadcn utilities to the same theme as the docs and playground. */
+@theme inline {
+  --color-background: var(--color-fd-background);
+  --color-foreground: var(--color-fd-foreground);
+  --color-card: var(--color-fd-background);
+  --color-card-foreground: var(--color-fd-foreground);
+  --color-muted: var(--color-fd-muted);
+  --color-muted-foreground: var(--color-fd-muted-foreground);
+  --color-border: var(--color-fd-border);
+  --color-input: var(--color-fd-border);
+  --color-primary: var(--color-fd-primary);
+  --color-primary-foreground: var(--color-fd-primary-foreground);
+  --color-secondary: var(--color-fd-secondary);
+  --color-secondary-foreground: var(--color-fd-secondary-foreground);
+  --color-accent: var(--color-fd-accent);
+  --color-accent-foreground: var(--color-fd-accent-foreground);
+  --color-ring: var(--color-fd-ring);
+  --color-destructive: color-mix(in srgb, var(--color-fd-error) 80%, black);
+}
+
+:root {
+  --code-scroll-inset: 6px;
+}
+
+pre,
+code {
+  font-variant-ligatures: none;
+}
+
+/* Keep native scrollbars inside the rounded frame without moving the code. */
+figure.shiki > .fd-scroll-container {
+  margin: var(--code-scroll-inset);
+  padding-block: calc(0.875rem - var(--code-scroll-inset));
+  --padding-left: calc(1rem - var(--code-scroll-inset));
+  --padding-right: calc(1rem - var(--code-scroll-inset));
+}
 
 .comparison-grid > div {
   display: flex;
@@ -23,8 +103,7 @@
   flex-direction: column;
 }
 
-.comparison-grid pre {
+.comparison-grid .fd-scroll-container {
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
 }

@@ -1,84 +1,313 @@
 ---
 title: Styling
-description: Customize skeletons with CSS custom properties.
+description: Fit bars to your typography and customize motion and color.
 ---
 
-All skeleton visuals are controlled by CSS custom properties. Override them globally or scope them to a specific section.
+## Keep nearby content in place
 
-## CSS custom properties
+A profile card shows three bars while the biography loads. If the biography fits on one line, the join date below it moves up.
 
-| Property           | Default                       | Description                                                             |
-| ------------------ | ----------------------------- | ----------------------------------------------------------------------- |
-| `--bone-base`      | the text color at 12% opacity | Skeleton background color                                               |
-| `--bone-highlight` | the text color at 6% opacity  | Highlight color (for shimmer)                                           |
-| `--bone-radius`    | `4px`                         | Border radius of skeleton bars. Must have a unit; write `0px`, not `0`. |
-| `--bone-duration`  | `1.5s`                        | Animation duration                                                      |
+Select **Loaded** and watch the date on each card.
 
-The color defaults derive from the text color in effect at the skeleton, so bones contrast with whatever background the text around them is readable on. A `#333`-on-white article gets translucent dark bars. The same markup inside a dark card with light text gets translucent light bars.
+<FieldDemo example="reserve" title="Profile biography" />
 
-## Theming
+Set `data-bone-lines="3"` to show three bars. Add `data-bone-reserve` to keep three lines of space after the biography arrives. Longer text can still wrap.
 
-Override properties on any container to theme a section:
-
-```tsx
-<div
-  style={{
-    "--bone-base": "#f5e6d3",
-    "--bone-highlight": "#faf0e6",
-    "--bone-radius": "8px",
-  }}
->
-  <UserCard aria-busy="true" />
-</div>
+```html
+<p data-bone-lines="3"></p>
+<p data-bone-lines="3" data-bone-reserve></p>
 ```
 
-Or use a CSS class:
+### Reserve space for a group of fields
+
+If a long name wraps, both the biography and the membership badge below it move down. Reserve space for the name and biography together to keep the badge in place.
+
+<FieldDemo example="membership" title="Member profile" />
+
+Put `data-bone-reserve` on the card. Set a line count on each field that needs space.
+
+```html
+<article class="profile" data-bones data-bone-reserve aria-busy="true">
+  <h2 data-bone-lines="2"></h2>
+  <p data-bone-lines="3"></p>
+  <span class="badge" data-bone-width="6ch"></span>
+</article>
+```
+
+Use `data-bone-reserve="false"` on a field that can shrink within a reserved region. A nested `data-bones` region controls its own reservations.
+
+The biography fits on fewer lines when the card is wide. In the preview, a container query changes the count from three to two at `30rem`. The override applies to the bars and the loaded paragraph.
 
 ```css
-.warm-skeleton {
-  --bone-base: #f5e6d3;
-  --bone-highlight: #faf0e6;
+.profile {
+  container-type: inline-size;
+}
+
+@container (min-width: 30rem) {
+  .profile p {
+    --bone-lines: 2;
+  }
 }
 ```
 
-## Dark mode
-
-Dark mode needs no configuration. Because bones derive from the text color, a dark theme's light text produces light bones, whether the theme comes from `prefers-color-scheme` or a class-based toggle.
-
-To give dark mode different bones anyway, override the properties in your dark styles:
+The badge has no line count, so the reservation leaves it alone. Its bar is `6ch` wide. Give the badge a minimum width so it stays the same size when the short label arrives.
 
 ```css
-.dark {
-  --bone-base: rgba(255, 255, 255, 0.2);
-  --bone-highlight: rgba(255, 255, 255, 0.1);
+.profile .badge {
+  display: inline-block;
+  min-inline-size: 8ch;
+  text-align: center;
 }
 ```
 
-One case needs a manual override: text that depends on its background for contrast, such as white text over a hero image. If the image is part of what loads, the derived white bone can vanish against the page behind it. Set `--bone-base` on that section to a color that works without the image.
+Bones reserves space for plain text inside the padding and border. For example, three 24px lines plus 10px of padding and a 1px border at the top and bottom take 94px.
 
-## Animations
+If a field contains markup such as a link, Bones keeps the text and link in normal flow. If you set your own display mode or mix markup with text, put padding on a wrapper to keep the full line height available.
 
-Bones shimmer by default. Set `data-bones-animate` on an element to change the animation for the bones inside it. The attribute also works on a bone itself and on the `aria-busy` element of an automatic region.
+## Align a bar with nearby text
 
-- `shimmer` - horizontal highlight sweep (the default)
-- `pulse` - gentle opacity fade (also kicks in automatically for `prefers-reduced-motion: reduce`)
-- `none` - no animation
+A checklist shows how many tasks are done. While the count loads, the word "done" stays visible. A bar centered on the whole line can sit slightly above the lowercase letters.
 
-```tsx
-{/* Pulse one section */}
-<div data-bones-animate="pulse">
-  <UserCard aria-busy="true" />
-</div>
+<FieldDemo example="inline" title="Checklist progress" />
 
-{/* Keep every skeleton in the app still */}
-<body data-bones-animate="none">
+Put `data-bone="inline"` on the count to align the bar with the lowercase letters beside it. The bar takes its height from the font's lowercase x.
+
+```html
+<div data-bones aria-busy="true"><span data-bone="inline" data-bone-width="3ch"></span> done</div>
 ```
 
-Speed is controlled by `--bone-duration`. Shimmer colors use `--bone-base` and `--bone-highlight`.
+Use the inline bar when surrounding text sets the line height. For a flex or grid badge that gets its height from the label, keep the default bar.
 
-## Accessibility
+See the inline count in the [project checklist](/playground/project-checklist).
 
-- Bones only paint under `aria-busy="true"`, which is the attribute assistive technology already reads.
-- Add `inert` beside `aria-busy` on a fallback that renders links or controls, so the skeleton leaves the tab order.
-- `pulse` replaces `shimmer` for users who prefer reduced motion. `none` stays still.
-- Skeleton pseudo-elements have `pointer-events: none`.
+## Add space beside a loading bar
+
+At checkout, the store knows the currency before it finishes calculating the order total. Keep the dollar sign visible and leave a small gap beside the bar while the price loads.
+
+<FieldDemo example="spacing" title="Order total" />
+
+Select **Loaded** to see the gap disappear. Both totals read **$128.50**.
+
+Wrap the amount in a `span`. Apply the margin to `::before`, where Bones draws the bar.
+
+```html
+<div data-bones aria-busy="true">$<span class="amount"></span></div>
+```
+
+```css
+.amount:empty::before {
+  margin-inline-start: 0.25rem;
+}
+```
+
+### Tailwind v4
+
+To get the same gap with `bone:ms-1`, use the Tailwind import in your main stylesheet. It includes the base styles, so remove any separate `@camp.dev/bones/css` import.
+
+```css
+@import "tailwindcss";
+@import "@camp.dev/bones/tailwind";
+```
+
+Put the utility on the amount. The gap disappears as soon as the amount arrives, even if other fields are still loading.
+
+```jsx
+<div data-bones aria-busy={loading}>
+  $<span className="bone:ms-1">{amount}</span>
+</div>
+```
+
+Open [Monthly revenue](/playground/monthly-revenue) and select **Replay** to watch the gap disappear as the amount loads.
+
+## Fit a bar in a flex row
+
+A project row has a name and review stage on the left and a status badge on the right. The badge needs room for its label, even when the row is narrow.
+
+<FieldDemo example="flex" title="Project status" />
+
+Let the project details fill the available space with `flex: 1`. Set the badge's bar to `75%` of its content width. If the badge depends on the bar for its own width, Bones starts with `8ch` and lets it shrink.
+
+```html
+<div class="status" data-bones aria-busy="true">
+  <span class="details" data-bone-lines="2" data-bone-reserve></span>
+  <span class="badge" data-bone-width="75%"></span>
+</div>
+```
+
+```css
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.status .details {
+  flex: 1;
+}
+
+.status .badge {
+  display: inline-flex;
+  justify-content: center;
+  white-space: nowrap;
+}
+```
+
+### Tailwind flex utilities
+
+Use `flex-1` on both fields for equal columns. Use `flex-auto` when each field should take its content width into account. With `flex-auto`, the columns can change width as the labels arrive.
+
+For example, a review queue might show a count followed by a long label. In a narrow row, the label can take all the space and hide the count.
+
+<FieldDemo example="mixed" title="Review queue" />
+
+Give the count a minimum width with `min-w-8`. Let the label truncate when space runs out.
+
+```html
+<div class="flex gap-2" data-bones aria-busy="true">
+  <p class="min-w-8 flex-1"></p>
+  <p class="flex-auto truncate" data-bone-width="24ch"></p>
+</div>
+```
+
+If the label sits inside a flex item, put `min-w-0` on that wrapper and `truncate` on the label. This lets the wrapper shrink below the width of a long filename.
+
+Compare both utilities at different widths in [Flex sizing](/playground/flex-sizing).
+
+## Size only the skeleton
+
+An order history page needs a placeholder for its heading. You can make the bar span most of the column and give it slightly rounded corners without changing the heading itself.
+
+<FieldDemo example="size" title="Page heading" />
+
+Set `data-bone-width` to control the length of the bar and `data-bone-radius` to round its corners.
+
+```html
+<h2 data-bone-width="70%" data-bone-radius="2px"></h2>
+```
+
+### Browsers without typed `attr()`
+
+Browsers without typed `attr()` use the default bar width and radius. They still support `data-bone-lines` values from `1` through `6`. Larger counts fall back to one line.
+
+If the exact width matters, keep the attribute and add a CSS fallback. In the mixed flex row above, the label’s width determines how much room the count gets.
+
+```css
+@supports not (inline-size: attr(data-bone-width type(<length-percentage>))) {
+  p[data-bone-width="24ch"] {
+    --bone-width: 24ch;
+  }
+}
+```
+
+You can also set `--bone-width`, `--bone-radius`, or `--bone-lines` directly. These variables override the matching attributes in every browser that supports Bones. Add `data-bone-reserve` to keep the line count after loading.
+
+```html
+<h2 style="--bone-width: 70%; --bone-radius: 2px"></h2>
+<p style="--bone-lines: 8" data-bone-reserve></p>
+```
+
+## Reserve space for media
+
+A profile photo can arrive after the name and job title. Reserve a circle for the photo so the text stays in place.
+
+<FieldDemo example="media" title="Profile photo" />
+
+Size the wrapper and add `data-bone="block"` to fill the circle while it is empty.
+
+```jsx
+<div className="avatar" data-bone="block">
+  {user?.avatar && <img src={user.avatar} alt="" width={64} height={64} />}
+</div>
+```
+
+```css
+.avatar {
+  width: 64px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+}
+```
+
+The block disappears when the wrapper gains a child. If the photo can arrive after the text, give the wrapper its own busy state. Keep the wrapper empty until the image decodes.
+
+```html
+<div class="avatar" data-bones data-bone="block" aria-busy="true"></div>
+```
+
+```js
+async function showAvatar(box, url, initials) {
+  const image = new Image(64, 64);
+  image.alt = "";
+  image.src = url;
+  try {
+    await image.decode();
+    box.replaceChildren(image);
+  } catch {
+    box.replaceChildren(initials);
+  } finally {
+    box.setAttribute("aria-busy", "false");
+  }
+}
+```
+
+To see how `usePhoto` handles a changing URL, open [Media](/playground/media). Below the preview, select **Files** and choose **shared.tsx**.
+
+## Overlap an avatar and a cover
+
+On a profile page, the avatar often sits across the bottom edge of a cover image. If both images are loading, that edge can show through a translucent circle.
+
+<FieldDemo example="overlap" title="Profile header" />
+
+Bones paints each block over a solid background so the avatar hides the edge of the cover. The default background is the browser's `Canvas` color.
+
+If your card has its own background, use the same color for `--bone-surface`. Set it once on the card so all its block skeletons inherit it.
+
+```css
+.profile {
+  background: var(--card);
+  --bone-surface: var(--card);
+}
+```
+
+Text bars still blend into their surroundings, including colored badges. To let a block show the content behind it, set `--bone-surface: transparent` on that block.
+
+Inspect the overlap in the [profile example](/playground/profile).
+
+## Theme a section
+
+By default, Bones uses the field's text color to tint the bars. On a dark card, light text produces light bars.
+
+<FieldDemo example="theme" title="Profile colors" />
+
+To keep the same colors across light and dark themes, set the base and highlight colors on the card.
+
+```css
+.profile {
+  --bone-base: #baa8eb;
+  --bone-highlight: #e2d9fb;
+  --bone-radius: 6px;
+}
+```
+
+## Change the animation
+
+A shimmer draws attention to a loading field. A slow pulse can feel quieter, and a busy sidebar may need no motion at all.
+
+<FieldDemo example="motion" title="Loading animation" />
+
+The default is `bone-shimmer`. To make the page pulse while the sidebar stays still, override `--bone-animation` on the sidebar.
+
+```css
+:root {
+  --bone-animation: bone-pulse;
+  --bone-duration: 2s;
+}
+
+.sidebar {
+  --bone-animation: none;
+}
+```
+
+Reduced motion and forced colors both stop animation. See the [reference](/api/attributes) for defaults.

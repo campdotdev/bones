@@ -24,7 +24,11 @@ export default defineConfig({
             enabled: true,
             headless: true,
             provider: playwright(),
-            instances: [{ browser: "chromium" }],
+            instances: [
+              { browser: "chromium" },
+              { browser: "firefox", exclude: ["**/visual.test.tsx"] },
+              { browser: "webkit", exclude: ["**/visual.test.tsx"] },
+            ],
             expect: {
               // @ts-expect-error — vite-plus's vendored `ToMatchScreenshotComparators`
               // is never populated by `vite-plus/test/browser-playwright`'s ambient

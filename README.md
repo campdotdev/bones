@@ -1,143 +1,190 @@
 # Bones
 
-Automatic skeleton loaders for any stack. One stylesheet, ~5.7 kB gzipped, no JavaScript, 0 dependencies.
+Show skeletons in the empty fields of your existing UI. Bones uses CSS and has no runtime dependencies.
 
-Set `aria-busy="true"` on a region and its content becomes a skeleton: a bar for every leaf, a box for every image and control. No skeleton components, no placeholder markup, no JavaScript in the loading path. When inference gets something wrong, a `data-bones-*` attribute on the real markup fixes it, and the attribute does nothing once the region is not busy.
+Skeletons require [CSS `@scope`](https://caniuse.com/css-cascade-scope), nesting, `lh`, masks, and `color-mix()`. Browsers without `@scope` still show your content when it arrives.
 
-## How it works
-
-The stylesheet keys on `aria-busy="true"`. On that element and under it, an element with no element children paints as a text bar and an image or form control paints as a block. Text hides by zeroing the alpha of its own color, so bones take their color from the text around them and contrast on any background. `data-bones-type`, `data-bones-lines`, `data-bones-length`, `data-bones-auto`, and `data-bones-animate` adjust the result. That is the whole API.
-
-## Installation
-
-```bash
+```sh
 npm install @camp.dev/bones
 ```
 
-Import the stylesheet once in your root layout or entry point:
+Import the stylesheet once. Put `data-bones` on the element that owns the request and set `aria-busy` while it loads.
 
-```tsx
+```jsx
 import "@camp.dev/bones/css";
+
+function ProfileCard({ user, loading }) {
+  return (
+    <article data-bones aria-busy={loading}>
+      <h2>{user?.name}</h2>
+      <p data-bone-lines="3">{user?.bio}</p>
+      <button>Follow</button>
+    </article>
+  );
+}
 ```
 
-Without a bundler, link it from a CDN:
+The heading and paragraph get bars while empty. The button stays usable. If the name arrives first, its bar disappears immediately. Keep the previous data in place during a refresh to keep it readable.
+
+## Use plain HTML
+
+Without a bundler, link the stylesheet in the document head.
 
 ```html
 <link rel="stylesheet" href="https://unpkg.com/@camp.dev/bones/src/css/bones.css" />
 ```
 
-## Entry points
-
-| Import                | Contents                                                                                                          |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `@camp.dev/bones/css` | The stylesheet. Paints every leaf under `aria-busy="true"` and honors the `data-bones-*` attributes. Import once. |
-
-Zero dependencies. No framework is required or assumed, and nothing ships JavaScript.
-
-## Basic usage
-
-Plain HTML:
-
 ```html
-<section aria-busy="true">
-  <img src="/avatar.png" width="64" height="64" alt="" />
-  <h2>Sasha Greenfield</h2>
-  <p>Collects tape loops, birdsong, and the hum of old refrigerators.</p>
-</section>
+<article data-bones aria-busy="true">
+  <h2></h2>
+  <p data-bone-lines="3"></p>
+  <span>Joined</span>
+  <time></time>
+</article>
 ```
 
-In a framework, write the component so it renders its shell when the data is missing and forwards its props to the root. The skeleton is then the component with `aria-busy` and no data:
+Fill the fields as data arrives. Set `aria-busy="false"` when the request finishes, including when it fails. Any fields that remain empty lose their bars.
 
-```tsx
-import type { ComponentProps } from "react";
+## Choose what loads
 
-function ProfileCard({ user, ...rest }: { user?: User } & ComponentProps<"div">) {
-  return (
-    <div {...rest}>
-      <img src={user?.avatar} width={80} height={80} alt="" />
-      <h3>{user?.name}</h3>
-      <p data-bones-lines="3">{user?.bio}</p>
-      <ul>
-        {(user?.posts ?? Array.from({ length: 3 })).map((post, i) => (
-          <li key={post?.id ?? i}>{post?.title}</li>
-        ))}
-      </ul>
-    </div>
-  );
+Bones recognizes empty headings, paragraphs, `span`, `time`, and `dd`. Each nested `data-bones` region has its own busy state. For a single value, put both attributes on the field itself.
+
+```html
+<span data-bones aria-busy="true"></span>
+```
+
+Use `data-bone="text"` on other text fields, `data-bone="block"` on a sized box, or `data-bone="off"` to exclude a subtree.
+
+```jsx
+<div className="avatar" data-bone="block">
+  {user?.avatar && <img src={user.avatar} alt="" width={64} height={64} />}
+</div>
+```
+
+```css
+.avatar {
+  width: 64px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
 }
+```
 
+An image removes the skeleton as soon as it enters the DOM. If the photo loads separately, give its wrapper its own `data-bones` and `aria-busy`. Decode the image before inserting it. Clear the busy state on success or failure.
+
+Block skeletons use a solid background so overlapping shapes stay distinct. The default is the browser's `Canvas` color. For a custom card, set `--bone-surface` to the card's background color. Text bars still blend into their surroundings.
+
+## Align a bar with nearby text
+
+For a value inside a sentence, add `data-bone="inline"`. The bar matches the height of a lowercase x in the field's font.
+
+```html
+<div data-bones aria-busy="true"><span data-bone="inline" data-bone-width="3ch"></span> done</div>
+```
+
+Keep the default bar on a flex or grid badge that gets its height from the label. The inline bar relies on the surrounding text for line height.
+
+## Add space beside a loading bar
+
+To separate a dollar sign from the bar, put the amount in its own field. Give the bar a margin so the loaded amount stays next to the dollar sign.
+
+```html
+<div data-bones aria-busy="true">$<span class="amount"></span></div>
+```
+
+```css
+.amount:empty::before {
+  margin-inline-start: 0.25rem;
+}
+```
+
+### Tailwind v4
+
+Replace the `@camp.dev/bones/css` import with the following setup in your main stylesheet. The Tailwind entry point includes the base styles.
+
+```css
+@import "tailwindcss";
+@import "@camp.dev/bones/tailwind";
+```
+
+Use `bone:ms-1` to add the margin to the text bar. The space disappears as soon as the amount arrives, even if other fields are still loading.
+
+```jsx
+<div data-bones aria-busy={loading}>
+  $<span className="bone:ms-1">{amount}</span>
+</div>
+```
+
+## Size text skeletons
+
+```html
+<article data-bones aria-busy="true">
+  <h2 data-bone-lines="2" data-bone-reserve></h2>
+  <p data-bone-lines="3"></p>
+  <time data-bone-width="12ch" data-bone-radius="2px"></time>
+</article>
+```
+
+`data-bone-lines` sets the number of bars while loading. The paragraph can shrink to one line as soon as its text arrives. The heading has `data-bone-reserve`, so it keeps at least two lines of space. Longer titles can still wrap.
+
+To keep all configured line counts in a region, add `data-bone-reserve` beside `data-bones`. Use `data-bone-reserve="false"` on a field to let it shrink. Each nested region makes its own choice. Width and radius affect only the skeleton.
+
+Browsers without typed `attr()` support line counts from 1 through 6. They use one line for larger counts and the default bar width and radius. CSS variables override attributes in every browser that supports Bones.
+
+```html
+<p data-bone-reserve style="--bone-lines: 8"></p>
+<time style="--bone-width: 12ch"></time>
+```
+
+For plain text, reserved lines sit inside the field’s padding and borders. Remove `data-bone-reserve` to let the paragraph shrink after loading.
+
+In a flex row, a percentage bar gives a content-sized field an initial width of `8ch`. The bar can shrink with the field. Use a length such as `6ch` when you know roughly how wide the label will be.
+
+With Tailwind v4, a wide `flex-auto` label can leave a neighboring `flex-1` field with no room for its bar. Add a minimum width such as `min-w-8` to the field that needs to stay visible.
+
+Set `--bone-base`, `--bone-highlight`, `--bone-radius`, and `--bone-duration` on any ancestor. Choose `bone-shimmer`, `bone-pulse`, or `none` with `--bone-animation`. Bones stops animating under reduced motion and forced colors.
+
+## Reuse a component with Suspense
+
+```jsx
 async function Profile() {
-  return <ProfileCard user={await fetchUser()} />;
+  return <ProfileCard user={await fetchUser()} loading={false} />;
 }
 
-<Suspense fallback={<ProfileCard aria-busy="true" />}>
+<Suspense fallback={<ProfileCard loading />}>
   <Profile />
 </Suspense>;
 ```
 
-The fallback is the component, and the async child is what suspends. `data-bones-lines="3"` says the bio is three lines tall while empty, and `Array.from` gives the list three placeholder rows, since CSS cannot add elements.
+The component must render its fields before the data arrives. For lists, map over `items ?? Array.from({ length: 3 })` to render three rows while waiting. An empty result array produces no rows.
 
-## Adjust a bone
+## Know the limits
 
-| Attribute                                   | Effect                                                                                        |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `data-bones-type="text"`                    | Paint a text bar regardless of inference.                                                     |
-| `data-bones-type="block"`                   | Paint one filled box and hide descendants. A `div` avatar, a card.                            |
-| `data-bones-lines="3"`                      | Paint three stacked bars in one element. 2 to 8 everywhere; any integer with modern `attr()`. |
-| `data-bones-length="9"`                     | Make the bar nine characters wide. 1 to 40 everywhere; any integer with modern `attr()`.      |
-| `data-bones-auto="off"`                     | Keep this subtree readable. On `<body>`, only explicit markup paints.                         |
-| `data-bones-animate="shimmer\|pulse\|none"` | Pick the animation for the bones inside, or on the bone itself.                               |
+- CSS `:empty` treats whitespace as content. Keep empty fields free of spaces and child elements. Wrap the changing part of mixed text in its own `span`.
+- Bones uses `::before` for text bars. If the field already uses it, put the value in an inner `span`.
+- Bones leaves controls interactive. Disable unavailable actions or apply `inert` to a fallback that nobody should interact with.
 
-Explicit attributes are unlayered, so page CSS cannot keep their text visible without a more specific rule of its own. Inferred bones live in `@layer bones-auto`, so a page rule that sets `color` on a leaf keeps that text visible over its bar; that is the one thing to know when a bar looks wrong. A bar sits inside its element's padding, so a badge or a pill keeps its shape while it loads. Padding in `px`, `em`, or `rem` is exact; percentage padding misses.
+## Upgrade from 0.5
 
-## Update part of a page
+Add `data-bones` beside `aria-busy`. Remove placeholder text and transparent images. Populated content now stays visible. Move block markers to empty wrappers that have dimensions.
 
-`aria-busy` marks the element it sits on and every element under it, so one value and a whole page use the same attribute. Put `aria-busy` on the smallest element that owns the data that is changing.
+| Previous markup                       | Replacement                                                         |
+| ------------------------------------- | ------------------------------------------------------------------- |
+| `data-bones-type="text"` or `"block"` | `data-bone="text"` or `"block"`                                     |
+| `data-bones-auto="off"`               | `data-bone="off"` to exclude the subtree, including explicit fields |
+| `data-bones-length="9"`               | `data-bone-width="9ch"`                                             |
+| `data-bones-lines="3"`                | `data-bone-lines="3"` for three bars while loading                  |
+| `data-bones-animate="pulse"`          | `--bone-animation: bone-pulse`                                      |
 
-To repaint one value inside a component that is otherwise loaded, mark that value:
-
-```html
-<article class="product-card">
-  <img src="/shoe.png" width="240" height="240" alt="" />
-  <h3>Trail Runner</h3>
-  <span class="price" aria-busy="true">$129.00</span>
-</article>
-```
-
-Only the price paints. The image and the heading stay readable. To repaint one card in a grid, move `aria-busy` to that card's root and leave the grid alone. Nothing above the busy element has to know.
-
-Check two things on the element you mark:
-
-- If it has element children, each child paints its own bar. `<span class="price"><sup>$</sup>129</span>` gives you two. Add `data-bones-type="text"` to the wrapper for a single bar, since descendants of an explicit bone are exempt from inference. A page rule that sets `color` on a child still keeps that child's text visible over the bar.
-- If it is inline and holds its old text, the bar is as wide as that text, so nothing reflows while the new value loads. If it is empty, `min-width` does not apply to an inline box. Set `data-bones-length="7"` to give the bar a width.
-
-`aria-busy="false"` on a descendant does not cancel a busy ancestor. Busy regions nest and add. They never subtract. To keep one subtree readable inside a busy region, use `data-bones-auto="off"`. That attribute turns off inference only, so an explicit `data-bones-type` or `data-bones-lines` under it still paints.
-
-## Previewing skeletons
-
-Render the component busy with no data. No promise, no boundary, no Storybook addon:
-
-```tsx
-<ProfileCard aria-busy="true" />
-```
-
-## Focus and timing
-
-A skeleton's links and buttons are still focusable. Put `inert` beside `aria-busy` on a fallback that renders any:
-
-```tsx
-<Suspense fallback={<ProfileCard aria-busy="true" inert />}>
-```
-
-Suspense paints the skeleton first, so it never flashes. A region you mark busy around your own `fetch` can. The docs' [Delay and hold](apps/docs/content/docs/examples.mdx#delay-and-hold) recipe waits before showing bones and keeps them long enough once shown; [Streaming](apps/docs/content/docs/streaming.mdx) shows the swap script for a server with no framework.
-
-## Theming
-
-`--bone-base`, `--bone-highlight`, `--bone-radius`, and `--bone-duration` are CSS custom properties; set them on any ancestor. `--bone-radius` must carry a unit. `prefers-reduced-motion` turns shimmer into a slow pulse; `data-bones-animate="none"` stays still.
+See the [examples](apps/docs/content/docs/examples.mdx) and [attribute reference](apps/docs/content/docs/api/attributes.mdx).
 
 ## Development
 
-```bash
-vp install   # install dependencies
-vp test      # run tests
+```sh
+vp install
+cd packages/bones
+vp exec playwright install chromium firefox webkit
+vp test --run
 ```
+
+Open [the playground](packages/bones/sandbox/auto.html) to try first load, partial data, and refresh without a server.

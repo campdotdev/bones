@@ -1,92 +1,88 @@
 ---
 title: Attributes
-description: The stylesheet's contract, one attribute at a time.
+description: Which fields get skeletons and how to customize them.
 ---
 
-```ts
-import "@camp.dev/bones/css";
-```
+## Loading regions
 
-The stylesheet keys on one thing: an element with `aria-busy="true"`. On that element and under it, every leaf with no element children becomes a text bar and every image or form control becomes a block. Five attributes adjust that. Outside a busy region every attribute is inert, so the markup you ship is the markup you style.
-
-## `aria-busy="true"`
-
-Set it on the region that is loading, or on the component root, and remove it when the data lands. In React, pass it to the component as a prop and forward it to the root element; a Suspense fallback is the component with `aria-busy="true"` and no data. A framework that streams or swaps HTML (Astro server islands, Turbo, htmx) puts it on the placeholder and the swap takes it off.
-
-Add `inert` beside it whenever the fallback renders links or controls. A skeleton's buttons are still focusable; `inert` takes the subtree out of the tab order and the accessibility tree, and nothing does that for you. React 19 renders `inert` as a boolean attribute; on React 18 write `inert=""`.
-
-For a request you run yourself, [Delay and hold](/examples#delay-and-hold) waits before setting the attribute and keeps it long enough once set.
-
-## `data-bones-type`
-
-| Value     | Effect                                                                                         |
-| --------- | ---------------------------------------------------------------------------------------------- |
-| `"text"`  | Paint a text bar even where inference would not, or would paint a block.                       |
-| `"block"` | Paint one filled box the size of the element and hide its descendants. A `div` avatar, a card. |
-
-Explicit rules are unlayered, so no page rule in a layer outranks them, and an unlayered one has to beat two attribute selectors on specificity or come from a `style` attribute. A page rule that sets `color` on an inferred leaf keeps that text visible over its bar; on a `data-bones-type="text"` element the text hides.
-
-## `data-bones-lines`
-
-An integer. Paints that many stacked bars in one element, one per line height, with the last bar at 60% width. The element becomes `display: block`.
+A region is active when the same element has both `data-bones` and `aria-busy="true"`. An empty field can be its own region. Every nested `data-bones` element starts a separate region, even if it has no busy attribute.
 
 ```html
-<p data-bones-lines="3"></p>
+<article data-bones aria-busy="true">
+  <h2></h2>
+  <section data-bones aria-busy="false">
+    <p></p>
+  </section>
+</article>
 ```
 
-Values 2 through 8 work in every supported browser. Any other integer works where the browser supports `attr()` with a type: Chrome 133, Firefox 155, and Safari after it ships its Interop 2026 work. Elsewhere an out-of-range value paints one line.
+Only the heading gets a bar. A nested busy region also works inside an idle parent.
 
-## `data-bones-length`
+## Fields
 
-An integer. Makes the bar that many characters wide, measured in the element's own font. A block leaf with a length no longer takes a share of its container, and an inline-block leaf no longer sizes to its content.
+Bones checks `:empty` on each field. Text, including spaces and line breaks, and child elements prevent a match. Comments do not. Clearing the busy state removes any remaining bars.
 
-```html
-<h3 data-bones-length="9"></h3>
-```
+| Element or attribute                    | Behavior while empty                                                    |
+| --------------------------------------- | ----------------------------------------------------------------------- |
+| `h1` through `h6`, `span`, `time`, `dd` | One full line of space for the bar                                      |
+| `p`                                     | One or more full lines                                                  |
+| `data-bone="text"`                      | Enables a bar on another text container, such as a `div`                |
+| `data-bone="inline"`                    | Aligns a single bar with nearby lowercase text                          |
+| `data-bone="block"`                     | Paints the existing box with its own dimensions and corners             |
+| `data-bone="off"`                       | Excludes this element and its subtree, including nested loading regions |
 
-Values 1 through 40 work in every supported browser. Any other integer works where the browser supports `attr()` with a type, as for `data-bones-lines`. Elsewhere an out-of-range value paints 4 characters.
+Text bars use the field's `::before`. The inline bar is `1ex` tall and uses `vertical-align: middle`. Paragraphs and fields with `data-bone-lines` keep their full lines even with an inline marker.
 
-A length is a modifier, not a type. An inferred leaf with a length is still inferred. The width itself is unlayered, so a page `width` rule does not override the length from inside a layer or at lower specificity. A more specific rule, or a `style` attribute, does; the length still holds as a minimum width. On an inline element `width` does nothing, so the length sets the placeholder width of an empty inline leaf and leaves a non-empty one at its text width.
+With the [Tailwind v4 import](/styling#tailwind-v4), `bone:` targets the `::before` of an empty field without a block marker. Spacing utilities leave the loaded text unchanged.
 
-## `data-bones-auto="off"`
+A block marker takes precedence on a text element. Images and controls get no automatic placeholders. Buttons, selects, textareas, status messages, and elements with `aria-hidden="true"` stop inference in the surrounding region.
 
-Exempts the element and its subtree from inference. Use it on a label, a status line, or a control that should stay readable while the data around it loads. Explicit `data-bones-type` inside the subtree still paints. Set it on `<body>` and only explicit markup paints anywhere.
+## Sizing attributes
 
-## `data-bones-animate`
+| Attribute           | Value                              | Effect                                                                             |
+| ------------------- | ---------------------------------- | ---------------------------------------------------------------------------------- |
+| `data-bone-lines`   | Positive integer                   | Sets the number of bars while loading.                                             |
+| `data-bone-reserve` | Bare attribute, `true`, or `false` | Keeps the configured line count as a minimum height after loading.                 |
+| `data-bone-width`   | Length or percentage               | Sets the width of the bars while loading.                                          |
+| `data-bone-radius`  | Length, or a percentage on a block | Sets the corner radius while loading. Blocks keep their own corners unless marked. |
 
-| Value       | Effect                                                        |
-| ----------- | ------------------------------------------------------------- |
-| `"shimmer"` | A highlight sweeps across each bone. The default.             |
-| `"pulse"`   | Each bone fades in and out. Also the reduced-motion fallback. |
-| `"none"`    | Bones stay still.                                             |
+A line count or width also marks a custom text field, such as a `div`. The block marker takes precedence over both. An empty or invalid line count defaults to one. The minimum never clips longer text.
 
-Works on the bone itself, on the busy element, or on any ancestor. The nearest value wins.
+By default, a field returns to its natural height when text arrives or the region stops loading. A bare `data-bone-reserve` or a value of `true` keeps the minimum height on a field. On a `data-bones` region, it applies to fields with a line count in that region. A field can override the region with `data-bone-reserve="false"`. Nested regions have independent settings. Width and radius apply only while loading.
 
-## Inference
+Empty paragraphs and fields with `data-bone-lines` use `display: grid` to fill extra height with bars. Reserved plain text uses a grid row to keep the requested lines inside the padding and border. This works with `data-bone-lines` and `--bone-lines`. Fields with child elements keep their inline content together and use the field’s minimum height. See [how to reserve space](/styling#keep-nearby-content-in-place).
 
-| Element                                                                                                                                        | Treatment |
-| ---------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| Any element with no element children                                                                                                           | Text bar  |
-| `img`, `svg`, `video`, `canvas`, `picture`, `iframe`, `embed`, `object`, `audio`, `button`, `input`, `select`, `textarea`, `progress`, `meter` | Block     |
-| `hr`, `br`, and anything inside `svg`, `picture`, `select`, or `object`                                                                        | Nothing   |
+Bones puts its layout defaults in the `theme.bones` cascade layer. With Tailwind v4’s standard layer order, component and utility styles take precedence whether you import Bones first or last. Unlayered styles also take precedence.
 
-A text bar is capped at 85%, 100%, 92%, or 60% of its container by position, so a run of block-level lines looks organic. A leaf that sizes to its content, such as an inline-block badge in a flex row, keeps that width. An empty leaf gets 4 characters of width.
+## CSS properties
 
-The bar sits inside the element's padding with rounded ends at the content edge, so a padded badge keeps its shape while it loads. Padding in `px`, `em`, or `rem` is exact. Percentage padding resolves against a different box on the bar and misses. A page reset that zeroes padding on `::after` does not move the bar.
+| Property           | Default                                                      | Effect                                                                 |
+| ------------------ | ------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| `--bone-width`     | `8ch`, or `100%` for paragraphs and fields with a line count | Width of the bar, capped by available space                            |
+| `--bone-lines`     | `1`                                                          | Overrides `data-bone-lines`. The same `data-bone-reserve` rules apply. |
+| `--bone-surface`   | `Canvas`                                                     | Background beneath the tint on empty blocks. Text bars ignore it.      |
+| `--bone-base`      | Current text color at 15% opacity                            | Fill color                                                             |
+| `--bone-highlight` | Current text color at 7% opacity                             | Shimmer highlight                                                      |
+| `--bone-radius`    | `4px`                                                        | Radius of the bar ends or a block with `data-bone-radius`.             |
+| `--bone-animation` | `bone-shimmer`                                               | Animation name. Other choices are `bone-pulse` and `none`.             |
+| `--bone-duration`  | `1.5s`                                                       | Duration of one cycle                                                  |
 
-An `img` with no `src`, or `src=""`, gets a box sized by its `width` and `height` and a transparent pixel in place of the browser's broken-image glyph. A Content Security Policy that blocks `data:` images shows the glyph again.
+In a content-sized flex item, a percentage bar contributes `8ch` to intrinsic sizing. This lets the parent measure the bar before it has a width. The bar can shrink to fit a narrower parent.
 
-## Custom properties
+These properties inherit and override the matching sizing attributes. A nested region has an independent busy state and inherits its parent’s theme.
 
-| Property           | Default                       | Used for                         |
-| ------------------ | ----------------------------- | -------------------------------- |
-| `--bone-base`      | the text color at 12% opacity | Bone color                       |
-| `--bone-highlight` | the text color at 6% opacity  | Shimmer highlight                |
-| `--bone-radius`    | `4px`                         | Corner radius. Must have a unit. |
-| `--bone-duration`  | `1.5s`                        | Animation duration               |
+## Accessibility
 
-`--bone-radius: 0` is invalid inside the multi-line mask; write `0px`.
+Bones leaves focus and interaction under application control. The `aria-busy` attribute tells assistive technology that updates are pending. It does not disable controls. The stylesheet stops animations for reduced motion and uses the system `GrayText` color in forced colors mode.
 
 ## Browser support
 
-CSS nesting, `@scope`, `:has()`, relative color syntax, `lh` units, `mask`, and `clip-path` with a geometry box. Baseline 2024.
+Bones targets **Chrome 120+, Edge 120+, Firefox 146+, and Safari 17.4+**.
+
+Bones uses [CSS `@scope`](https://caniuse.com/css-cascade-scope) to limit skeletons to the loading region. Browsers without `@scope` skip the skeletons and show your content when it arrives.
+
+Chrome and Edge added `@scope` in version 118. Bones also uses the [unprefixed `mask` property](https://caniuse.com/css-masks) to draw text bars. Both browsers added support for it in version 120. The stylesheet also uses CSS nesting, `lh`, and `color-mix()`.
+
+[Typed `attr()`](https://caniuse.com/css3-attr) is optional. Without it, `data-bone-width` and `data-bone-radius` use the default sizes. The values `1` through `6` still work for `data-bone-lines`. Other counts fall back to one line.
+
+For exact sizes across browsers that support Bones, [use CSS variables](/styling#browsers-without-typed-attr). For example, `--bone-lines: 8` with `data-bone-reserve` keeps eight lines of space.

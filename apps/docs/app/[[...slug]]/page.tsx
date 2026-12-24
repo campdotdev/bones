@@ -2,11 +2,13 @@ import { source } from "@/lib/source";
 import { DocsPage, DocsBody, DocsTitle, DocsDescription } from "fumadocs-ui/layouts/docs/page";
 import { notFound } from "next/navigation";
 import defaultMdxComponents from "fumadocs-ui/mdx";
-import { DemoPokemonCard } from "@/components/demo/pokemon-card";
+import { FieldDemo } from "@/components/demo/field-demo";
+import { DemoProfileCard } from "@/components/demo/profile-card";
 
 const customMdxComponents = {
   ...defaultMdxComponents,
-  DemoPokemonCard,
+  DemoProfileCard,
+  FieldDemo,
 };
 
 interface Props {
@@ -23,7 +25,7 @@ export default async function Page({ params }: Props) {
 
   return (
     <DocsPage toc={page.data.toc} full={page.data.full}>
-      <DocsTitle>{page.data.title}</DocsTitle>
+      <DocsTitle className="font-display">{page.data.title}</DocsTitle>
       <DocsDescription>{page.data.description}</DocsDescription>
       <DocsBody>
         <MDX components={customMdxComponents} />

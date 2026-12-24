@@ -6,11 +6,15 @@ import { describe, expect, test } from "vite-plus/test";
 const pkg = JSON.parse(readFileSync(join(import.meta.dirname, "../package.json"), "utf8"));
 
 describe("package.json", () => {
-  test("exports exactly the stylesheet and package.json", () => {
-    expect(Object.keys(pkg.exports).sort()).toEqual(["./css", "./package.json"]);
+  test("exports the plain CSS and Tailwind entry points alongside package.json", () => {
+    expect(Object.keys(pkg.exports).sort()).toEqual(["./css", "./package.json", "./tailwind"]);
     expect(pkg.exports["./css"]).toEqual({
       style: "./src/css/bones.css",
       default: "./src/css/bones.css",
+    });
+    expect(pkg.exports["./tailwind"]).toEqual({
+      style: "./src/css/tailwind.css",
+      default: "./src/css/tailwind.css",
     });
   });
 

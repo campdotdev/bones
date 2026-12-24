@@ -16,30 +16,46 @@ const profile = {
 };
 
 const card = document.querySelector<HTMLElement>(".card")!;
-const avatar = card.querySelector("img")!;
+const avatar = card.querySelector(".avatar")!;
 const fields = ["name", "role", "bio"] as const;
 const reload = document.querySelector<HTMLButtonElement>("#reload")!;
+const refresh = document.querySelector<HTMLButtonElement>("#refresh")!;
 const speed = document.querySelector<HTMLSelectElement>("#speed")!;
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function fill(): void {
-  avatar.src = profile.avatar;
+async function prepareAvatar() {
+  const image = new Image(72, 72);
+  image.alt = "";
+  image.src = profile.avatar;
+  try {
+    await image.decode();
+    return image;
+  } catch {
+    return "SG";
+  }
+}
+
+function fill(portrait: HTMLImageElement | string): void {
+  avatar.replaceChildren(portrait);
   for (const id of fields) document.getElementById(id)!.textContent = profile[id];
 }
 
-// The old content stays on screen while the request runs. If bones show,
-// they are sized from it; if the response beats `delay`, nothing flashes.
-async function load(): Promise<void> {
-  reload.disabled = true;
+async function load(reset: boolean): Promise<void> {
+  reload.disabled = refresh.disabled = true;
+  if (reset) {
+    avatar.replaceChildren();
+    for (const id of fields) document.getElementById(id)!.replaceChildren();
+  }
   const done = busy(card);
   await sleep(Number(speed.value));
-  fill();
-  done();
-  reload.disabled = false;
+  const portrait = await prepareAvatar();
+  await done(() => fill(portrait));
+  reload.disabled = refresh.disabled = false;
 }
 
-reload.addEventListener("click", () => void load());
-void load();
+reload.addEventListener("click", () => void load(true));
+refresh.addEventListener("click", () => void load(false));
+void load(true);

@@ -1,0 +1,627 @@
+import assert from "node:assert/strict";
+import { chromium, firefox, webkit } from "playwright";
+import { picker } from "./select.mjs";
+import { serve } from "./serve.mjs";
+
+// Check the generated Tailwind utilities in both the reference and live panes.
+// The frame, not the browser viewport, controls the grid breakpoints.
+async function checkTailwind(page, id, expectedWidth) {
+  const field = page.locator(".layers p[data-bone-width]").first();
+  assert.equal(await field.getAttribute("data-bone-width"), expectedWidth, id);
+  if (expectedWidth.endsWith("%")) {
+    const fraction = await field.evaluate((el) => {
+      const style = getComputedStyle(el);
+      const available =
+        el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      return parseFloat(getComputedStyle(el, "::before").width) / available;
+    });
+    assert.ok(Math.abs(fraction - parseFloat(expectedWidth) / 100) < 0.01, id);
+  }
+  const dimensions = await page.locator(".frame").evaluateAll((frames, id) => {
+    return frames.map((frame) => {
+      const at = (width) => {
+        frame.style.width = width + "px";
+      };
+      const fields = [...frame.querySelectorAll("[data-check]")];
+      try {
+        at(240);
+        if (id === "flex-sizing") {
+          const [a, b, c, d, count] = fields;
+          return {
+            equal: a.offsetWidth === b.offsetWidth,
+            autoEqual: c.offsetWidth === d.offsetWidth,
+            basis: [getComputedStyle(a).flexBasis, getComputedStyle(c).flexBasis],
+            countWidth: count.offsetWidth,
+            bar: parseFloat(getComputedStyle(count, "::before").width) || 0,
+          };
+        }
+        if (id === "width-limits") {
+          const [full, capped, tall] = fields;
+          const narrow = full.offsetWidth === capped.offsetWidth;
+          at(640);
+          return {
+            narrow,
+            wide: full.offsetWidth > capped.offsetWidth,
+            cap: capped.offsetWidth,
+            height: tall.offsetHeight,
+          };
+        }
+        if (id === "truncation") {
+          const title = fields[0].querySelector("p");
+          return {
+            min: getComputedStyle(title.parentElement).minWidth,
+            overflow: getComputedStyle(title).textOverflow,
+            clipped: title.scrollWidth > title.clientWidth,
+          };
+        }
+        return [359, 360, 639, 640].map((width) => {
+          at(width);
+          return fields.filter((el) => el.offsetTop === fields[0].offsetTop).length;
+        });
+      } finally {
+        frame.style.removeProperty("width");
+      }
+    });
+  }, id);
+  const [loaded, loading] = dimensions;
+  if (id === "flex-sizing") {
+    for (const row of dimensions) {
+      assert.ok(row.equal);
+      assert.deepEqual(row.basis, ["0%", "auto"]);
+      assert.equal(row.countWidth, 32);
+    }
+    assert.ok(loading.bar > 0);
+    assert.ok(loading.autoEqual && !loaded.autoEqual);
+  } else if (id === "width-limits") {
+    for (const row of dimensions)
+      assert.deepEqual(row, { narrow: true, wide: true, cap: 224, height: 80 });
+  } else if (id === "truncation") {
+    assert.deepEqual(loaded, { min: "0px", overflow: "ellipsis", clipped: true });
+    assert.deepEqual(loading, { ...loaded, clipped: false });
+  } else {
+    for (const columns of dimensions) assert.deepEqual(columns, [1, 2, 2, 3]);
+  }
+}
+
+async function checkCodeScroll(viewport) {
+  const { inset, scrollable } = await viewport.evaluate((node) => {
+    const frame = node.parentElement.getBoundingClientRect();
+    const box = node.getBoundingClientRect();
+    node.scrollLeft = node.scrollWidth;
+    const scrollable = node.scrollLeft > 0;
+    node.scrollLeft = 0;
+    return {
+      inset: Math.min(box.left - frame.left, frame.right - box.right, frame.bottom - box.bottom),
+      scrollable,
+    };
+  });
+  assert.ok(inset >= 5, "Scrollbars have room inside the code frame");
+  assert.ok(scrollable, "Long lines still scroll horizontally");
+}
+
+async function examplePalette(page, action, card) {
+  const palette = {};
+  const activeLink = page.locator('#nd-sidebar a[data-active="true"]');
+  const colors = (locator) =>
+    locator.evaluate(async (el) => {
+      // Theme changes transition the sidebar link and shadcn buttons.
+      await Promise.all(el.getAnimations().map((animation) => animation.finished));
+      const { color, backgroundColor, borderColor } = getComputedStyle(el);
+      return { color, backgroundColor, borderColor };
+    });
+  for (const theme of ["dark", "light"]) {
+    await page.locator("html." + theme).waitFor();
+    const primary = (await colors(activeLink)).color;
+    const mono = theme === "dark" ? "rgb(245, 245, 245)" : "rgb(34, 34, 37)";
+    assert.equal(primary, mono, theme + " sidebar uses Mono");
+    const button = await colors(action);
+    assert.equal(button.backgroundColor, primary, theme + " action matches the active link");
+    palette[theme] = { label: button.color, card: await colors(card) };
+    await page.getByRole("button", { name: "Toggle Theme" }).click();
+  }
+  return palette;
+}
+
+async function check(browser, url) {
+  const page = await browser.newPage({ viewport: { width: 1360, height: 900 } });
+  const errors = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+  page.setDefaultTimeout(10000);
+  await page.goto(new URL("/playground/dashboard", url).href);
+  await page.waitForFunction(
+    () => parseInt(document.querySelector(".pane-title small")?.textContent) > 0,
+  );
+  await page.evaluate(() => document.fonts.ready);
+  const button = (name) => page.getByRole("button", { name, exact: true });
+  const state = picker(page, "Loading state");
+  const preview = page.locator(".layers .sample").first();
+  const cases = await page
+    .locator('#nd-sidebar a[href^="/playground/"]:not([href="/playground/gallery"])')
+    .evaluateAll((links) => links.map((a) => [a.pathname.split("/").pop(), a.textContent]));
+  assert.ok(cases.length >= 29);
+  const tailwind = {
+    "flex-sizing": "24ch",
+    "width-limits": "75%",
+    truncation: "70%",
+    "responsive-grid": "70%",
+  };
+  assert.deepEqual(
+    cases.filter(([id]) => tailwind[id]).map(([id]) => id),
+    Object.keys(tailwind),
+  );
+  for (const [id, title] of cases) {
+    await page.locator(`#nd-sidebar a[href="/playground/${id}"]`).click();
+    await page.waitForFunction(
+      (title) => document.querySelector("h1")?.textContent === title,
+      title,
+    );
+    assert.equal(await state.value(), "Loading", title);
+    const component = await page.locator(".file code").textContent();
+    assert.match(component, /^export function /, title);
+    assert.equal(component.match(/export function /g).length, 1, title);
+    // Test actual paint. Empty nodes alone are insufficient evidence that the selector works.
+    const paint = await preview.evaluate((root) => {
+      const elements = [...root.querySelectorAll("*")];
+      const bars = elements.filter(
+        (el) => getComputedStyle(el, "::before").content === '""' && el.matches(":empty"),
+      );
+      const blocks = elements.filter(
+        (el) =>
+          el.matches('[data-bone="block"]:empty') &&
+          getComputedStyle(el).animationName === "bone-shimmer",
+      );
+      return {
+        count: bars.length + blocks.length,
+        controls: bars.filter((el) =>
+          el.closest("button, input, select, textarea, [role=status], [data-bone=off]"),
+        ).length,
+      };
+    });
+    assert(paint.count > 0, `No bars or blocks in ${title}`);
+    assert.equal(paint.controls, 0, title);
+    if (tailwind[id]) await checkTailwind(page, id, tailwind[id]);
+    if (id === "dashboard" || id === "badges") {
+      const selector = id === "dashboard" ? ".growth" : '[data-slot="badge"]';
+      const [loaded, loading] = await page.locator(".sample").evaluateAll(
+        (samples, selector) =>
+          samples.map((sample) =>
+            [...sample.querySelectorAll(selector)].map((badge) => ({
+              height: badge.offsetHeight,
+              background: getComputedStyle(badge).backgroundColor,
+              padding: getComputedStyle(badge).padding,
+            })),
+          ),
+        selector,
+      );
+      assert.ok(loaded.length > 0);
+      assert.deepEqual(loading, loaded, title + " badge styles");
+    }
+    if (id === "account-preferences") {
+      const digest = preview.getByRole("switch", { name: "Weekly digest" });
+      assert.equal(await digest.getAttribute("aria-checked"), "true");
+      await digest.click();
+      assert.equal(await digest.getAttribute("aria-checked"), "false");
+    }
+    if (id === "team-members") {
+      await button("Custom").click();
+      await page.getByRole("slider").fill("240");
+      for (const phase of ["Loading", "Partial", "Loaded"]) {
+        await state.choose(phase);
+        const fits = await preview.evaluate((root) =>
+          [...root.querySelectorAll("[data-check]")].every(
+            (row) =>
+              row.getBoundingClientRect().right <= root.getBoundingClientRect().right &&
+              row.scrollWidth <= row.clientWidth,
+          ),
+        );
+        assert.ok(fits, "Member badges fit at 240px during " + phase);
+      }
+      await state.choose("Loading");
+      await button("Responsive").click();
+    }
+    if (id === "profile") {
+      const avatar = preview.locator('[data-slot="avatar"]');
+      for (const theme of ["Light", "Dark"]) {
+        if (theme === "Dark") await button("Toggle Theme").click();
+        const { surface, backing, overlap, height } = await avatar.evaluate((node) => {
+          const card = node.closest(".profile");
+          const cover = card.querySelector(".photo").getBoundingClientRect();
+          const box = node.getBoundingClientRect();
+          return {
+            surface: getComputedStyle(card).backgroundColor,
+            backing: getComputedStyle(node).backgroundColor,
+            overlap: cover.bottom - box.top,
+            height: box.height,
+          };
+        });
+        assert.ok(overlap > 0 && overlap < height, "The avatar straddles the cover edge");
+        assert.equal(backing, surface, theme + " avatar backing");
+      }
+      await button("Toggle Theme").click();
+    }
+    if (id === "social-feed") {
+      await button("Tablet").click();
+      const [loaded, loading] = await page
+        .locator(".sample .example-card > p")
+        .evaluateAll((captions) =>
+          captions.map((caption) =>
+            Math.round(caption.offsetHeight / parseFloat(getComputedStyle(caption).lineHeight)),
+          ),
+        );
+      assert.equal(loading, 2, "The feed estimates two lines");
+      assert.equal(loaded, 1, "A short caption releases the second line");
+      await button("Responsive").click();
+    }
+    if (id === "width-limits") {
+      await button("Code").click();
+      assert.equal(await page.locator(".sample").count(), 1);
+      const file = page.locator(".source-panel > .source .file");
+      await file.locator(".bone-line").first().waitFor();
+      assert.match(await file.locator(".bone-line").first().textContent(), /data-bone-width="75%"/);
+      assert.equal(await file.locator("code").textContent(), component);
+      // Exercise the real copy button without writing to the system clipboard.
+      await page.evaluate(() => {
+        Object.defineProperty(navigator, "clipboard", {
+          configurable: true,
+          value: {
+            writeText: async (text) => {
+              window.copiedCode = text;
+            },
+          },
+        });
+      });
+      await button("Copy code").click();
+      assert.equal(await page.evaluate(() => window.copiedCode), component);
+      for (const width of [320, 1360]) {
+        await page.setViewportSize({ width, height: 860 });
+        const { beside, wrapped, fits } = await page.evaluate(() => {
+          const pre = document.querySelector(".file pre");
+          const preview = document.querySelector(".stage").getBoundingClientRect();
+          return {
+            beside: pre.getBoundingClientRect().left >= preview.right,
+            wrapped: pre.clientWidth === pre.scrollWidth,
+            fits: document.documentElement.scrollWidth <= innerWidth,
+          };
+        });
+        assert.deepEqual(
+          { beside, wrapped, fits },
+          { beside: width > 320, wrapped: true, fits: true },
+        );
+      }
+      await button("Wrap lines").click();
+      await checkCodeScroll(file.locator("pre"));
+      await button("Wrap lines").click();
+      await picker(page, "Source file").choose("tailwind.tsx");
+      assert.match(await file.textContent(), /export function FlexSizing/);
+      await picker(page, "Source file").choose("shared.tsx");
+      assert.match(await file.textContent(), /export function fields/);
+      await picker(page, "Source file").choose("examples.css");
+      await file.locator(".shiki").waitFor();
+      assert.match(await file.textContent(), /\.sample/);
+      await button("Component").click();
+      await button("Compare").click();
+    }
+    if (id === "article") {
+      assert.equal(await preview.getAttribute("data-bone-reserve"), "true");
+      await button("Setup").click();
+      assert.match(await page.locator(".file code").textContent(), /data-bones data-bone-reserve/);
+      await button("Component").click();
+      for (const [device, lines] of [
+        ["Tablet", 3],
+        ["Mobile", 5],
+      ]) {
+        await button(device).click();
+        const sizes = await page.locator(".story").evaluateAll((articles) =>
+          articles.map((article) => {
+            const heading = article.querySelector("h2");
+            const text = article.querySelector("p");
+            const count = (node) =>
+              Math.round(
+                node.getBoundingClientRect().height / parseFloat(getComputedStyle(node).lineHeight),
+              );
+            return {
+              heading: count(heading),
+              text: count(text),
+              byline: article.querySelector(".identity").offsetTop - heading.offsetTop,
+              bars: parseFloat(getComputedStyle(heading, "::before").height) || 0,
+            };
+          }),
+        );
+        const [loaded, loading] = sizes;
+        assert.equal(loading.heading, 2, device);
+        assert.equal(loading.text, lines, device);
+        assert.equal(loaded.heading, loading.heading, device);
+        assert.equal(loaded.byline, loading.byline, device);
+        assert.equal(loaded.bars, 0);
+        assert.ok(loading.bars > 0);
+      }
+      await button("Responsive").click();
+    }
+    if (id === "typography") {
+      const { actual, expected } = await preview.locator("h2").evaluate((title) => {
+        const bar = getComputedStyle(title, "::before");
+        const typed = CSS.supports(
+          "inline-size",
+          "attr(data-bone-width type(<length-percentage>))",
+        );
+        // Each rounded end of the mask spans twice the requested radius.
+        return { actual: bar.maskSize, expected: typed ? ", 4px " : ", 8px " };
+      });
+      assert.ok(actual.includes(expected), actual);
+      await button("Tablet").click();
+      const paragraphs = await page
+        .locator(".sample .example-card > p")
+        .evaluateAll((nodes) =>
+          nodes.map((p) => p.offsetHeight / parseFloat(getComputedStyle(p).lineHeight)),
+        );
+      assert.deepEqual(paragraphs, [3, 3], "The paragraph reserves three lines in both panes");
+      await button("Responsive").click();
+    }
+    if (id === "unmarked-slots") {
+      const titles = await preview
+        .locator('[data-slot="card-title"]')
+        .evaluateAll((nodes) => nodes.map((n) => getComputedStyle(n, "::before").content));
+      assert.deepEqual(titles, ["none", '""']);
+    }
+    if (id === "data-table") {
+      const heights = await page
+        .locator(".orders")
+        .evaluateAll((tables) => tables.map((table) => table.offsetHeight));
+      assert.equal(heights[0], heights[1], "Table row heights must stay stable");
+    }
+    if (id === "media") {
+      // Hold the decode promise even when the reference pane warmed the cache.
+      await page.evaluate(() => {
+        const decode = HTMLImageElement.prototype.decode;
+        const gate = new Promise((resolve) => {
+          window.releaseImages = () => {
+            HTMLImageElement.prototype.decode = decode;
+            resolve();
+          };
+        });
+        HTMLImageElement.prototype.decode = async function () {
+          await decode.call(this);
+          await gate;
+        };
+      });
+      await state.choose("Loaded");
+      assert.equal(await preview.getAttribute("aria-busy"), "false");
+      const photos = preview.locator(".photo");
+      assert.deepEqual(
+        await photos.evaluateAll((nodes) =>
+          nodes.map(
+            (node) =>
+              node.matches('[data-bones][aria-busy="true"]:empty') &&
+              getComputedStyle(node).animationName === "bone-shimmer",
+          ),
+        ),
+        [true, true, true],
+      );
+      await page.evaluate(() => window.releaseImages());
+      for (const photo of await photos.all()) {
+        await photo.locator("img").waitFor();
+        assert.equal(await photo.getAttribute("aria-busy"), "false");
+      }
+      await state.choose("Loading");
+    }
+    if (id === "nested-requests") {
+      await preview.getByText("Resolve members").click();
+      assert.equal(await preview.locator("[data-bones]").getAttribute("aria-busy"), "false");
+      assert.equal(await preview.getAttribute("aria-busy"), "true");
+    }
+    for (const phase of ["Partial", "Loaded", "Refreshing", "Empty", "Error"]) {
+      await state.choose(phase);
+      const busy = ["Partial", "Refreshing"].includes(phase);
+      assert.equal(await preview.getAttribute("aria-busy"), String(busy), title + " " + phase);
+      if (phase === "Loaded") {
+        await preview
+          .locator('[data-bone="block"][aria-busy="true"]')
+          .first()
+          .waitFor({ state: "detached" });
+        assert.equal(await preview.locator("[data-bone=block]:empty").count(), 0, title);
+      }
+    }
+    await state.choose("Loading");
+  }
+
+  await page.locator('#nd-sidebar a[href="/playground/dashboard"]').click();
+  await page.getByRole("heading", { name: "Dashboard" }).waitFor();
+  for (const width of [320, 390, 800, 1024, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const dimensions = await page.evaluate(() => ({
+      sizes: [...document.querySelectorAll(".frame")].map((el) => [
+        el.offsetWidth,
+        el.offsetHeight,
+      ]),
+      overflow: document.documentElement.scrollWidth > innerWidth,
+    }));
+    assert.deepEqual(
+      dimensions.sizes[0],
+      dimensions.sizes[1],
+      `Dashboard pane sizes at ${width}px`,
+    );
+    assert.equal(dimensions.overflow, false, `Page overflow at ${width}px`);
+  }
+  const report = page.getByRole("button", { name: /^Layout changes/ });
+  await report.click();
+  await page.locator(".report p").waitFor();
+  await report.click();
+  assert.equal(await report.getAttribute("aria-expanded"), "false");
+  await button("Mobile").click();
+  assert.equal(await preview.evaluate((el) => el.offsetWidth), 375);
+  await button("Custom").click();
+  await page.getByRole("slider").fill("315");
+  assert.equal(await preview.evaluate((el) => el.offsetWidth), 315);
+  await button("Responsive").click();
+  await button("Overlay").click();
+  await page.getByRole("slider", { name: "Overlay opacity" }).fill("72");
+  assert.equal(
+    await page.locator(".overlay").evaluate((el) => getComputedStyle(el).opacity),
+    "0.72",
+  );
+  await button("Preview").click();
+  assert.equal(await page.locator(".sample").count(), 1);
+  const animation = () =>
+    preview.locator(".plot").evaluate((el) => getComputedStyle(el).animationName);
+  await button("Playground settings").click();
+  const duration = picker(page, "Replay duration");
+  await duration.choose("1 second");
+  assert.equal(await duration.value(), "1 second");
+  await button("Reset").click();
+  assert.equal(await duration.value(), "2.4 seconds");
+  await page.getByRole("combobox", { name: "Replay duration" }).click();
+  await page.getByRole("listbox").waitFor();
+  await page.keyboard.press("Escape");
+  await page.getByRole("listbox").waitFor({ state: "hidden" });
+  assert.ok(await button("Reset").isVisible());
+  await page.keyboard.press("Escape");
+  await button("Reset").waitFor({ state: "hidden" });
+  await picker(page, "Animation").choose("Pulse");
+  assert.equal(await animation(), "bone-pulse");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  assert.equal(await animation(), "none");
+  await button("Toggle Theme").click();
+  await button("Expand code").click();
+  const dialog = page.getByRole("dialog", { name: "Dashboard source" });
+  await dialog.locator(".shiki").waitFor();
+  assert.match(await dialog.locator(".file").textContent(), /function Dashboard/);
+  assert.ok(
+    await dialog
+      .locator(".file .line")
+      .first()
+      .evaluate(
+        (line) =>
+          parseFloat(getComputedStyle(line).paddingLeft) >
+          parseFloat(getComputedStyle(line, "::before").width),
+      ),
+    "Code clears the line numbers",
+  );
+  await picker(page, "Source file", dialog).choose("shared.tsx");
+  assert.match(await dialog.locator(".file").textContent(), /export function fields/);
+  await dialog.getByRole("combobox", { name: "Source file" }).press("Enter");
+  await page.getByRole("listbox").waitFor();
+  await page.keyboard.press("Escape");
+  await page.getByRole("listbox").waitFor({ state: "hidden" });
+  assert.ok(await dialog.isVisible());
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
+  await button("Replay").click();
+  await page.waitForFunction(
+    () =>
+      document.querySelector('[aria-label="Loading state"] [data-slot="select-value"]')
+        .textContent === "Loaded",
+  );
+  await page.keyboard.press("/");
+  await page.waitForSelector('input[aria-label="Search examples"]:focus');
+  await page.getByLabel("Search examples").fill("RTL");
+  assert.equal(
+    await page
+      .locator('#nd-sidebar a[href^="/playground/"]:not([href="/playground/gallery"])')
+      .count(),
+    1,
+  );
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.locator('#nd-sidebar a[href="/playground/gallery"]').click();
+  const gallery = page.locator(".gallery-grid");
+  await gallery.waitFor();
+  assert.equal(await gallery.locator(".gallery-item").count(), 1);
+  await page.getByLabel("Search examples").clear();
+  assert.equal(await gallery.locator(".gallery-item").count(), cases.length);
+  const category = picker(page, "Gallery category");
+  const galleryState = picker(page, "Gallery state");
+  await category.choose("shadcn/ui");
+  assert.equal(await gallery.locator(".gallery-item").count(), 8);
+  const gap = () =>
+    gallery
+      .locator('[class~="bone:ms-1"]')
+      .evaluate((el) => getComputedStyle(el, "::before").marginInlineStart);
+  assert.equal(await gap(), "4px");
+  const chart = gallery.getByRole("img", { name: "Loading revenue chart" });
+  assert.equal(await chart.locator('[data-bone="block"]').count(), 12);
+  assert.equal(
+    await chart
+      .locator("div")
+      .first()
+      .evaluate((el) => getComputedStyle(el).animationName),
+    "bone-shimmer",
+  );
+  const thumbnail = gallery.locator(".order-thumbnail .photo").first();
+  assert.equal(
+    await thumbnail.evaluate((el) => el.offsetHeight === el.offsetWidth && el.offsetWidth > 0),
+    true,
+  );
+  await galleryState.choose("Loaded");
+  assert.equal(await gap(), "0px");
+  assert.equal(await gallery.locator('.sample[aria-busy="false"]').count(), 8);
+  await gallery.getByRole("link", { name: "Team members" }).click();
+  await page.getByRole("heading", { name: "Team members" }).waitFor();
+  assert.match(await page.locator(".file code").textContent(), /function TeamMembers/);
+  await page.goBack();
+  await gallery.waitFor();
+  assert.equal(await category.value(), "shadcn/ui");
+  assert.equal(await galleryState.value(), "Loaded");
+  await page.setViewportSize({ width: 320, height: 760 });
+  await category.choose("All categories");
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+  await button("Open Sidebar").click();
+  const integration = picker(page, "Filter by integration");
+  await integration.choose("Configured");
+  assert.equal(await integration.value(), "Configured");
+  await integration.choose("All integrations");
+  await page.getByRole("link", { name: "Documentation", exact: true }).click();
+  await page.waitForURL(new URL("/", url).href);
+  const code = page.locator(".comparison-grid figure .fd-scroll-container");
+  await checkCodeScroll(code);
+  await page.setViewportSize({ width: 2048, height: 900 });
+  await page.locator("#nd-sidebar").waitFor();
+  const sidebarWidth = () => page.locator("#nd-sidebar").evaluate((el) => el.offsetWidth);
+  const docsSidebar = await sidebarWidth();
+  assert.ok(await page.locator("#nd-page").evaluate((el) => el.offsetWidth <= 900));
+  await checkCodeScroll(code);
+  const switchLink = page
+    .locator("#nd-sidebar")
+    .getByRole("link", { name: /^(Playground|Documentation)$/ });
+  const linkTop = () => switchLink.evaluate((el) => el.getBoundingClientRect().top);
+  const docsLinkTop = await linkTop();
+  const docsPalette = await examplePalette(
+    page,
+    button("Show profile"),
+    page.locator(".comparison-grid article"),
+  );
+  await switchLink.click();
+  await gallery.waitFor();
+  assert.equal(new URL(page.url()).pathname, "/playground/gallery");
+  assert.equal(await sidebarWidth(), docsSidebar, "Navigation keeps its width on large screens");
+  assert.equal(await linkTop(), docsLinkTop, "The link below search stays put across routes");
+  const galleryPalette = await examplePalette(
+    page,
+    button("Delivery details"),
+    gallery.locator(".example-card").first(),
+  );
+  assert.deepEqual(galleryPalette, docsPalette, "Examples share card and action colors");
+  await page.getByLabel("Search examples").fill("RTL");
+  assert.equal(
+    await linkTop(),
+    docsLinkTop,
+    "Hiding the shortcut while typing keeps the link in place",
+  );
+  assert.ok(await page.locator("html").evaluate((el) => el.classList.contains("dark")));
+  assert.deepEqual(errors, []);
+  console.log(
+    `${browser.browserType().name()}: ${cases.length} examples, six states, responsive layout and controls passed`,
+  );
+}
+
+const site = await serve();
+try {
+  for (const engine of [chromium, firefox, webkit]) {
+    const browser = await engine.launch();
+    try {
+      await check(browser, site.url);
+    } finally {
+      await browser.close();
+    }
+  }
+} finally {
+  await site.close();
+}

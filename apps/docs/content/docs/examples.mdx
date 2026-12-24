@@ -1,183 +1,165 @@
 ---
 title: Examples
-description: Common patterns for using bones.
+description: Show skeletons in shadcn/ui cards, lists, and components that load data in stages.
 ---
 
-## Suspense streaming
+## Update one value
 
-Pass the resolved data to the component and reuse it, busy and empty, as the fallback.
+A product page can show the label "Price" before the store returns the amount. Only the amount needs a bar.
 
-```tsx
-import { Suspense } from "react";
-import type { ComponentProps } from "react";
+<FieldDemo example="price" title="Product price" />
 
-async function fetchUser(): Promise<User> {
-  const res = await fetch("/api/user");
-  return res.json();
+Wrap the amount in a `span`. Put both loading attributes on that field.
+
+```jsx
+<p>
+  Price:{" "}
+  <span data-bones aria-busy={loading}>
+    {price}
+  </span>
+</p>
+```
+
+To keep the previous price visible during a refresh, keep passing it. To show a bar during the request, pass an empty value.
+
+## Load fields independently
+
+A post already has 42 views, but the like count is still loading. Select **Loaded** to see how Bones handles a count of zero.
+
+<FieldDemo example="stats" title="Post activity" />
+
+Render the labels and the view count. Leave the missing value empty.
+
+```jsx
+function Stats({ views, likes, loading }) {
+  return (
+    <dl data-bones aria-busy={loading}>
+      <dt>Views</dt>
+      <dd>{views}</dd>
+      <dt>Likes</dt>
+      <dd>{likes}</dd>
+    </dl>
+  );
 }
 
-async function User() {
-  const user = await fetchUser();
-  return <UserCard user={user} />;
+<Stats views={42} loading />;
+```
+
+Only the likes count gets a bar. Use `data-bone="off"` for intentionally empty fields or decorative spans that use their own pseudo-elements.
+
+## Use shadcn/ui components
+
+An account card can show the user's name while it waits for a job title. The name and title share one loading state.
+
+<FieldDemo example="account" title="Account card" />
+
+Put the loading state on `Card`. If your local `CardTitle` and `CardDescription` render `div` elements, mark both with `data-bone="text"`.
+
+```jsx
+import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+
+function AccountCard({ user, loading }) {
+  return (
+    <Card data-bones aria-busy={loading}>
+      <CardHeader>
+        <CardTitle data-bone="text">{user?.name}</CardTitle>
+        <CardDescription data-bone="text">{user?.role}</CardDescription>
+      </CardHeader>
+    </Card>
+  );
+}
+```
+
+If the name arrives first, only the role keeps its bar. If every account title loads this way, set the marker once in a shared component. Spread the props last so callers can pass `data-bone="off"`.
+
+```jsx
+function AccountTitle(props) {
+  return <CardTitle data-bone="text" {...props} />;
+}
+```
+
+- **Tables.** Add `data-bone="text"` to cells waiting for a value. Leave empty action cells unmarked.
+- **Badges.** An empty `span` gets a bar automatically. If you use `render={<a href="/account" />}` to render a link, add `data-bone="text"` to `Badge`. If the badge contains an icon, wrap the changing label in a `span`.
+- **Avatars.** Put `data-bone="block"` on a sized `AvatarFallback` to fill the circle while you wait for initials.
+
+Open [Team members](/playground/team-members) in the playground. Select **Partial** to see names and avatars appear while job titles and roles are still loading.
+
+## Render a list
+
+You know the team has four members before you know their names. Render four empty rows so Bones can show a bar for each person.
+
+<FieldDemo example="list" title="Team directory" />
+
+Create the rows only while the user list is missing. An empty response is a valid list with no rows.
+
+```jsx
+function Users({ users, loading }) {
+  const rows = users ?? Array.from({ length: 4 });
+  return (
+    <ul data-bones aria-busy={loading}>
+      {rows.map((user, i) => (
+        <li key={user?.id ?? i}>
+          <span>{user?.name}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+```
+
+Give a row its own `data-bones` attribute only if it loads independently.
+
+## Use Suspense
+
+Use the same list for the fallback and the resolved data. In a React server component, the child can await the request.
+
+```jsx
+import { Suspense } from "react";
+
+async function Results() {
+  return <Users users={await fetchUsers()} loading={false} />;
 }
 
 export default function Page() {
   return (
-    <Suspense fallback={<UserCard aria-busy="true" />}>
-      <User />
+    <Suspense fallback={<Users loading />}>
+      <Results />
     </Suspense>
   );
 }
-
-function UserCard({ user, ...rest }: { user?: User } & ComponentProps<"div">) {
-  return (
-    <div {...rest}>
-      <img src={user?.avatar} width={64} height={64} alt="" />
-      <h2>{user?.name}</h2>
-      <p data-bones-lines="2">{user?.bio}</p>
-    </div>
-  );
-}
 ```
 
-## Preview a skeleton
+Render `<Users loading />` on its own to preview the skeleton.
 
-Render the component busy with no data. No promise, no boundary:
+## Keep controls usable
 
-```tsx
-function SkeletonDemo() {
-  return (
-    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
-      <UserCard user={mockUser} />
-      <UserCard aria-busy="true" />
-    </div>
-  );
-}
-```
-
-## Client-side data fetching
-
-With React Query or SWR, set `aria-busy` from the loading flag:
-
-```tsx
-import useSWR from "swr";
-
-function UserCard() {
-  const { data: user, isLoading } = useSWR("/api/user", fetcher);
-
-  return (
-    <div aria-busy={isLoading ? "true" : undefined}>
-      <img src={user?.avatar} width={64} height={64} alt="" />
-      <h2>{user?.name}</h2>
-      <p data-bones-lines="2">{user?.bio}</p>
-    </div>
-  );
-}
-```
-
-## Multi-line text
-
-`data-bones-lines` paints that many bars in one element, with a shorter last line:
-
-```tsx
-<p data-bones-lines="3">{article?.excerpt}</p>
-```
-
-## List placeholders
-
-CSS cannot add elements, so a list with no data needs a count:
-
-```tsx
-function TagList({ pokemon, ...rest }: { pokemon?: Pokemon } & ComponentProps<"div">) {
-  return (
-    <div {...rest}>
-      <h3>{pokemon?.name}</h3>
-      <div style={{ display: "flex", gap: 4 }}>
-        {(pokemon?.types ?? Array.from({ length: 2 })).map((type, i) => (
-          <span key={type ?? i}>{type}</span>
-        ))}
-      </div>
-    </div>
-  );
-}
-```
-
-Each empty `span` paints as a bar four characters wide. Block-level bars vary their width by position on their own.
-
-## Keep a label readable
-
-```tsx
-<div className="row">
-  <span data-bones-auto="off">Catch rate</span>
-  <span>{species?.captureRate}</span>
-</div>
-```
-
-## Skeleton animations
-
-Bones shimmer by default. Set `data-bones-animate` on an element to change the animation for the bones inside it, or to `none` to keep them still. The attribute also works on a bone itself and on the busy element.
-
-```tsx
-<div data-bones-animate="pulse">
-  <UserCard aria-busy="true" />
-</div>
-```
-
-When `prefers-reduced-motion: reduce` is active, the default and `shimmer` both become `pulse`. `none` stays still.
-
-Set it on `<body>` to change every skeleton in your app, and on a section to override that:
-
-```tsx
-<body data-bones-animate="shimmer">
-  <UserCard user={user} />
-  <div data-bones-animate="pulse">
-    <Sidebar items={items} />
-  </div>
-</body>
-```
+Leave working buttons outside disabled regions. Disable an action when it requires missing data. If a fallback has no usable controls, you can apply `inert` to the fallback. That also removes its contents from the accessibility tree.
 
 ## Delay and hold
 
-Suspense shows the skeleton as the first paint, so it never flashes. A region you mark busy around your own `fetch` can flash when the response is fast, and strobe when it is barely slow. This function sets `aria-busy` and `inert` after `delay` and, once shown, keeps them for at least `minDuration`. It hides inside a view transition where the browser has one and the user has not asked for reduced motion.
+To avoid flashing bars during fast requests, wait before marking the region busy. To keep bars visible for a minimum duration, wait before inserting the result. Each populated field loses its bar immediately.
 
 ```js
-export function busy(region, { delay = 200, minDuration = 400 } = {}) {
-  let shownAt = 0;
-  const show = setTimeout(() => {
+async function load(card, request, fill) {
+  let shownAt;
+  const timer = setTimeout(() => {
     shownAt = Date.now();
-    region.setAttribute("aria-busy", "true");
-    region.toggleAttribute("inert", true);
-  }, delay);
+    card.setAttribute("aria-busy", "true");
+  }, 200);
 
-  return function done() {
-    clearTimeout(show);
-    if (shownAt === 0) return; // never shown: nothing to hide
-    const hide = () => {
-      region.removeAttribute("aria-busy");
-      region.removeAttribute("inert");
-    };
-    const remaining = Math.max(0, shownAt + minDuration - Date.now());
-    setTimeout(() => {
-      const still =
-        typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (typeof document.startViewTransition === "function" && !still) {
-        document.startViewTransition(hide);
-      } else {
-        hide();
-      }
-    }, remaining);
-  };
+  try {
+    const result = await request;
+    clearTimeout(timer);
+    if (shownAt !== undefined) {
+      const remaining = shownAt + 400 - Date.now();
+      if (remaining > 0) await new Promise((resolve) => setTimeout(resolve, remaining));
+    }
+    fill(result);
+  } finally {
+    clearTimeout(timer);
+    card.removeAttribute("aria-busy");
+  }
 }
 ```
 
-```js
-const done = busy(document.querySelector("#profile"));
-try {
-  const profile = await (await fetch("/api/profile")).json();
-  render(profile);
-} finally {
-  done();
-}
-```
-
-The `finally` keeps a failed request from leaving the region busy and inert. Leave the old content in place while the request runs. If bones show, the stylesheet sizes them from it; if the response beats `delay`, nothing changes on screen. A router that already has pending-state timing (TanStack Router's `pendingMs` and `pendingMinMs`, Vue Suspense's `timeout`) makes this unnecessary; use the router's. The recipe assumes one request per region at a time. If a newer request can start while one is in flight, keep the region's `done()` in your own state and call it when the latest request lands, instead of calling `busy()` again; an older `done()` would otherwise clear the newer request's busy state.
+Use this recipe for one request at a time. Handle errors in the caller and show a message if the request fails.

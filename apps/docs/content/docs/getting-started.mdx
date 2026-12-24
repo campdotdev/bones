@@ -1,116 +1,98 @@
 ---
 title: Getting started
-description: Install bones and render your first skeleton.
+description: Add loading states to a profile card.
 ---
 
-## Install
+Build a profile card that shows a skeleton for each missing field.
 
-```bash
+Skeletons require CSS `@scope`. Browsers without it still show your content when it arrives. [Check browser support](/api/attributes#browser-support).
+
+## Install Bones
+
+```sh
 npm install @camp.dev/bones
 ```
 
-## Import the stylesheet
+Import the stylesheet once in your application.
 
-Import it once in your root layout or entry point:
-
-```tsx
+```js
 import "@camp.dev/bones/css";
 ```
 
-Without a bundler, link it from a CDN:
+For Tailwind v4 utilities such as `bone:ms-1`, use the [Tailwind import](/styling#tailwind-v4) instead.
+
+For a plain HTML page, use a stylesheet link in the head.
 
 ```html
 <link rel="stylesheet" href="https://unpkg.com/@camp.dev/bones/src/css/bones.css" />
 ```
 
-## Mark a region busy
+## Mark the loading region
 
-Set `aria-busy="true"` on the element that is loading. Every leaf under it becomes a bar and every image becomes a box. Remove the attribute when the data lands.
+The card needs a name, a biography, and a join date. You already know the label "Joined", so you can show it while the other fields load.
+
+<FieldDemo example="region" title="Profile card" />
+
+Switch between **Loading** and **Loaded**. Only the three empty fields get bars.
+
+Add `data-bones` to the card. Set `aria-busy="true"` while the request runs. Keep each field in the markup so Bones has somewhere to draw its bar.
 
 ```html
-<section aria-busy="true">
-  <img src="/avatar.png" width="64" height="64" alt="" />
-  <h2>Sasha Greenfield</h2>
-  <p>Collects tape loops, birdsong, and the hum of old refrigerators.</p>
-</section>
+<article data-bones aria-busy="true">
+  <h2></h2>
+  <p class="bio"></p>
+  <span>Joined</span>
+  <time></time>
+</article>
 ```
 
-## Render a component with no data
+Keep the opening and closing tags together. A space counts as content.
 
-In a framework, write the component so it renders its shell when the data is missing, and forward the rest of its props to the root element. Then the skeleton is the component with `aria-busy` and nothing else.
+## Reserve space for the biography
 
-```tsx
-import type { ComponentProps } from "react";
+A longer biography could push the join date down. Reserve three lines to keep the date in place for short biographies.
 
-function ProfileCard({ user, ...rest }: { user?: User } & ComponentProps<"div">) {
+<FieldDemo example="profile" title="Three-line biography" />
+
+Set `data-bone-lines` to show three bars while loading. Add `data-bone-reserve` to keep that space after the text arrives.
+
+```html
+<p class="bio" data-bone-lines="3" data-bone-reserve></p>
+```
+
+Longer biographies can still wrap onto more lines. To let a short biography shrink, remove `data-bone-reserve`.
+
+## Fill the fields
+
+When the profile arrives, fill the name, biography, and join date. Then clear the busy state on the card.
+
+```js
+const card = document.querySelector("article");
+card.querySelector("h2").textContent = "Sasha Greenfield";
+card.querySelector(".bio").textContent = "Field recordist in Brooklyn.";
+card.querySelector("time").textContent = "March 2026";
+card.setAttribute("aria-busy", "false");
+```
+
+Each bar disappears as its field receives content. Clear the busy state even if the request fails or returns an empty value.
+
+## Use the same markup in React
+
+Pass the profile and loading state as props. The card renders its empty fields even before the first response.
+
+```jsx
+function ProfileCard({ user, loading }) {
   return (
-    <div {...rest}>
-      <img src={user?.avatar} width={80} height={80} alt="" />
-      <h3>{user?.name}</h3>
-      <p data-bones-lines="3">{user?.bio}</p>
-    </div>
+    <article data-bones aria-busy={loading}>
+      <h2>{user?.name}</h2>
+      <p data-bone-lines="3" data-bone-reserve>
+        {user?.bio}
+      </p>
+      <span>Joined</span>
+      <time>{user?.joined}</time>
+    </article>
   );
 }
 ```
 
-`data-bones-lines="3"` tells the stylesheet the bio is three lines tall while it is empty.
-
-## Add a Suspense boundary
-
-The fallback is the same component with `aria-busy="true"` and no data:
-
-```tsx
-import { Suspense } from "react";
-
-async function Profile() {
-  const user = await fetchUser();
-  return <ProfileCard user={user} />;
-}
-
-export default function Page() {
-  return (
-    <Suspense fallback={<ProfileCard aria-busy="true" />}>
-      <Profile />
-    </Suspense>
-  );
-}
-```
-
-There is no separate skeleton component to keep in sync. The fallback is the component. The async child is what suspends; the page itself returns at once so the fallback paints.
-
-## Lists
-
-A list with no data renders no rows. Give it a placeholder count:
-
-```tsx
-function PostList({ user }: { user?: User }) {
-  return (
-    <ul>
-      {(user?.posts ?? Array.from({ length: 5 })).map((post, i) => (
-        <li key={post?.id ?? i}>{post?.title}</li>
-      ))}
-    </ul>
-  );
-}
-```
-
-## Adjust a bone
-
-Inference gets most markup right. When it does not, say what you want:
-
-- `data-bones-type="block"` on a `div` that should paint as one box, such as an avatar with a background image.
-- `data-bones-auto="off"` on a label that should stay readable while the value next to it loads.
-
-See [Attributes](/api/attributes) for the full list.
-
-## Keep a skeleton out of the tab order
-
-A fallback that renders links or buttons is still focusable. Add `inert` next to `aria-busy`:
-
-```tsx
-<Suspense fallback={<ProfileCard aria-busy="true" inert />}>
-```
-
-## Requests you run yourself
-
-Suspense and streaming paint the skeleton first, so it never flashes. A skeleton you toggle around a `fetch` can: a cached response lands in 20 ms and the bones blink. [Delay and hold](/examples#delay-and-hold) is a short function that waits before showing bones and keeps them long enough once shown.
+Render `<ProfileCard loading />` to preview the skeleton. See [examples](/examples) for lists and Suspense.

@@ -1,66 +1,56 @@
-import { afterEach, beforeEach, describe, expect, test, vi } from "vite-plus/test";
-
+import { afterEach, beforeEach, expect, test, vi } from "vite-plus/test";
 import { busy } from "../src/apply.ts";
-
-function region(): HTMLElement {
-  const article = document.createElement("article");
-  article.innerHTML = `
-    <img id="avatar" width="72" height="72" alt="" />
-    <h2 id="name"></h2>
-    <p id="bio" data-bones-lines="2"></p>
-  `;
-  return article;
-}
 
 beforeEach(() => {
   vi.useFakeTimers();
 });
-
 afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("busy", () => {
-  test("waits `delay` before marking the region busy and inert", () => {
-    const article = region();
-    busy(article, { delay: 200 });
-    expect(article.hasAttribute("aria-busy")).toBe(false);
-    vi.advanceTimersByTime(200);
-    expect(article.getAttribute("aria-busy")).toBe("true");
-    expect(article.hasAttribute("inert")).toBe(true);
-    expect(article.querySelector("p")?.getAttribute("data-bones-lines")).toBe("2");
-  });
+function region() {
+  const article = document.createElement("article");
+  article.setAttribute("data-bones", "");
+  article.innerHTML = "<h2></h2><button>Follow</button>";
+  return article;
+}
 
-  test("a response inside `delay` never shows bones", () => {
-    const article = region();
-    const done = busy(article, { delay: 200 });
-    vi.advanceTimersByTime(100);
-    done();
-    vi.runAllTimers();
-    expect(article.hasAttribute("aria-busy")).toBe(false);
-    expect(article.hasAttribute("inert")).toBe(false);
-  });
+test("fast responses populate fields without showing skeletons", async () => {
+  const article = region();
+  const done = busy(article);
+  const fill = vi.fn();
+  vi.advanceTimersByTime(100);
+  await done(fill);
+  vi.runAllTimers();
+  expect(fill).toHaveBeenCalledOnce();
+  expect(article.hasAttribute("aria-busy")).toBe(false);
+});
 
-  test("keeps bones for at least `minDuration` once shown", () => {
-    const article = region();
-    const done = busy(article, { delay: 0, minDuration: 400 });
-    vi.advanceTimersByTime(0);
-    expect(article.getAttribute("aria-busy")).toBe("true");
-    vi.advanceTimersByTime(100);
-    done();
-    vi.advanceTimersByTime(299);
-    expect(article.getAttribute("aria-busy")).toBe("true");
-    vi.advanceTimersByTime(1);
-    expect(article.hasAttribute("aria-busy")).toBe(false);
-    expect(article.hasAttribute("inert")).toBe(false);
-  });
+test("holds empty fields until the minimum duration without disabling controls", async () => {
+  const article = region();
+  const done = busy(article);
+  vi.advanceTimersByTime(199);
+  expect(article.hasAttribute("aria-busy")).toBe(false);
+  vi.advanceTimersByTime(1);
+  expect(article.getAttribute("aria-busy")).toBe("true");
+  expect(article.hasAttribute("inert")).toBe(false);
+  const fill = vi.fn();
+  const complete = done(fill);
+  vi.advanceTimersByTime(399);
+  expect(fill).not.toHaveBeenCalled();
+  vi.advanceTimersByTime(1);
+  await complete;
+  expect(fill).toHaveBeenCalledOnce();
+  expect(article.hasAttribute("aria-busy")).toBe(false);
+});
 
-  test("hides at once when minDuration has already elapsed", () => {
-    const article = region();
-    const done = busy(article, { delay: 0, minDuration: 400 });
-    vi.advanceTimersByTime(1000);
-    done();
-    vi.advanceTimersByTime(0);
-    expect(article.hasAttribute("aria-busy")).toBe(false);
+test("a slow request can reveal its data immediately", async () => {
+  const article = region();
+  const done = busy(article);
+  vi.advanceTimersByTime(1000);
+  await done(() => {
+    article.querySelector("h2")!.textContent = "Sasha";
   });
+  expect(article.querySelector("h2")!.textContent).toBe("Sasha");
+  expect(article.hasAttribute("aria-busy")).toBe(false);
 });

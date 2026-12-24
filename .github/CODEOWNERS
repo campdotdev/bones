@@ -4,9 +4,6 @@
 # Core library
 /packages/bones/ @hunterbecton
 
-# Demo app
-/apps/demo/ @hunterbecton
-
 # Documentation site
 /apps/docs/ @hunterbecton
 

@@ -3,48 +3,77 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>bones auto-rules sandbox</title>
+    <title>Bones playground</title>
     <link rel="stylesheet" href="../src/css/bones.css" />
     <style>
-      /* Follow the OS scheme so the sandbox exercises bones on both canvases.
-         Bone visibility no longer depends on it: colors derive from the text
-         color (BON-13). */
       :root {
         color-scheme: light dark;
       }
       body {
-        font-family: system-ui, sans-serif;
-        max-width: 40rem;
-        margin: 2rem auto;
+        font: 16px/1.5 system-ui;
+        max-width: 26rem;
+        margin: 3rem auto;
         padding: 0 1rem;
       }
-      img {
-        display: block;
+      article {
+        border: 1px solid GrayText;
+        border-radius: 12px;
+        padding: 1.25rem;
+      }
+      h2 {
+        margin: 0;
+      }
+      dl {
+        display: grid;
+        grid-template-columns: auto 1fr;
+      }
+      dd {
+        text-align: end;
+      }
+      select {
+        font: inherit;
+        margin-bottom: 1rem;
       }
     </style>
   </head>
   <body>
-    <button id="toggle" data-bones-auto="off">Toggle aria-busy</button>
-    <section id="page" aria-busy="true">
-      <h1>Article title</h1>
-      <p>First paragraph with a couple of lines of copy to show the bar geometry.</p>
-      <p>Second paragraph, shorter.</p>
-      <p>Third paragraph to exercise the width buckets.</p>
-      <p>Fourth paragraph closes the cycle.</p>
-      <img src="https://placehold.co/120" alt="avatar" width="120" height="120" />
-      <button>Save</button>
-      <input value="a field" />
-      <div role="status" aria-busy="true" data-bones-auto="off">Saving… (exempt live region)</div>
-      <h3 data-bones-type="text">explicit data-bones-type element</h3>
-      <p data-bones-lines="3">A three-line placeholder painted by data-bones-lines.</p>
-      <img alt="no src" width="64" height="64" />
-    </section>
+    <label
+      >Loading state
+      <select>
+        <option>First load</option>
+        <option>Partial</option>
+        <option>Ready</option>
+        <option>Refresh</option>
+      </select>
+    </label>
+    <article data-bones data-bone-reserve aria-busy="true">
+      <h2 data-bone-width="12ch"></h2>
+      <p data-bone-lines="3"></p>
+      <dl>
+        <dt>Location</dt>
+        <dd></dd>
+        <dt>Recordings</dt>
+        <dd></dd>
+      </dl>
+    </article>
     <script>
-      const region = document.getElementById("page");
-      document.getElementById("toggle").addEventListener("click", () => {
-        const busy = region.getAttribute("aria-busy") === "true";
-        region.setAttribute("aria-busy", busy ? "false" : "true");
-      });
+      const card = document.querySelector("article");
+      const state = document.querySelector("select");
+      const values = [
+        "Sasha Greenfield",
+        "Field recordist collecting birdsong, tape loops and the hum of old refrigerators.",
+        "Brooklyn",
+        "24",
+      ];
+      function render() {
+        const index = state.selectedIndex;
+        card.setAttribute("aria-busy", String(index !== 2));
+        card.querySelectorAll("h2,p,dd").forEach((field, i) => {
+          field.textContent = i < [0, 2, 4, 4][index] ? values[i] : "";
+        });
+      }
+      state.addEventListener("change", render);
+      render();
     </script>
   </body>
 </html>

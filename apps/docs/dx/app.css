@@ -1,0 +1,4 @@
+/* Compile only the consumer's utilities. No playground styles or sizing fallbacks. */
+@import "tailwindcss" source(none);
+@source "../components/ui";
+@source "./";
