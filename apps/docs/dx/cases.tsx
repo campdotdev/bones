@@ -106,7 +106,11 @@ export const cases: Case[] = [
     fields: ["badge"],
     change: "attribute",
     view: (user, adapt) => (
-      <Badge render={<a href="/account" />} data-bone={adapt ? "text" : undefined}>
+      <Badge
+        className="align-middle"
+        render={<a href="/account" />}
+        data-bone={adapt ? "text" : undefined}
+      >
         {user?.status}
       </Badge>
     ),
