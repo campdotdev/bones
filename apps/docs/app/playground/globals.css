@@ -458,6 +458,7 @@
   .file pre {
     height: 100%;
     overflow: auto;
+    scroll-margin-top: var(--bar);
     padding: calc(16px - var(--code-scroll-inset)) 0;
     font-family: var(--font-mono);
     font-size: 13px;

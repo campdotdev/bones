@@ -3,23 +3,49 @@ import type { Field } from "@/lib/example-source";
 
 export type Tab = "component" | "setup";
 
+function scrollBehavior(): ScrollBehavior {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+}
+
 // Reveal the whole JSX range without moving a snippet that is already in view.
-function revealCode(file: HTMLElement) {
-  const pre = file.querySelector("pre")!;
+function revealCode(
+  pre: HTMLPreElement,
+  scrollPage: boolean,
+  destination: RefObject<number | undefined>,
+) {
   const lines = pre.querySelectorAll<HTMLElement>(".line[data-inspected]");
   if (!lines.length) return;
   const top = lines[0].getBoundingClientRect().top;
   const bottom = lines[lines.length - 1].getBoundingClientRect().bottom;
   const frame = pre.getBoundingClientRect();
-  if (top < frame.top || bottom > frame.bottom) {
-    pre.scrollTop += top - frame.top - Math.max(12, (frame.height - (bottom - top)) / 2);
+
+  // The editor may extend below the fold or behind the sticky mobile header.
+  const header = parseFloat(getComputedStyle(pre).scrollMarginTop);
+  const start = Math.max(frame.top, header);
+  const end = Math.min(frame.bottom, window.innerHeight);
+  if (!scrollPage && end <= start) return;
+
+  // A previous scroll may still be moving through these lines.
+  const height = bottom - top;
+  const offset = top + pre.scrollTop;
+  const restingTop = offset - (destination.current ?? pre.scrollTop);
+  if (restingTop >= start && restingTop + height <= end) return;
+
+  // Work out where the lines will land before starting either scroll.
+  const max = pre.scrollHeight - pre.clientHeight;
+  function center(y: number, space: number) {
+    const inset = Math.max(0, (space - height) / 2);
+    return Math.min(max, Math.max(0, Math.round(offset - y - inset)));
   }
-  if (
-    lines[0].getBoundingClientRect().top < 0 ||
-    lines[lines.length - 1].getBoundingClientRect().bottom > window.innerHeight
-  ) {
-    pre.scrollIntoView({ block: "nearest", inline: "nearest" });
+  let target = center(start, end - start);
+  const adjustedTop = offset - target;
+  const behavior = scrollBehavior();
+  if (scrollPage && (adjustedTop < start || adjustedTop + height > end)) {
+    target = center(frame.top, frame.height);
+    pre.scrollIntoView({ behavior, block: "nearest", inline: "nearest" });
   }
+  destination.current = target;
+  pre.scrollTo({ top: target, behavior });
 }
 
 export function useInspector(
@@ -30,9 +56,22 @@ export function useInspector(
   html?: string,
 ) {
   const [pinned, pin] = useState<Field>();
-  const [hover, setHover] = useState<Field>();
+  const [hover, setHover] = useState<{ field: Field; preview: boolean }>();
   const reveal = useRef<"code" | "preview" | null>(null);
-  const active = tab === "component" ? (hover ?? pinned) : undefined;
+  const destination = useRef<number | undefined>(undefined);
+  const active = tab === "component" ? (hover?.field ?? pinned) : undefined;
+
+  useLayoutEffect(() => {
+    const pre = file.current!.querySelector("pre")!;
+    function clear() {
+      destination.current = undefined;
+    }
+    pre.addEventListener("scrollend", clear);
+    return () => {
+      pre.removeEventListener("scrollend", clear);
+      clear();
+    };
+  }, [file, tab, html]);
 
   useLayoutEffect(() => {
     const panel = file.current!;
@@ -60,11 +99,19 @@ export function useInspector(
       const name = node.closest<HTMLElement>("[data-field]")?.dataset.field;
       return fields.find((field) => field.name === name);
     }
-    function over(event: PointerEvent) {
-      if (event.pointerType !== "touch") setHover(target(event.target));
+    // Scrolling a different field under a stationary pointer shouldn't change the selection.
+    function move(event: PointerEvent) {
+      if (event.pointerType === "touch" || !(event.target instanceof Element)) return;
+      const field = target(event.target);
+      if (!field) return;
+      const preview = !panel.contains(event.target);
+      setHover((prev) =>
+        prev?.field === field && prev.preview === preview ? prev : { field, preview },
+      );
     }
     function out(event: PointerEvent) {
-      if (event.pointerType !== "touch") setHover(target(event.relatedTarget));
+      if (event.pointerType !== "touch" && target(event.target) !== target(event.relatedTarget))
+        setHover(undefined);
     }
     function select(event: MouseEvent | KeyboardEvent) {
       const field = target(event.target);
@@ -91,12 +138,12 @@ export function useInspector(
         select(event);
       }
     }
-    area.addEventListener("pointerover", over);
+    area.addEventListener("pointermove", move);
     area.addEventListener("pointerout", out);
     area.addEventListener("click", select);
     window.addEventListener("keydown", key);
     return () => {
-      area.removeEventListener("pointerover", over);
+      area.removeEventListener("pointermove", move);
       area.removeEventListener("pointerout", out);
       area.removeEventListener("click", select);
       window.removeEventListener("keydown", key);
@@ -115,12 +162,12 @@ export function useInspector(
       }
     }
     if (reveal.current === "code" && html) {
-      revealCode(file.current!);
+      revealCode(file.current!.querySelector("pre")!, true, destination);
       reveal.current = null;
     } else if (reveal.current === "preview") {
       area
         .querySelector(".sample [data-inspected]")
-        ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+        ?.scrollIntoView({ behavior: scrollBehavior(), block: "nearest", inline: "nearest" });
       reveal.current = null;
     }
     return () => {
@@ -128,5 +175,32 @@ export function useInspector(
         el.removeAttribute("data-inspected");
     };
   });
+
+  // Ignore fields the pointer passes over on its way to another one.
+  useLayoutEffect(() => {
+    if (!hover?.preview || tab !== "component" || !html) return;
+    const pre = file.current!.querySelector("pre")!;
+    let restore: number | undefined;
+    function cancelRestore() {
+      restore = undefined;
+    }
+    const timer = setTimeout(() => {
+      if (pinned && pinned !== hover.field) {
+        restore = destination.current ?? pre.scrollTop;
+        pre.addEventListener("wheel", cancelRestore, { passive: true });
+        pre.addEventListener("keydown", cancelRestore);
+      }
+      revealCode(pre, false, destination);
+    }, 120);
+    return () => {
+      clearTimeout(timer);
+      pre.removeEventListener("wheel", cancelRestore);
+      pre.removeEventListener("keydown", cancelRestore);
+      if (restore !== undefined && !reveal.current) {
+        destination.current = restore;
+        pre.scrollTo({ top: restore, behavior: scrollBehavior() });
+      }
+    };
+  }, [file, hover, pinned, tab, html]);
   return active;
 }

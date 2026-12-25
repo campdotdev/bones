@@ -112,6 +112,87 @@ async function checkInlineLink(link) {
   assert.equal(style.textDecorationLine, "underline");
 }
 
+async function checkInspectorScroll(page, preview) {
+  const queue = preview.locator('[data-field="Queue"]');
+  const pre = page.locator(".file pre.shiki");
+  await pre.waitFor();
+  const visible = () =>
+    page.waitForFunction(() => {
+      const editor = document.querySelector(".file pre");
+      const first = editor.querySelector('[data-field="Queue"][data-inspected]');
+      const last = editor.querySelector('[data-field="Queue"][data-inspected][data-end]');
+      if (!first || !last) return false;
+      const frame = editor.getBoundingClientRect();
+      const header = document.querySelector("#nd-subnav").getBoundingClientRect();
+      return (
+        first.getBoundingClientRect().top >= Math.max(frame.top, header.bottom) &&
+        last.getBoundingClientRect().bottom <= Math.min(frame.bottom, innerHeight)
+      );
+    });
+
+  const position = () => pre.evaluate((el) => ({ page: scrollY, code: el.scrollTop }));
+  const before = await position();
+  const motion = await pre.evaluateHandle((editor) => {
+    const result = { frames: 0, done: false };
+    const count = () => result.frames++;
+    editor.addEventListener("scroll", count);
+    editor.addEventListener(
+      "scrollend",
+      () => {
+        editor.removeEventListener("scroll", count);
+        result.done = true;
+      },
+      { once: true },
+    );
+    return result;
+  });
+  await queue.hover();
+  await page.waitForFunction((result) => result.done, motion);
+  assert.ok(await motion.evaluate((result) => result.frames > 1), "The editor scrolls smoothly");
+  await motion.dispose();
+  await visible();
+  const after = await position();
+  assert.equal(after.page, before.page, "Hover only scrolls the editor");
+  assert.ok(after.code > before.code, "The Mixed row reveals its JSX");
+  await queue.click();
+  assert.deepEqual(await position(), after, "Selecting visible code keeps it in place");
+  await preview.locator('[data-field="Flex item"]').first().hover();
+  await page.waitForFunction(
+    (top) => document.querySelector(".file pre").scrollTop < top - 10,
+    after.code,
+  );
+  await page.mouse.move(0, 0);
+  await page.waitForFunction(
+    (top) => Math.abs(document.querySelector(".file pre").scrollTop - top) <= 1,
+    after.code,
+  );
+  await visible();
+  assert.equal((await position()).page, after.page, "Restoring the pin keeps the page in place");
+  await page.keyboard.press("Escape");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await pre.evaluate((el) => {
+    el.scrollTop = 0;
+  });
+  await queue.click();
+  assert.ok(
+    Math.abs((await position()).code - after.code) <= 1,
+    "Reduced motion reveals the code immediately",
+  );
+  await page.keyboard.press("Escape");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+
+  const viewport = page.viewportSize();
+  await page.setViewportSize({ width: 320, height: 580 });
+  await pre.evaluate((el) => {
+    el.scrollTop = 0;
+    window.scrollTo(0, document.documentElement.scrollHeight);
+  });
+  await queue.click();
+  await visible();
+  await page.setViewportSize(viewport);
+}
+
 async function examplePalette(page, action, card) {
   const palette = {};
   const activeLink = page.locator('#nd-sidebar a[data-active="true"]');
@@ -240,6 +321,7 @@ async function check(browser, url) {
     assert.equal(await page.locator(".source-panel [role=combobox]").count(), 0);
     if (id === "flex-sizing") {
       await checkInlineLink(page.getByRole("link", { name: "Read the guide" }));
+      await checkInspectorScroll(page, preview);
     }
     if (id === "stay-details") {
       const photo = preview.locator(".photo");
