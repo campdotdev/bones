@@ -14,7 +14,9 @@ In **Scenarios**, open **Stay details** to see the price arrive before the photo
 2. In **Compare**, select **Play demo** to load the example in stages. Pause, drag the timeline, or select a step to inspect it. Select **Replay** to run the sequence again. On small screens, press and hold **Hold to compare** to see the loaded version.
 3. Select a device width or use the ruler to set a custom width. Use the **Loading** menu to try other states such as **Refreshing**, **Empty**, and **Error**.
 4. Select **Code** to see the live example beside its source. On narrow screens, the source appears first. Long lines wrap automatically.
-5. In **Component**, hover over a field to highlight its JSX. Select the field or its code to keep both highlighted. Press Escape to clear the selection. **Setup** shows the CSS import and the loading region around the component.
+5. In **Component**, hover over a field to highlight its JSX. Select the field or its code to keep both highlighted. Press Escape to clear the selection. **Setup** shows how TanStack Query passes data to the component and sets `aria-busy`.
+
+The timeline controls when each field appears, including individual rows and images. To try real requests, open **Examples → Use TanStack Query** at `/examples#use-tanstack-query`. Select **Refresh** to fetch the project again while the previous values stay visible.
 
 Under **Edge cases**, open **Unmarked slots** to see why Bones skips unmarked divs. Compare the original shadcn card with a version that sets the title width and description line count.
 
@@ -68,6 +70,8 @@ The command fails on regressions such as collapsed bars, page overflow, or movem
 
 ## Add an example
 
-Export a named function from a file under [examples](examples). Register it in [the catalog](lib/catalog.ts). Render the same component for every data state and use a unique `data-check` label for each element you want to measure. Keep the initial loading state empty where the data belongs.
+Export a named function from a file under [examples](examples). Register it in [the catalog](lib/catalog.ts). Give the component optional data props and leave missing fields empty. Use a unique `data-check` label for each element you want to measure.
+
+Add sample responses in [data.ts](examples/data.ts) and list the matching prop names in [requests.ts](examples/queries/requests.ts). Setup starts the queries in parallel. The [timeline](examples/playback.tsx) uses the listed order to show partial data. For custom loading behavior, provide a panel in `examples/queries/<example-id>.tsx` and handle its stages in the timeline.
 
 The [UI components](components/ui) adapt [shadcn/ui](https://ui.shadcn.com/) to the Mono theme. Interactive components use [Base UI](https://base-ui.com/). See the [MIT license](components/ui/LICENSE). The examples use local copies of [Unsplash photographs](https://unsplash.com/license) and fictional customer records.
