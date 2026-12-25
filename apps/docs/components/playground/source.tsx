@@ -8,13 +8,11 @@ import { useInspector, type Tab } from "./inspector";
 function Code({
   source,
   fields,
-  hasQueries,
   tab,
   setTab,
 }: {
   source: string;
   fields: Field[];
-  hasQueries: boolean;
   tab: Tab;
   setTab: (tab: Tab) => void;
 }) {
@@ -66,7 +64,7 @@ function Code({
         </div>
       )}
       <div className="inspection-hint">
-        {tab === "setup" && hasQueries ? (
+        {tab === "setup" ? (
           <span>
             The timeline simulates these requests.{" "}
             <Link
@@ -76,8 +74,6 @@ function Code({
               Set up TanStack Query
             </Link>
           </span>
-        ) : tab === "setup" ? (
-          "The loading region stays busy while any request is in progress."
         ) : active ? (
           <span>
             <strong>{active.name}</strong> {active.hint}
@@ -92,21 +88,13 @@ function Code({
 
 export function Source({
   example,
-  source: { component, fields, querySetup },
+  source: { component, fields, setup },
 }: {
   example: Example;
   source: ExampleSource;
 }) {
   const [tab, setTab] = useState<Tab>("component");
-  const setup = component.includes("bone:")
-    ? '/* In globals.css, include both imports.\n@import "tailwindcss";\n@import "@camp.dev/bones/tailwind";\n*/'
-    : 'import "@camp.dev/bones/css";';
-  const snippets = {
-    component,
-    setup:
-      querySetup ??
-      `${setup}\n\nconst busy = ["Loading", "Partial", "Refreshing"].includes(state);\n\n<div data-bones${example.reserve ? " data-bone-reserve" : ""} aria-busy={busy}>\n  <${example.component} state={state}${example.steps ? " step={step}" : ""} />\n</div>`,
-  };
+  const snippets = { component, setup };
 
   return (
     <section className="source-panel" aria-label={example.name + " source"}>
@@ -119,13 +107,7 @@ export function Source({
             Setup
           </button>
         </div>
-        <Code
-          source={snippets[tab]}
-          fields={fields}
-          hasQueries={!!querySetup}
-          tab={tab}
-          setTab={setTab}
-        />
+        <Code source={snippets[tab]} fields={fields} tab={tab} setTab={setTab} />
       </div>
     </section>
   );

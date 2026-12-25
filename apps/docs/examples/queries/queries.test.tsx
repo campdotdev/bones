@@ -1,8 +1,10 @@
 import { readFileSync } from "node:fs";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vite-plus/test";
+import { responses } from "../data";
 import { InboxPanel } from "./flex-sizing";
+import { WorkspacePanel } from "./nested-requests";
 import { ProjectPanel } from "./project-overview";
 import { StayPanel } from "./stay-details";
 import { TeamPanel } from "./team-members";
@@ -71,4 +73,27 @@ test("an empty team has no placeholder rows", async () => {
   const { container } = renderPanel(TeamPanel);
   await screen.findByText("No team members yet.");
   expect(container.querySelector("[data-bones]")).toBeNull();
+});
+
+test("membership can load and refresh independently of the workspace", async () => {
+  let members = Promise.withResolvers<Response>();
+  vi.stubGlobal("fetch", async (path: string) => {
+    if (path === "/data/membership.json") return members.promise;
+    if (path === "/data/usage.json") return Response.json(responses.usage);
+    return Response.json(responses.organization);
+  });
+  const { container } = renderPanel(WorkspacePanel);
+  const [workspace, membership] = container.querySelectorAll("[data-bones]");
+  await waitFor(() => expect(workspace.getAttribute("aria-busy")).toBe("false"));
+  expect(membership.getAttribute("aria-busy")).toBe("true");
+  members.resolve(Response.json(responses.membership));
+  await screen.findByText("12 members");
+
+  members = Promise.withResolvers<Response>();
+  fireEvent.click(screen.getByRole("button", { name: "Load again" }));
+  await waitFor(() => expect(membership.getAttribute("aria-busy")).toBe("true"));
+  expect(workspace.getAttribute("aria-busy")).toBe("false");
+  expect(membership.textContent).toContain("12 members");
+  members.resolve(Response.json({ count: 13 }));
+  await screen.findByText("13 members");
 });

@@ -3,21 +3,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 export const states = ["Loading", "Partial", "Loaded", "Refreshing", "Empty", "Error"] as const;
 export type State = (typeof states)[number];
-export type Props = { state: State; step?: number };
-
-export function fields(state: State) {
-  const ready = state === "Loaded" || state === "Refreshing";
-  return { ready, partial: ready || state === "Partial" };
-}
-
-export const people = [
-  { name: "Olivia Martin", id: "maya", email: "olivia@example.com", amount: "$1,999.00" },
-  { name: "Jackson Lee", id: "noah", email: "jackson@example.com", amount: "$349.00" },
-  { name: "Isabella Nguyen", id: "elia", email: "isabella@example.com", amount: "$129.00" },
-  { name: "William Chen", id: "leo", email: "william@example.com", amount: "$499.00" },
-];
-
-export type Person = (typeof people)[number];
+export type Person = { id: string; name: string };
 
 // The parent request can finish before the browser has decoded the image.
 // Until a URL exists the empty box belongs to the surrounding region.
@@ -54,7 +40,7 @@ function usePhoto(id?: string) {
 
 type Marker = { "data-field"?: string };
 
-export function Portrait({ person, ...marker }: { person?: Pick<Person, "id" | "name"> } & Marker) {
+export function Portrait({ person, ...marker }: { person?: Person } & Marker) {
   const photo = usePhoto(person?.id);
   return (
     <Avatar {...marker} data-bone="block" {...photo.region}>

@@ -1,9 +1,10 @@
 import ts from "typescript";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import type { Example } from "./catalog";
+import { requests } from "@/examples/queries/requests";
 
 export type Field = { name: string; start: number; end: number; hint: string };
-export type ExampleSource = { component: string; fields: Field[]; querySetup?: string };
+export type ExampleSource = { component: string; fields: Field[]; setup: string };
 
 // These attributes belong to the playground, not to the code the reader needs.
 function clean(code: string) {
@@ -37,6 +38,48 @@ function describe(open: ts.JsxOpeningLikeElement) {
   return "Bones paints a bar only when this field is empty and its region is busy.";
 }
 
+// Show each request explicitly so readers can see how its data reaches a field.
+function setup({ component, file, id, reserve }: Example, tailwind: boolean) {
+  if (!Object.hasOwn(requests, component)) {
+    return readFileSync(`examples/queries/${id}.tsx`, "utf8").trim();
+  }
+  const keys: readonly string[] = requests[component as keyof typeof requests];
+  const queries = keys
+    .map(
+      (key) => `  const ${key} = useQuery({
+    queryKey: ["${key}"],
+    queryFn: ({ signal }) => getJson("${key}", signal),
+  });`,
+    )
+    .join("\n");
+  const failed = keys.map((key) => key + ".isLoadingError").join(" || ");
+  const busy = keys.map((key) => key + ".isFetching").join(" || ");
+  const props = keys.map((key) => `${key}={${key}.data}`).join(" ");
+  const css = tailwind
+    ? `/* In globals.css\n@import "tailwindcss";\n@import "@camp.dev/bones/tailwind";\n*/`
+    : 'import "@camp.dev/bones/css";';
+  return `"use client";
+
+${css}
+import { useQuery } from "@tanstack/react-query";
+import { ${component} } from "../${file}";
+import { getJson } from "./api";
+
+export function ${component}Panel() {
+${queries}
+
+  if (${failed}) {
+    return <p role="alert">Could not load the data.</p>;
+  }
+
+  return (
+    <div data-bones${reserve ? " data-bone-reserve" : ""} aria-busy={${busy}}>
+      <${component} ${props} />
+    </div>
+  );
+}`;
+}
+
 // Parse the component on the server. Repeated rows share the JSX range of their template.
 export function readExample(example: Example): ExampleSource {
   const path = `examples/${example.file}.tsx`;
@@ -65,7 +108,6 @@ export function readExample(example: Example): ExampleSource {
     ts.forEachChild(node, visit);
   }
   visit(fn);
-  const setupPath = `examples/queries/${example.id}.tsx`;
-  const querySetup = existsSync(setupPath) ? readFileSync(setupPath, "utf8").trim() : undefined;
-  return { component: clean(fn.getText()), fields, querySetup };
+  const component = clean(fn.getText());
+  return { component, fields, setup: setup(example, component.includes("bone:")) };
 }

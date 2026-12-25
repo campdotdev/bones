@@ -5,7 +5,6 @@ import * as components from "@/examples/components";
 import * as edges from "@/examples/edge-cases";
 import * as tailwind from "@/examples/tailwind";
 import * as shadcn from "@/examples/shadcn";
-import { playback } from "@/examples/playback";
 export const examples = {
   ...scenarios,
   ...shadcn,
@@ -14,5 +13,4 @@ export const examples = {
   ...components,
   ...edges,
   ...tailwind,
-  ...playback,
 };

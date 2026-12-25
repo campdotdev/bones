@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ArrowUpRightIcon, HeartIcon, StarIcon } from "hairline-icons";
 import { Button } from "@/components/ui/button";
-import { fields, Photo, type Props } from "./shared";
+import { Photo } from "./shared";
 
 export function StayDetails({
   stay,
@@ -50,11 +50,15 @@ export function StayDetails({
   );
 }
 
-export function SalesOverview({ state, step = 1 }: Props) {
-  const { partial, ready } = fields(state);
-  const hasChange = ready || (partial && step >= 2);
-  const trend =
-    "M0 90 Q18 63 36 70 T72 60 T108 51 T144 43 T180 32 T216 44 T252 33 T288 20 T324 27 T360 19 T396 15 L420 4";
+export function SalesOverview({
+  weeklySales,
+  growth,
+  trend,
+}: {
+  weeklySales?: { total: string };
+  growth?: { change: string };
+  trend?: { path: string };
+}) {
   return (
     <section className="example-card">
       <div className="between">
@@ -64,30 +68,34 @@ export function SalesOverview({ state, step = 1 }: Props) {
       <div className="between mt-2 mb-5">
         <div className="sales-total">
           <span data-field="Revenue" data-bone-width="7ch">
-            {partial && "$24,780"}
+            {weeklySales?.total}
           </span>
         </div>
         <span data-field="Change" className="sales-change" data-bone-width="6ch">
-          {hasChange && (
+          {growth && (
             <>
               <ArrowUpRightIcon size={16} />
-              18.2%
+              {growth.change}
             </>
           )}
         </span>
       </div>
       <div data-field="Sales chart" className="plot sales-plot" data-bone="block">
-        {ready && (
+        {trend && (
           <svg
             viewBox="0 0 420 110"
             preserveAspectRatio="none"
             role="img"
-            aria-label="Net sales rose 18.2% this week"
+            aria-label={
+              growth
+                ? `Net sales rose ${growth.change} this week`
+                : "Net sales over the last seven days"
+            }
           >
             <path d="M0 25H420 M0 55H420 M0 85H420" stroke="var(--line)" strokeDasharray="4 4" />
-            <path d={trend + " V110 H0Z"} fill="currentColor" opacity=".10" />
+            <path d={trend.path + " V110 H0Z"} fill="currentColor" opacity=".10" />
             <path
-              d={trend}
+              d={trend.path}
               fill="none"
               stroke="currentColor"
               strokeWidth="2"
@@ -105,31 +113,27 @@ export function SalesOverview({ state, step = 1 }: Props) {
   );
 }
 
-export function ProductShelf({ state, step = 1 }: Props) {
-  const { partial, ready } = fields(state);
-  const products = [
-    ["headphones", "Studio Pro", "$249"],
-    ["camera", "Alpha 7R", "$1,899"],
-  ];
+export function ProductShelf({
+  arrivals,
+}: {
+  arrivals?: { id: string; name: string; price: string; photo?: string }[];
+}) {
+  const rows = arrivals ?? [undefined, undefined];
   return (
     <section className="example-card stack">
       <div className="between">
         <h3>New arrivals</h3>
-        <span className="muted">2 items</span>
+        <span className="muted">{rows.length} items</span>
       </div>
       <div className="grid grid-cols-2 gap-4">
-        {products.map(([id, name, price], i) => (
-          <div key={id} className="shelf-item">
-            <Photo
-              data-field="Product photo"
-              src={ready || (partial && i === 0 && step >= 2) ? id : undefined}
-              alt={name}
-            />
+        {rows.map((product, i) => (
+          <div key={product?.id ?? i} className="shelf-item">
+            <Photo data-field="Product photo" src={product?.photo} alt={product?.name ?? ""} />
             <h3 data-field="Name" data-bone-width="9ch">
-              {partial && name}
+              {product?.name}
             </h3>
             <span data-field="Price" className="muted" data-bone-width="5ch">
-              {partial && price}
+              {product?.price}
             </span>
           </div>
         ))}
@@ -138,47 +142,57 @@ export function ProductShelf({ state, step = 1 }: Props) {
   );
 }
 
-export function RestaurantAvailability({ state, step = 1 }: Props) {
-  const { partial, ready } = fields(state);
+export function RestaurantAvailability({
+  restaurants,
+  availability,
+}: {
+  restaurants?: { id: string; name: string; cuisine: string }[];
+  availability?: Record<string, string[]>;
+}) {
   const [choice, setChoice] = useState("");
-  const restaurants = [
-    ["Olive & Vine", "Italian", "6:15", "7:00", "8:30"],
-    ["Juniper", "French", "5:30", "6:45", "8:00"],
-  ];
+  const rows = restaurants ?? [undefined, undefined];
   return (
     <section className="example-card stack">
       <div className="between">
         <h3>Tables for two</h3>
         <span className="muted">Tonight</span>
       </div>
-      {restaurants.map(([name, cuisine, ...times], i) => {
-        const available = ready || (partial && step >= 2 && i === 0);
+      {rows.map((restaurant, i) => {
+        const times = restaurant && availability?.[restaurant.id];
         return (
-          <section key={name} data-check={name}>
+          <section key={restaurant?.id ?? i} data-check={"Restaurant " + i}>
             <div className="between">
               <h3 data-field="Restaurant" data-bone-width="11ch">
-                {partial && name}
+                {restaurant?.name}
               </h3>
               <span data-field="Cuisine" className="muted" data-bone-width="6ch">
-                {partial && cuisine}
+                {restaurant?.cuisine}
               </span>
             </div>
             <div className="mt-2 grid grid-cols-3 gap-2">
-              {times.map((time) => (
-                <div data-field="Time slot" key={time} className="time-slot" data-bone="block">
-                  {available && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      aria-pressed={choice === time}
-                      aria-label={name + " at " + time + " PM"}
-                      onClick={() => setChoice(choice === time ? "" : time)}
-                    >
-                      {time}
-                    </Button>
-                  )}
-                </div>
-              ))}
+              {(times ?? [undefined, undefined, undefined]).map((time, index) => {
+                const slot = restaurant?.id + "-" + time;
+                return (
+                  <div
+                    data-field="Time slot"
+                    key={time ?? index}
+                    className="time-slot"
+                    data-bone="block"
+                  >
+                    {time && restaurant && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        aria-pressed={choice === slot}
+                        aria-label={restaurant.name + " at " + time + " PM"}
+                        onClick={() => setChoice(choice === slot ? "" : slot)}
+                      >
+                        {time}
+                      </Button>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </section>
         );

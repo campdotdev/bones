@@ -3,95 +3,117 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle, CardDescription, CardHeader, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { fields, people, Portrait, Photo, type Props } from "./shared";
+import { Portrait, Photo } from "./shared";
 
-export function Typography({ state }: Props) {
-  const { partial, ready } = fields(state);
+export function Typography({
+  story,
+  summary,
+}: {
+  story?: { title: string; date: string };
+  summary?: { text: string; readTime: string };
+}) {
   return (
     <div className="example-card stack">
       <h2 data-field="Heading" data-bone-width="70%" data-bone-radius="2px">
-        {partial && "Designing for real data"}
+        {story?.title}
       </h2>
       <time data-field="Date" className="muted">
-        {partial && "Apr 18, 2026"}
+        {story?.date}
       </time>
       <p data-field="Paragraph" data-bone-lines="3" data-bone-reserve>
-        {ready &&
-          "Set aside enough space for the most common length. Leave the paragraph free to grow if a translation needs another line."}
+        {summary?.text}
       </p>
       <dl data-check="Metadata">
         <dt>Read time</dt>
-        <dd data-field="Read time">{ready && "3 minutes"}</dd>
+        <dd data-field="Read time">{summary?.readTime}</dd>
       </dl>
     </div>
   );
 }
 
-export function Avatars({ state }: Props) {
-  const { partial, ready } = fields(state);
+export function Avatars({
+  contributors,
+}: {
+  contributors?: { id: string; name: string; avatar?: string }[];
+}) {
+  const rows = contributors ?? Array.from<undefined>({ length: 4 });
   return (
     <div className="example-card stack">
       <h2>Project members</h2>
-      {people.map((person, i) => (
-        <div key={person.id} className="row" data-check={`Member ${i + 1}`}>
+      {rows.map((person, i) => (
+        <div key={person?.id ?? i} className="row" data-check={`Member ${i + 1}`}>
           <Portrait
             data-field="Avatar"
-            person={ready || (partial && i === 0) ? person : undefined}
+            person={person?.avatar ? { id: person.avatar, name: person.name } : undefined}
           />
-          <span data-field="Member name">{partial && person.name}</span>
+          <span data-field="Member name">{person?.name}</span>
         </div>
       ))}
     </div>
   );
 }
 
-export function Badges({ state }: Props) {
-  const { partial, ready } = fields(state);
+export function Badges({
+  issue,
+}: {
+  issue?: { labels: (string | undefined)[]; updated?: string };
+}) {
+  const labels = issue?.labels ?? Array.from<undefined>({ length: 5 });
   return (
     <div className="example-card stack">
       <h2>Issue labels</h2>
       <div className="row flex-wrap">
-        {["Design", "In progress", "Accessibility", "High priority", "Frontend"].map((text, i) => (
+        {labels.map((text, i) => (
           <Badge
             data-field="Label"
-            key={text}
+            key={text ?? i}
             data-check={`Label ${i + 1}`}
             variant={i % 2 ? "outline" : "secondary"}
           >
-            {(ready || (partial && i < 2)) && text}
+            {text}
           </Badge>
         ))}
       </div>
       <div data-check="Following row">
-        Updated <time data-field="Last update">{ready && "today"}</time>
+        Updated <time data-field="Last update">{issue?.updated}</time>
       </div>
     </div>
   );
 }
 
-export function Cards({ state }: Props) {
-  const { partial, ready } = fields(state);
+export function Cards({
+  library,
+  release,
+}: {
+  library?: { title: string };
+  release?: { description: string; status: string };
+}) {
   return (
     <Card>
       <CardHeader>
         <CardTitle data-field="Title" data-bone="text">
-          {partial && "Component library"}
+          {library?.title}
         </CardTitle>
         <CardDescription data-field="Description" data-bone-lines="2" data-bone-reserve>
-          {ready && "Your shared components, typography, and color tokens are ready for review."}
+          {release?.description}
         </CardDescription>
       </CardHeader>
       <CardContent data-check="Card footer">
         <Badge data-field="Status" className="align-middle" variant="secondary">
-          {ready && "Published"}
+          {release?.status}
         </Badge>
       </CardContent>
     </Card>
   );
 }
 
-export function Disclosures({ state }: Props) {
-  const { partial, ready } = fields(state);
+export function Disclosures({
+  delivery,
+  express,
+}: {
+  delivery?: { standard: string };
+  express?: { description: string; window: string };
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   return (
     <div className="example-card stack">
@@ -99,12 +121,12 @@ export function Disclosures({ state }: Props) {
       <details open>
         <summary>Standard delivery</summary>
         <p data-field="Standard delivery" data-bone-lines="2">
-          {partial && "Your package arrives in three to five business days."}
+          {delivery?.standard}
         </p>
       </details>
       <details>
         <summary>Express delivery</summary>
-        <p data-field="Express delivery">{ready && "Next business day for orders before noon."}</p>
+        <p data-field="Express delivery">{express?.description}</p>
       </details>
       <Button data-check="Details action" onClick={() => dialog.current?.showModal()}>
         Delivery details
@@ -112,7 +134,7 @@ export function Disclosures({ state }: Props) {
       <dialog ref={dialog} className="example-card">
         <h3>Delivery details</h3>
         <p data-field="Delivery window" className="my-4">
-          {ready && "Your delivery window is 9 AM to noon."}
+          {express?.window}
         </p>
         <Button onClick={() => dialog.current?.close()}>Close</Button>
       </dialog>
@@ -120,21 +142,29 @@ export function Disclosures({ state }: Props) {
   );
 }
 
-export function Media({ state }: Props) {
-  const { ready, partial } = fields(state);
+export function Media({
+  gallery,
+}: {
+  gallery?: { cover: string; lake?: string; camera?: string };
+}) {
   return (
     <div className="example-card stack">
-      <Photo data-field="Cover" src={partial ? "mountains" : undefined} alt="Cabin on a lake" />
+      <Photo data-field="Cover" src={gallery?.cover} alt="Cabin on a lake" />
       <div className="grid grid-cols-2 gap-3" data-check="Thumbnails">
-        <Photo data-field="Lake" src={ready ? "lake" : undefined} alt="Boat on the lake" />
-        <Photo data-field="Camera" src={ready ? "camera" : undefined} alt="Camera" />
+        <Photo data-field="Lake" src={gallery?.lake} alt="Boat on the lake" />
+        <Photo data-field="Camera" src={gallery?.camera} alt="Camera" />
       </div>
     </div>
   );
 }
 
-export function Controls({ state }: Props) {
-  const { ready, partial } = fields(state);
+export function Controls({
+  report,
+  estimates,
+}: {
+  report?: { orders: number; revenue: number };
+  estimates?: Record<string, string>;
+}) {
   const [format, setFormat] = useState("CSV");
   const [copied, setCopied] = useState(false);
   return (
@@ -158,20 +188,20 @@ export function Controls({ state }: Props) {
         </select>
       </label>
       <div>
-        Rows <span data-field="Row count">{partial && "1,429"}</span>
+        Rows <span data-field="Row count">{report?.orders.toLocaleString("en-US")}</span>
       </div>
       <div>
-        Estimate{" "}
-        <span data-field="File size">{ready && (format === "CSV" ? "52 KB" : "86 KB")}</span>
+        Estimate <span data-field="File size">{estimates?.[format]}</span>
       </div>
       <Button
-        disabled={!ready}
+        disabled={!report || !estimates}
         onClick={() => {
+          if (!report) return;
           void navigator.clipboard
             .writeText(
               format === "CSV"
-                ? "orders,revenue\n1429,24780"
-                : JSON.stringify({ orders: 1429, revenue: 24780 }),
+                ? `orders,revenue\n${report.orders},${report.revenue}`
+                : JSON.stringify(report),
             )
             .then(() => setCopied(true))
             .catch(() => setCopied(false));
@@ -183,13 +213,18 @@ export function Controls({ state }: Props) {
   );
 }
 
-export function Navigation({ state }: Props) {
-  const { ready, partial } = fields(state);
+export function Navigation({
+  workspace,
+  counts,
+}: {
+  workspace?: { name: string };
+  counts?: Record<string, string>;
+}) {
   const [tab, setTab] = useState("Files");
   return (
     <div className="example-card stack">
       <nav className="muted">
-        Workspace / <span data-field="Workspace">{partial && "Studio"}</span>
+        Workspace / <span data-field="Workspace">{workspace?.name}</span>
       </nav>
       <div className="row flex-wrap">
         {["Files", "Activity", "Team"].map((label) => (
@@ -205,11 +240,7 @@ export function Navigation({ state }: Props) {
         ))}
       </div>
       <div data-check="Selected panel">
-        {tab} ·{" "}
-        <span data-field="Panel value">
-          {ready &&
-            (tab === "Files" ? "24 documents" : tab === "Activity" ? "3 changes" : "6 members")}
-        </span>
+        {tab} · <span data-field="Panel value">{counts?.[tab]}</span>
       </div>
     </div>
   );

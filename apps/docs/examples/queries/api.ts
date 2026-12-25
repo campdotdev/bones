@@ -1,4 +1,6 @@
-type Responses = {
+import type { responses } from "../data";
+
+type Responses = typeof responses & {
   access: typeof import("@/public/data/access.json");
   inbox: typeof import("@/public/data/inbox.json");
   members: typeof import("@/public/data/members.json");

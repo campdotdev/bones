@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, test, vi } from "vite-plus/test";
-import { Photo, Portrait, people } from "@/examples/shared";
+import { people } from "@/examples/data";
+import { Photo, Portrait } from "@/examples/shared";
 import { catalog, groups } from "@/lib/catalog";
 import { readExample } from "@/lib/example-source";
 import { Sample } from "./preview";

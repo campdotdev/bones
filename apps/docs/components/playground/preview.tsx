@@ -1,5 +1,5 @@
 import { Select } from "@/components/ui/select";
-import { examples } from "@/examples";
+import { Playback } from "@/examples/playback";
 import { useEffect, useRef, useState } from "react";
 import { AlertIcon, EyeIcon, MailIcon } from "hairline-icons";
 import { type State, states } from "@/examples/shared";
@@ -19,7 +19,6 @@ export function Sample({
   step?: number;
   retry?: () => void;
 }) {
-  const Component = examples[example.component];
   const busy = state === "Loading" || state === "Partial" || state === "Refreshing";
   return (
     <div className="sample" data-bones data-bone-reserve={example.reserve} aria-busy={busy}>
@@ -30,7 +29,7 @@ export function Sample({
           <button onClick={retry}>{state === "Error" ? "Try again" : "Reload example"}</button>
         </div>
       ) : (
-        <Component state={state} step={step} />
+        <Playback name={example.component} state={state} step={step} />
       )}
     </div>
   );

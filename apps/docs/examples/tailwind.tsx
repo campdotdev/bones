@@ -1,5 +1,4 @@
 import { FileIcon, FolderIcon, ImageIcon } from "hairline-icons";
-import { fields, type Props } from "./shared";
 
 export function FlexSizing({
   inbox,
@@ -56,8 +55,13 @@ export function FlexSizing({
   );
 }
 
-export function WidthLimits({ state }: Props) {
-  const { partial, ready } = fields(state);
+export function WidthLimits({
+  team,
+  collection,
+}: {
+  team?: { name: string };
+  collection?: { title: string; note: string };
+}) {
   return (
     <div className="example-card stack">
       <section className="space-y-2">
@@ -67,7 +71,7 @@ export function WidthLimits({ state }: Props) {
           className="w-full truncate rounded-lg bg-muted px-3 py-2"
           data-check="Full width"
         >
-          {partial && "Design systems"}
+          {team?.name}
         </p>
       </section>
       <section className="space-y-2">
@@ -78,7 +82,7 @@ export function WidthLimits({ state }: Props) {
           data-bone-width="75%"
           data-check="Capped width"
         >
-          {ready && "Component library"}
+          {collection?.title}
         </p>
       </section>
       <section className="space-y-2">
@@ -90,59 +94,67 @@ export function WidthLimits({ state }: Props) {
           data-bone-reserve
           data-check="Minimum height"
         >
-          {ready && "Last reviewed on Friday."}
+          {collection?.note}
         </p>
       </section>
     </div>
   );
 }
 
-export function Truncation({ state }: Props) {
-  const { partial, ready } = fields(state);
-  const files = [
-    [FolderIcon, "Research and customer interviews", "Shared folder", "8 files"],
-    [FileIcon, "Quarterly planning notes and priorities.pdf", "Updated today", "2 MB"],
-    [ImageIcon, "Brand guidelines for partner sites.png", "Updated yesterday", "4 MB"],
-  ] as const;
+export function Truncation({
+  files,
+  metadata,
+}: {
+  files?: { id: string; name: string }[];
+  metadata?: Record<string, { detail: string; size: string }>;
+}) {
+  const icons = [FolderIcon, FileIcon, ImageIcon];
+  const rows = files ?? [undefined, undefined, undefined];
   return (
     <div className="example-card stack">
       <h3>Recent files</h3>
-      {files.map(([Icon, name, detail, size], i) => (
-        <div className="flex items-center gap-3" key={name} data-check={"File " + (i + 1)}>
-          <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted">
-            <Icon size={16} />
+      {rows.map((file, i) => {
+        const Icon = icons[i] ?? FileIcon;
+        const meta = file && metadata?.[file.id];
+        return (
+          <div
+            className="flex items-center gap-3"
+            key={file?.id ?? i}
+            data-check={"File " + (i + 1)}
+          >
+            <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted">
+              <Icon size={16} />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p data-field="Filename" className="truncate font-medium">
+                {file?.name}
+              </p>
+              <p data-field="Description" className="muted truncate text-xs" data-bone-width="70%">
+                {meta?.detail}
+              </p>
+            </div>
+            <span data-field="File size" className="muted w-12 shrink-0 text-end text-xs">
+              {meta?.size}
+            </span>
           </div>
-          <div className="min-w-0 flex-1">
-            <p data-field="Filename" className="truncate font-medium">
-              {partial && name}
-            </p>
-            <p data-field="Description" className="muted truncate text-xs" data-bone-width="70%">
-              {ready && detail}
-            </p>
-          </div>
-          <span data-field="File size" className="muted w-12 shrink-0 text-end text-xs">
-            {ready && size}
-          </span>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
 
-export function ResponsiveGrid({ state }: Props) {
-  const { partial, ready } = fields(state);
-  const metrics = [
-    ["Views", "24,890"],
-    ["Visitors", "8,104"],
-    ["Saves", "1,024"],
-    ["Shares", "630"],
-    ["Clicks", "3,820"],
-    ["Signups", "256"],
-  ];
+export function ResponsiveGrid({
+  traffic,
+  engagement,
+}: {
+  traffic?: Record<string, string>;
+  engagement?: Record<string, string>;
+}) {
+  const metrics = { ...traffic, ...engagement };
   return (
     <div className="@container">
       <div className="grid grid-cols-1 gap-3 @min-[360px]:grid-cols-2 @min-[640px]:grid-cols-3">
-        {metrics.map(([label, value], i) => (
+        {["Views", "Visitors", "Saves", "Shares", "Clicks", "Signups"].map((label) => (
           <div key={label} className="rounded-xl border bg-card p-4" data-check={label}>
             <div className="muted text-xs font-medium">{label}</div>
             <p
@@ -150,7 +162,7 @@ export function ResponsiveGrid({ state }: Props) {
               className="mt-2 w-full truncate text-xl font-semibold tabular-nums"
               data-bone-width="70%"
             >
-              {(ready || (partial && i < 2)) && value}
+              {metrics[label]}
             </p>
           </div>
         ))}
