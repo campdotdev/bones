@@ -274,6 +274,8 @@ async function run(browser, url) {
     }
     examples[title] = rows;
     await state.choose("Loading");
+    // The closing menu can still occupy its desktop position during the first mobile measurement.
+    await page.locator('[data-slot="select-content"]:visible').waitFor({ state: "hidden" });
     viewports[title] = await checkViewports(page);
   }
   assert.deepEqual(errors, []);
