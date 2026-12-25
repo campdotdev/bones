@@ -1,7 +1,7 @@
 import { Select } from "@/components/ui/select";
 import { examples } from "@/examples";
 import { useEffect, useRef, useState } from "react";
-import { Eye, Mail, WarningCircle } from "iconoir-react";
+import { AlertIcon, EyeIcon, MailIcon } from "hairline-icons";
 import { type State, states } from "@/examples/shared";
 import type { Example } from "@/lib/catalog";
 
@@ -25,7 +25,7 @@ export function Sample({
     <div className="sample" data-bones data-bone-reserve={example.reserve} aria-busy={busy}>
       {state === "Error" || state === "Empty" ? (
         <div className="example-card notice" role="status">
-          {state === "Error" ? <WarningCircle /> : <Mail />}
+          {state === "Error" ? <AlertIcon /> : <MailIcon />}
           <h3>{state === "Error" ? "Couldn’t load data" : "No results"}</h3>
           <button onClick={retry}>{state === "Error" ? "Try again" : "Reload example"}</button>
         </div>
@@ -133,7 +133,7 @@ export function Preview({
                 onKeyUp={() => setHolding(false)}
                 onBlur={() => setHolding(false)}
               >
-                <Eye /> Hold to compare
+                <EyeIcon size={16} /> Hold to compare
               </button>
             )}
             <small>{size} px</small>

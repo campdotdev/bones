@@ -72,7 +72,6 @@
   }
   .date-range svg {
     color: var(--subtle);
-    width: 14px;
   }
   .metrics {
     display: grid;
@@ -267,17 +266,9 @@
     font-weight: 600;
     letter-spacing: -0.03em;
   }
-  .rating svg {
-    width: 13px;
-    height: 13px;
-  }
   .sales-change,
   .sales-plot:not(:empty) {
     color: var(--success);
-  }
-  .sales-change svg {
-    width: 16px;
-    height: 16px;
   }
   .shelf-item .photo {
     aspect-ratio: 1.25;

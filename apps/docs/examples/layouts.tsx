@@ -1,13 +1,11 @@
 import { useState } from "react";
 import {
-  Bookmark,
-  BookmarkSolid,
-  Check,
-  Heart,
-  HeartSolid,
-  ShoppingBag,
-  Sort,
-} from "iconoir-react";
+  ArrowUpDownIcon,
+  BookmarkIcon,
+  CheckIcon,
+  HeartIcon,
+  ShoppingBagIcon,
+} from "hairline-icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -38,7 +36,7 @@ export function Storefront({ state }: Props) {
       <div className="between">
         <h2>New arrivals</h2>
         <Badge variant="secondary">
-          <ShoppingBag /> Bag ({cart.length})
+          <ShoppingBagIcon size={16} /> Bag ({cart.length})
         </Badge>
       </div>
       <div className="products">
@@ -89,11 +87,11 @@ export function Feed({ state }: Props) {
       <Photo data-field="Photo" src={ready ? "lake" : undefined} alt="A boat on an alpine lake" />
       <div className="between" data-check="Post actions">
         <Button variant="ghost" size="sm" aria-pressed={liked} onClick={() => setLiked(!liked)}>
-          {liked ? <HeartSolid /> : <Heart />}
+          <HeartIcon size={16} variant={liked ? "solid" : "outline"} />
           {liked ? "Liked" : "Like"}
         </Button>
         <Button variant="ghost" size="sm" aria-pressed={saved} onClick={() => setSaved(!saved)}>
-          {saved ? <BookmarkSolid /> : <Bookmark />}
+          <BookmarkIcon size={16} variant={saved ? "solid" : "outline"} />
           {saved ? "Saved" : "Save"}
         </Button>
       </div>
@@ -245,7 +243,7 @@ export function Settings({ state }: Props) {
         <Button disabled={!ready} data-check="Submit">
           {saved ? (
             <>
-              <Check />
+              <CheckIcon size={16} />
               Saved locally
             </>
           ) : (
@@ -299,7 +297,7 @@ export function Orders({ state }: Props) {
           <TableRow>
             <TableHead aria-sort={reverse ? "descending" : "ascending"}>
               <button className="row" onClick={() => setReverse(!reverse)}>
-                Order <Sort className="size-3.5" />
+                Order <ArrowUpDownIcon size={16} />
               </button>
             </TableHead>
             <TableHead>Customer</TableHead>

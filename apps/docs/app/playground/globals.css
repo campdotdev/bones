@@ -38,8 +38,6 @@
   a svg,
   label svg,
   summary svg {
-    width: 16px;
-    height: 16px;
     flex: none;
   }
   .row,
@@ -254,7 +252,6 @@
   }
   .animation-picker svg:last-of-type,
   .state-label svg {
-    width: 14px;
     color: var(--subtle);
   }
   .preferences,

@@ -1,13 +1,13 @@
 import {
-  ArrowUpRight,
-  Bell,
-  CheckCircle,
-  CreditCard,
-  Group,
-  MultiplePages,
-  OpenBook,
-  Package,
-} from "iconoir-react";
+  ArrowUpRightIcon,
+  BellIcon,
+  BookOpenIcon,
+  CircleCheckIcon,
+  CreditCardIcon,
+  FilesIcon,
+  PackageIcon,
+  UsersIcon,
+} from "hairline-icons";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
@@ -30,7 +30,7 @@ export function TeamMembers({ state, step = 1 }: Props) {
     <Card>
       <CardHeader className="flex flex-wrap items-center justify-between">
         <CardTitle className="row">
-          <Group className="size-[17px]" />
+          <UsersIcon size={16} />
           Workspace access
         </CardTitle>
         <Badge variant="secondary">3 seats</Badge>
@@ -68,7 +68,7 @@ export function ProjectOverview({ state }: Props) {
     <Card>
       <CardHeader className="flex items-center gap-3">
         <div className="rounded-lg bg-accent p-3 text-accent-foreground">
-          <MultiplePages className="size-5" />
+          <FilesIcon />
         </div>
         <div className="min-w-0">
           <CardTitle
@@ -123,7 +123,7 @@ export function BillingHistory({ state }: Props) {
     <Card>
       <CardHeader>
         <CardTitle className="row">
-          <CreditCard className="size-[17px]" />
+          <CreditCardIcon size={16} />
           Recent invoices
         </CardTitle>
       </CardHeader>
@@ -169,7 +169,7 @@ export function AccountPreferences({ state }: Props) {
     <Card>
       <CardHeader>
         <CardTitle className="row">
-          <Bell className="size-[17px]" />
+          <BellIcon size={16} />
           Notifications
         </CardTitle>
       </CardHeader>
@@ -200,7 +200,7 @@ export function StoreOrder({ state }: Props) {
     <Card>
       <CardHeader>
         <CardTitle className="row">
-          <Package className="size-[17px]" />
+          <PackageIcon size={16} />
           Order details
         </CardTitle>
       </CardHeader>
@@ -241,7 +241,7 @@ export function MonthlyRevenue({ state }: Props) {
     <Card>
       <CardHeader className="flex flex-wrap items-center justify-between">
         <CardTitle className="row">
-          <ArrowUpRight className="size-[17px]" />
+          <ArrowUpRightIcon size={16} />
           Revenue
         </CardTitle>
         <small className="muted">November</small>
@@ -259,7 +259,7 @@ export function MonthlyRevenue({ state }: Props) {
             data-check="Trend"
             className={ready ? "bg-(--positive) text-(--success)" : undefined}
           >
-            <ArrowUpRight />
+            <ArrowUpRightIcon size={16} />
             <span data-field="Change" data-bone-width="5ch">
               {ready && "12.4%"}
             </span>
@@ -302,7 +302,7 @@ export function ArticlePreview({ state }: Props) {
       </CardContent>
       <CardHeader data-check="Article details">
         <div className="row muted text-xs">
-          <OpenBook className="size-3.5" />
+          <BookOpenIcon size={16} />
           Field notes
           <span data-field="Read time" data-bone-width="8ch">
             {partial && "5 min read"}
@@ -327,7 +327,7 @@ export function ProjectChecklist({ state }: Props) {
     <Card>
       <CardHeader className="flex flex-wrap items-center justify-between">
         <CardTitle className="row">
-          <CheckCircle className="size-[17px]" />
+          <CircleCheckIcon size={16} />
           Launch checklist
         </CardTitle>
         <small className="muted">

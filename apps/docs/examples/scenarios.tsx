@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowUpRight, Heart, HeartSolid, StarSolid } from "iconoir-react";
+import { ArrowUpRightIcon, HeartIcon, StarIcon } from "hairline-icons";
 import { Button } from "@/components/ui/button";
 import { fields, Photo, type Props } from "./shared";
 
@@ -20,7 +20,7 @@ export function StayDetails({ state, step = 1 }: Props) {
         aria-label="Save stay"
         onClick={() => setSaved(!saved)}
       >
-        {saved ? <HeartSolid /> : <Heart />}
+        <HeartIcon size={16} variant={saved ? "solid" : "outline"} />
       </button>
       <div className="stay-info">
         <div className="between">
@@ -28,7 +28,7 @@ export function StayDetails({ state, step = 1 }: Props) {
             {partial && "Lago di Braies"}
           </h2>
           <div className="rating">
-            <StarSolid />{" "}
+            <StarIcon size={13} variant="solid" />{" "}
             <span data-field="Rating" data-bone-width="4ch">
               {partial && "4.96"}
             </span>
@@ -70,7 +70,7 @@ export function SalesOverview({ state, step = 1 }: Props) {
         <span data-field="Change" className="sales-change" data-bone-width="6ch">
           {hasChange && (
             <>
-              <ArrowUpRight />
+              <ArrowUpRightIcon size={16} />
               18.2%
             </>
           )}

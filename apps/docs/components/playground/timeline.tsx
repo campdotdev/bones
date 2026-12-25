@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { PauseSolid, PlaySolid, Refresh } from "iconoir-react";
+import { PauseIcon, PlayIcon, RefreshIcon } from "hairline-icons";
 import { Button } from "@/components/ui/button";
 import type { State } from "@/examples/shared";
 
@@ -88,7 +88,7 @@ export function Timeline({
   }
 
   const label = playing ? "Pause" : completed ? "Replay" : position ? "Resume" : "Play demo";
-  const Icon = playing ? PauseSolid : completed ? Refresh : PlaySolid;
+  const Icon = playing ? PauseIcon : completed ? RefreshIcon : PlayIcon;
   return (
     <div className="timeline">
       <div className="row">
@@ -100,7 +100,7 @@ export function Timeline({
           title={label}
           onClick={toggle}
         >
-          <Icon />
+          <Icon size={16} variant={completed ? "outline" : "solid"} />
         </Button>
         <input
           type="range"

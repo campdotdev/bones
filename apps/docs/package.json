@@ -23,7 +23,7 @@
     "fumadocs-core": "latest",
     "fumadocs-mdx": "latest",
     "fumadocs-ui": "latest",
-    "iconoir-react": "^7.12.2",
+    "hairline-icons": "https://codeload.github.com/Hairline-UI/hairline-icons/tar.gz/7f5f6df224af0d19bf5211431374efc495fe058f",
     "next": "^16.2.3",
     "next-themes": "0.4.6",
     "react": "^19.2.0",

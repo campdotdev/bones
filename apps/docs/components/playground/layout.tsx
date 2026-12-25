@@ -5,7 +5,7 @@ import { DocsPage } from "fumadocs-ui/layouts/docs/page";
 import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import { useSidebar } from "fumadocs-ui/layouts/docs/slots/sidebar";
 import type { Root } from "fumadocs-core/page-tree";
-import { OpenBook, Search, ViewGrid } from "iconoir-react";
+import { BookOpenIcon, Grid2x2Icon, SearchIcon } from "hairline-icons";
 import { Input } from "@/components/ui/input";
 import { site } from "@/components/site";
 import { catalog, groups } from "@/lib/catalog";
@@ -107,7 +107,7 @@ function ExampleSearch() {
   return (
     <>
       <label className="flex min-h-9 items-center gap-2 rounded-lg border bg-fd-secondary/50 p-1.5 ps-2 text-sm text-fd-muted-foreground focus-within:ring-2 focus-within:ring-fd-ring">
-        <Search className="size-4" />
+        <SearchIcon size={16} />
         <Input
           type="search"
           aria-label="Search examples"
@@ -134,7 +134,14 @@ export function PlaygroundLayout({ children }: { children: ReactNode }) {
   const settings = useSettings();
   const tree: Root = {
     name: "Playground",
-    children: [{ type: "page", name: "Gallery", url: "/playground/gallery", icon: <ViewGrid /> }],
+    children: [
+      {
+        type: "page",
+        name: "Gallery",
+        url: "/playground/gallery",
+        icon: <Grid2x2Icon size={16} />,
+      },
+    ],
   };
   for (const group of groups) {
     const items = settings.matches.filter((item) => item.group === group);
@@ -144,7 +151,7 @@ export function PlaygroundLayout({ children }: { children: ReactNode }) {
       tree.children.push({
         type: "page",
         name: item.name,
-        icon: <item.icon />,
+        icon: <item.icon size={16} />,
         url: "/playground/" + item.id,
       });
     }
@@ -154,7 +161,7 @@ export function PlaygroundLayout({ children }: { children: ReactNode }) {
       <DocsLayout
         {...site}
         tree={tree}
-        links={[{ text: "Documentation", url: "/", icon: <OpenBook /> }]}
+        links={[{ text: "Documentation", url: "/", icon: <BookOpenIcon size={16} /> }]}
         searchToggle={{ enabled: false }}
         sidebar={{ prefetch: false, banner: <ExampleSearch /> }}
       >

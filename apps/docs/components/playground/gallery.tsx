@@ -1,6 +1,6 @@
 import { DocsTitle, DocsDescription } from "fumadocs-ui/layouts/docs/page";
 import Link from "next/link";
-import { ArrowUpRight, FilterList } from "iconoir-react";
+import { ArrowUpRightIcon, ListFilterIcon } from "hairline-icons";
 import { useSyncExternalStore, type ReactNode } from "react";
 import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
@@ -49,7 +49,7 @@ export function Gallery({ children }: { children: ReactNode }) {
           onValueChange={setGroup}
           options={["All", ...groups]}
           format={(key) => (key === "All" ? "All categories" : key)}
-          icon={<FilterList />}
+          icon={<ListFilterIcon size={16} />}
         />
         <label className="row">
           Show skeletons
@@ -63,7 +63,7 @@ export function Gallery({ children }: { children: ReactNode }) {
             <h2>
               <Link prefetch={false} href={"/playground/" + example.id} className="row">
                 {example.name}
-                <ArrowUpRight />
+                <ArrowUpRightIcon size={16} />
               </Link>
             </h2>
             <p className="muted">{example.note}</p>
