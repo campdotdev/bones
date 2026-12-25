@@ -141,7 +141,7 @@ export function Playground({ id, source }: { id: string; source: ExampleSource }
             {guide && (
               <>
                 {" "}
-                <Link className="text-fd-primary underline underline-offset-4" href={guide}>
+                <Link className="underline underline-offset-4 hover:text-fd-primary" href={guide}>
                   Read the guide
                 </Link>
               </>

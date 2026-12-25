@@ -63,6 +63,10 @@
   --color-fd-accent: var(--selected-background);
 }
 
+.prose a:not([data-card], .not-prose, .not-prose *) {
+  font-weight: inherit;
+}
+
 /* Map shadcn utilities to the same theme as the docs and playground. */
 @theme inline {
   --color-background: var(--color-fd-background);

@@ -99,6 +99,19 @@ async function checkCodeScroll(viewport) {
   assert.ok(scrollable, "Long lines still scroll horizontally");
 }
 
+async function checkInlineLink(link) {
+  const style = await link.evaluate((el) => {
+    const { fontWeight, textDecorationLine } = getComputedStyle(el);
+    return {
+      fontWeight,
+      textDecorationLine,
+      surroundingWeight: getComputedStyle(el.parentElement).fontWeight,
+    };
+  });
+  assert.equal(style.fontWeight, style.surroundingWeight);
+  assert.equal(style.textDecorationLine, "underline");
+}
+
 async function examplePalette(page, action, card) {
   const palette = {};
   const activeLink = page.locator('#nd-sidebar a[data-active="true"]');
@@ -225,6 +238,9 @@ async function check(browser, url) {
       "Setup",
     ]);
     assert.equal(await page.locator(".source-panel [role=combobox]").count(), 0);
+    if (id === "flex-sizing") {
+      await checkInlineLink(page.getByRole("link", { name: "Read the guide" }));
+    }
     if (id === "stay-details") {
       const photo = preview.locator(".photo");
       await page.locator(".file pre.shiki").waitFor();
@@ -787,6 +803,7 @@ async function check(browser, url) {
   assert.equal(await sidebar.locator('a[href^="/playground/"]').count(), cases.length + 1);
   await page.getByRole("link", { name: "Documentation", exact: true }).click();
   await page.waitForURL(new URL("/", url).href);
+  await checkInlineLink(page.locator(".prose p a").first());
   const code = page.locator(".comparison-grid figure .fd-scroll-container");
   await checkCodeScroll(code);
   await page.setViewportSize({ width: 2048, height: 900 });
