@@ -22,10 +22,14 @@ import {
 } from "@/components/ui/table";
 import { fields, Identity, people, Photo, Portrait, type Props } from "./shared";
 
-export function TeamMembers({ state, step = 1 }: Props) {
-  const { partial, ready } = fields(state);
-  const roles = ["Owner", "Editor", "Viewer"];
-  const jobs = ["Design lead", "Engineering", "Marketing"];
+export function TeamMembers({
+  members,
+  access,
+}: {
+  members?: { id: string; name: string; job: string; avatar?: string }[];
+  access?: Record<string, string>;
+}) {
+  const rows = members ?? [undefined, undefined, undefined];
   return (
     <Card>
       <CardHeader className="flex flex-wrap items-center justify-between">
@@ -33,27 +37,27 @@ export function TeamMembers({ state, step = 1 }: Props) {
           <UsersIcon size={16} />
           Workspace access
         </CardTitle>
-        <Badge variant="secondary">3 seats</Badge>
+        <Badge variant="secondary">{rows.length} seats</Badge>
       </CardHeader>
       <CardContent className="grid grid-cols-1 gap-5">
-        {people.slice(0, 3).map((person, i) => (
-          <div key={person.id} className="between" data-check={person.name}>
+        {rows.map((member, i) => (
+          <div key={member?.id ?? `seat-${i}`} className="between" data-check={"Member " + i}>
             <div className="identity">
               <Portrait
                 data-field="Avatar"
-                person={ready || (partial && step >= 2) ? person : undefined}
+                person={member?.avatar ? { id: member.avatar, name: member.name } : undefined}
               />
               <div className="byline">
                 <span data-field="Name" data-bone-width="12ch">
-                  {partial && person.name}
+                  {member?.name}
                 </span>
                 <span data-field="Job title" data-bone-width="17ch">
-                  {partial && jobs[i]}
+                  {member?.job}
                 </span>
               </div>
             </div>
             <Badge data-field="Access" variant="secondary" data-bone-width="5ch">
-              {ready && roles[i]}
+              {member && access?.[member.id]}
             </Badge>
           </div>
         ))}
@@ -62,8 +66,13 @@ export function TeamMembers({ state, step = 1 }: Props) {
   );
 }
 
-export function ProjectOverview({ state }: Props) {
-  const { partial, ready } = fields(state);
+export function ProjectOverview({
+  project,
+  details,
+}: {
+  project?: { title: string; team: string };
+  details?: { status: string; dueDate: string; visibility: string };
+}) {
   return (
     <Card>
       <CardHeader className="flex items-center gap-3">
@@ -77,33 +86,33 @@ export function ProjectOverview({ state }: Props) {
             data-bone="text"
             data-bone-width="14ch"
           >
-            {partial && "Studio redesign"}
+            {project?.title}
           </CardTitle>
           <CardDescription data-field="Team" data-bone="text" data-bone-width="17ch">
-            {partial && "Design systems team"}
+            {project?.team}
           </CardDescription>
         </div>
       </CardHeader>
       <CardContent>
         <dl className="grid gap-4" data-check="Project details">
-          <div className="between">
+          <div className="flex items-center justify-between gap-3">
             <dt>Status</dt>
             <dd>
               <Badge data-field="Status" variant="secondary" data-bone-width="7ch">
-                {ready && "On track"}
+                {details?.status}
               </Badge>
             </dd>
           </div>
-          <div className="between">
+          <div className="flex items-center justify-between gap-3">
             <dt>Due date</dt>
             <dd data-field="Due date" data-bone-width="11ch">
-              {ready && "Mar 24, 2027"}
+              {details?.dueDate}
             </dd>
           </div>
-          <div className="between">
+          <div className="flex items-center justify-between gap-3">
             <dt>Visibility</dt>
             <dd data-field="Visibility" data-bone-width="6ch">
-              {ready && "Private"}
+              {details?.visibility}
             </dd>
           </div>
         </dl>

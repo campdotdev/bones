@@ -266,6 +266,39 @@ async function checkGalleryLoad(browser, url) {
   await page.close();
 }
 
+async function checkQueryDemo(browser, url) {
+  const page = await browser.newPage();
+  let details = Promise.withResolvers();
+  await page.route("**/data/project-details.json", async (route) => {
+    await details.promise;
+    await route.continue();
+  });
+  try {
+    await page.goto(new URL("/examples#use-tanstack-query", url).href, {
+      waitUntil: "domcontentloaded",
+    });
+    await page.locator("#use-tanstack-query").waitFor();
+    const demo = page.getByRole("region", { name: "Project overview" });
+    const busy = demo.locator('[data-bones][aria-busy="true"]');
+    const idle = demo.locator('[data-bones][aria-busy="false"]');
+    await busy.getByText("Studio redesign").waitFor();
+    const due = demo.locator('[data-field="Due date"]');
+    assert.equal(await due.evaluate((el) => getComputedStyle(el, "::before").content), '""');
+    details.resolve();
+    await idle.getByText("On track").waitFor();
+
+    details = Promise.withResolvers();
+    await demo.getByRole("button", { name: "Refresh" }).click();
+    await busy.getByText("On track").waitFor();
+    assert.equal(await due.textContent(), "Mar 24, 2027");
+    details.resolve();
+    await idle.getByText("On track").waitFor();
+  } finally {
+    details.resolve();
+    await page.close();
+  }
+}
+
 async function check(browser, url) {
   const page = await browser.newPage({ viewport: { width: 1360, height: 900 } });
   const errors = [];
@@ -868,7 +901,12 @@ async function check(browser, url) {
   await button("Setup").click();
   assert.equal(await background(button("Setup")), selected);
   assert.notEqual(await background(button("Component")), selected);
-  assert.match(await page.locator(".file code").textContent(), /<TeamMembers state=\{state\}/);
+  const setup = await page.locator(".file code").textContent();
+  assert.match(setup, /<TeamMembers members=\{members.data\} access=\{access.data\}/);
+  assert.equal(
+    await page.getByRole("link", { name: "Set up TanStack Query" }).getAttribute("href"),
+    "/examples#use-tanstack-query",
+  );
   await page.goBack();
   await gallery.waitFor();
   assert.equal(await category.value(), "shadcn/ui");
@@ -933,6 +971,7 @@ try {
   for (const engine of [chromium, firefox, webkit]) {
     const browser = await engine.launch();
     try {
+      await checkQueryDemo(browser, site.url);
       await checkGalleryLoad(browser, site.url);
       await check(browser, site.url);
     } finally {

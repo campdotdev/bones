@@ -3,17 +3,17 @@ import { ArrowUpRightIcon, HeartIcon, StarIcon } from "hairline-icons";
 import { Button } from "@/components/ui/button";
 import { fields, Photo, type Props } from "./shared";
 
-export function StayDetails({ state, step = 1 }: Props) {
-  const { partial, ready } = fields(state);
+export function StayDetails({
+  stay,
+  quote,
+}: {
+  stay?: { name: string; location: string; rating: number; cover?: string };
+  quote?: { nightlyRate: string };
+}) {
   const [saved, setSaved] = useState(false);
-  const hasPrice = ready || (partial && step >= 2);
   return (
     <article className="example-card stay">
-      <Photo
-        data-field="Cover photo"
-        src={ready ? "mountains" : undefined}
-        alt="A cabin on Lago di Braies"
-      />
+      <Photo data-field="Cover photo" src={stay?.cover} alt="A cabin on Lago di Braies" />
       <button
         className="save-stay"
         aria-pressed={saved}
@@ -25,22 +25,22 @@ export function StayDetails({ state, step = 1 }: Props) {
       <div className="stay-info">
         <div className="between">
           <h2 data-field="Name" data-bone-width="12ch">
-            {partial && "Lago di Braies"}
+            {stay?.name}
           </h2>
           <div className="rating">
             <StarIcon size={13} variant="solid" />{" "}
             <span data-field="Rating" data-bone-width="4ch">
-              {partial && "4.96"}
+              {stay?.rating}
             </span>
           </div>
         </div>
         <p data-field="Location" className="muted" data-bone-width="23ch">
-          {partial && "Private cabin · South Tyrol"}
+          {stay?.location}
         </p>
         <div className="mt-3" data-check="Nightly rate">
           <strong>
             <span data-field="Nightly rate" data-bone-width="5ch">
-              {hasPrice && "$284"}
+              {quote?.nightlyRate}
             </span>
           </strong>{" "}
           per night

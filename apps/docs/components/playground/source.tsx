@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Example } from "@/lib/catalog";
 
@@ -7,11 +8,13 @@ import { useInspector, type Tab } from "./inspector";
 function Code({
   source,
   fields,
+  hasQueries,
   tab,
   setTab,
 }: {
   source: string;
   fields: Field[];
+  hasQueries: boolean;
   tab: Tab;
   setTab: (tab: Tab) => void;
 }) {
@@ -63,7 +66,17 @@ function Code({
         </div>
       )}
       <div className="inspection-hint">
-        {tab === "setup" ? (
+        {tab === "setup" && hasQueries ? (
+          <span>
+            The timeline simulates these requests.{" "}
+            <Link
+              className="underline underline-offset-4 hover:text-fd-primary"
+              href="/examples#use-tanstack-query"
+            >
+              Set up TanStack Query
+            </Link>
+          </span>
+        ) : tab === "setup" ? (
           "The loading region stays busy while any request is in progress."
         ) : active ? (
           <span>
@@ -79,7 +92,7 @@ function Code({
 
 export function Source({
   example,
-  source: { component, fields },
+  source: { component, fields, querySetup },
 }: {
   example: Example;
   source: ExampleSource;
@@ -90,7 +103,9 @@ export function Source({
     : 'import "@camp.dev/bones/css";';
   const snippets = {
     component,
-    setup: `${setup}\n\nconst busy = ["Loading", "Partial", "Refreshing"].includes(state);\n\n<div data-bones${example.reserve ? " data-bone-reserve" : ""} aria-busy={busy}>\n  <${example.component} state={state}${example.steps ? " step={step}" : ""} />\n</div>`,
+    setup:
+      querySetup ??
+      `${setup}\n\nconst busy = ["Loading", "Partial", "Refreshing"].includes(state);\n\n<div data-bones${example.reserve ? " data-bone-reserve" : ""} aria-busy={busy}>\n  <${example.component} state={state}${example.steps ? " step={step}" : ""} />\n</div>`,
   };
 
   return (
@@ -104,7 +119,13 @@ export function Source({
             Setup
           </button>
         </div>
-        <Code source={snippets[tab]} fields={fields} tab={tab} setTab={setTab} />
+        <Code
+          source={snippets[tab]}
+          fields={fields}
+          hasQueries={!!querySetup}
+          tab={tab}
+          setTab={setTab}
+        />
       </div>
     </section>
   );

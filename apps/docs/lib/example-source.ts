@@ -1,9 +1,9 @@
 import ts from "typescript";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import type { Example } from "./catalog";
 
 export type Field = { name: string; start: number; end: number; hint: string };
-export type ExampleSource = { component: string; fields: Field[] };
+export type ExampleSource = { component: string; fields: Field[]; querySetup?: string };
 
 // These attributes belong to the playground, not to the code the reader needs.
 function clean(code: string) {
@@ -65,5 +65,7 @@ export function readExample(example: Example): ExampleSource {
     ts.forEachChild(node, visit);
   }
   visit(fn);
-  return { component: clean(fn.getText()), fields };
+  const setupPath = `examples/queries/${example.id}.tsx`;
+  const querySetup = existsSync(setupPath) ? readFileSync(setupPath, "utf8").trim() : undefined;
+  return { component: clean(fn.getText()), fields, querySetup };
 }

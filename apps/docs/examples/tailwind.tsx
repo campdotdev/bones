@@ -1,8 +1,13 @@
 import { FileIcon, FolderIcon, ImageIcon } from "hairline-icons";
 import { fields, type Props } from "./shared";
 
-export function FlexSizing({ state }: Props) {
-  const { partial, ready } = fields(state);
+export function FlexSizing({
+  inbox,
+  reports,
+}: {
+  inbox?: { label: string; count: number };
+  reports?: { label: string; queue: string };
+}) {
   return (
     <div className="example-card stack">
       {(["flex-1", "flex-auto"] as const).map((utility) => (
@@ -11,14 +16,14 @@ export function FlexSizing({ state }: Props) {
             <code>{utility}</code>
           </h3>
           <div className="flex gap-2">
-            {["Inbox", "Scheduled reports"].map((label, i) => (
+            {[inbox, reports].map((folder, i) => (
               <p
                 data-field="Flex item"
-                key={label}
+                key={i}
                 className={utility + " min-w-0 truncate rounded-lg bg-muted px-3 py-2 font-medium"}
-                data-check={utility + " · " + label}
+                data-check={utility + " · " + i}
               >
-                {(i === 0 ? partial : ready) && label}
+                {folder?.label}
               </p>
             ))}
           </div>
@@ -32,7 +37,7 @@ export function FlexSizing({ state }: Props) {
             className="flex-1 min-w-8 truncate rounded-lg bg-muted px-2 py-2"
             data-check="Count"
           >
-            {partial && "12"}
+            {inbox?.count}
           </p>
           <p
             data-field="Queue"
@@ -40,7 +45,7 @@ export function FlexSizing({ state }: Props) {
             data-bone-width="24ch"
             data-check="Queue"
           >
-            {ready && "Waiting for approval"}
+            {reports?.queue}
           </p>
         </div>
         <p className="muted text-xs">

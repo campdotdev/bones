@@ -54,7 +54,7 @@ function usePhoto(id?: string) {
 
 type Marker = { "data-field"?: string };
 
-export function Portrait({ person, ...marker }: { person?: Person } & Marker) {
+export function Portrait({ person, ...marker }: { person?: Pick<Person, "id" | "name"> } & Marker) {
   const photo = usePhoto(person?.id);
   return (
     <Avatar {...marker} data-bone="block" {...photo.region}>
