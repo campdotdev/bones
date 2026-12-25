@@ -186,6 +186,7 @@ async function check(browser, url) {
   const background = (item) => item.evaluate((el) => getComputedStyle(el).backgroundColor);
   const selectedDevice = page.locator('.devices [aria-pressed="true"]');
   const state = picker(page, "Loading state");
+  const timeline = page.getByRole("slider", { name: "Loading timeline" });
   const preview = page.locator(".pane:last-child .sample");
   assert.deepEqual(await page.locator('[aria-label="View"] button').allTextContents(), [
     "Compare",
@@ -297,10 +298,16 @@ async function check(browser, url) {
       await page.mouse.move(0, 0);
       assert.equal(await save.getAttribute("aria-pressed"), "true");
       assert.match(await background(save), /^rgb\(/, "The saved heart keeps its opaque background");
+      await timeline.fill("600");
+      assert.equal(await button("Jump to Details").getAttribute("aria-pressed"), "true");
       await button("Jump to Price").click();
+      assert.equal(await timeline.inputValue(), "1200");
       assert.equal(await state.value(), "Partial");
       assert.match(await preview.textContent(), /\$284/);
       assert.equal(await preview.locator(".photo:empty").count(), 1);
+      await timeline.fill("1800");
+      assert.equal(await button("Jump to Photo").getAttribute("aria-pressed"), "true");
+      assert.equal(await state.value(), "Loaded");
       await button("Jump to Loading").click();
     }
     if (id === "restaurant-availability") {
@@ -576,6 +583,15 @@ async function check(browser, url) {
       `Dashboard pane sizes at ${width}px`,
     );
     assert.equal(dimensions.overflow, false, `Page overflow at ${width}px`);
+    // Scrub just inside each label's leading edge, including on narrow screens.
+    const track = await timeline.boundingBox();
+    for (const phase of ["Partial", "Loaded", "Loading"]) {
+      const step = button("Jump to " + phase);
+      const box = await step.boundingBox();
+      await page.mouse.click(box.x + 6, track.y + track.height / 2);
+      assert.equal(await step.getAttribute("aria-pressed"), "true", `${phase} at ${width}px`);
+      assert.equal(await state.value(), phase);
+    }
   }
   const report = page.getByRole("button", { name: /^Layout changes/ });
   assert.equal(await report.count(), 0);
@@ -613,6 +629,10 @@ async function check(browser, url) {
   const duration = picker(page, "Demo duration");
   await duration.choose("1 second");
   assert.equal(await duration.value(), "1 second");
+  await button("Jump to Loaded").click();
+  assert.equal(await button("Jump to Loaded").locator("small").textContent(), "0.7s");
+  assert.equal(await page.locator(".timeline .clock").textContent(), "0.7 / 1.0s");
+  await button("Jump to Loading").click();
   await button("Reset").click();
   assert.equal(await duration.value(), "2.4 seconds");
   await page.getByRole("combobox", { name: "Demo duration" }).click();
@@ -655,16 +675,19 @@ async function check(browser, url) {
   await button("Play demo").click();
   assert.equal(await iconLeft("Pause"), playLeft);
   await button("Pause").click();
-  const timeline = page.getByRole("slider", { name: "Loading timeline" });
   // Keep fractional frame positions while retaining 10 ms keyboard increments.
-  await timeline.fill("1608.25");
-  assert.ok(Math.abs(Number(await timeline.inputValue()) - 1608.25) < 0.01);
+  await timeline.fill("808.25");
+  assert.ok(Math.abs(Number(await timeline.inputValue()) - 808.25) < 0.01);
   await timeline.press("ArrowRight");
-  assert.ok(Math.abs(Number(await timeline.inputValue()) - 1618.25) < 0.01);
+  assert.ok(Math.abs(Number(await timeline.inputValue()) - 818.25) < 0.01);
   assert.equal(await state.value(), "Partial");
+  assert.equal(await iconLeft("Resume"), playLeft);
+  await timeline.fill("1600");
+  assert.equal(await state.value(), "Loaded");
   assert.equal(await iconLeft("Resume"), playLeft);
   await button("Resume").click();
   assert.equal(await iconLeft("Replay"), playLeft);
+  assert.equal(await timeline.inputValue(), "2400");
   assert.equal(await state.value(), "Loaded");
   await button("Replay").click();
   await button("Pause").waitFor();

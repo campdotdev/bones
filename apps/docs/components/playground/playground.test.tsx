@@ -4,6 +4,7 @@ import { Photo, Portrait, people } from "@/examples/shared";
 import { catalog, groups } from "@/lib/catalog";
 import { readExample } from "@/lib/example-source";
 import { Sample } from "./preview";
+import { Timeline, defaultSteps } from "./timeline";
 
 afterEach(() => {
   cleanup();
@@ -59,6 +60,39 @@ test("a failed portrait shows initials", async () => {
 test("every example has one stable link", () => {
   expect(new Set(catalog.map((item) => item.id)).size).toBe(catalog.length);
   for (const group of groups) expect(catalog.some((item) => item.group === group)).toBe(true);
+});
+
+test("each loading state occupies a full interval before playback ends", () => {
+  let tick: FrameRequestCallback;
+  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
+    tick = callback;
+    return 1;
+  });
+  vi.stubGlobal("cancelAnimationFrame", () => {});
+  const onStep = vi.fn();
+  render(
+    <Timeline
+      steps={defaultSteps}
+      duration={2400}
+      initial={{ step: 0, state: "Loading" }}
+      autoplay
+      onStep={onStep}
+    />,
+  );
+  function frame(ms: number, state: string) {
+    act(() => tick(ms));
+    expect(screen.getByRole("button", { name: "Jump to " + state, pressed: true })).toBeDefined();
+    expect(onStep.mock.lastCall?.[0].state).toBe(state);
+  }
+  frame(0, "Loading");
+  frame(799, "Loading");
+  frame(800, "Partial");
+  frame(1599, "Partial");
+  frame(1600, "Loaded");
+  expect(screen.getByRole("button", { name: "Pause" })).toBeDefined();
+  frame(2400, "Loaded");
+  expect(screen.getByRole("button", { name: "Replay" })).toBeDefined();
+  expect(onStep).toHaveBeenCalledTimes(3);
 });
 
 for (const example of catalog) {

@@ -10,8 +10,15 @@ export type Playback = {
   step: number;
 };
 
+type Mode = "playing" | "paused" | "idle" | "manual";
+
 export function atStep(step: number, last: number): Playback {
   return { step, state: step === 0 ? "Loading" : step === last ? "Loaded" : "Partial" };
+}
+
+// Each button covers one interval, including the final, fully loaded state.
+function stepAt(position: number, count: number) {
+  return Math.min(Math.floor(position * count), count - 1);
 }
 
 export function Timeline({
@@ -27,13 +34,23 @@ export function Timeline({
   autoplay: boolean;
   onStep: (value: Playback) => void;
 }) {
-  const last = steps.length - 1;
-  const [position, setPosition] = useState(initial.step / last);
+  const count = steps.length;
+  const last = count - 1;
+  const [position, setPosition] = useState(initial.step / count);
   const cursor = useRef(position);
-  const [playing, setPlaying] = useState(autoplay);
-  const [manual, setManual] = useState(initial.state !== atStep(initial.step, last).state);
-  const step = Math.floor(position * last);
-  const completed = position === 1;
+  const [mode, setMode] = useState<Mode>(() => {
+    if (autoplay) return "playing";
+    return initial.state === atStep(initial.step, last).state ? "idle" : "manual";
+  });
+  const playing = mode === "playing";
+  const manual = mode === "manual";
+  const step = stepAt(position, count);
+  // A pause can still resume within the final interval. Jumping to it offers replay.
+  const replay = position === 1 || (mode === "idle" && step === last);
+
+  function seconds(value: number) {
+    return ((value * duration) / 1000).toFixed(1);
+  }
 
   // Only the player needs frame updates. Render the example when a request resolves.
   useEffect(() => {
@@ -47,24 +64,23 @@ export function Timeline({
       const next = Math.min(1, (now - start) / duration + from);
       cursor.current = next;
       setPosition(next);
-      const index = Math.floor(next * last);
+      const index = stepAt(next, count);
       if (index !== previous) {
         previous = index;
         onStep(atStep(index, last));
       }
-      if (next === 1) setPlaying(false);
+      if (next === 1) setMode("idle");
       else frame = requestAnimationFrame(tick);
     }
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [playing, duration, last, onStep]);
+  }, [playing, duration, count, last, onStep]);
 
-  function seek(value: number) {
-    setPlaying(false);
-    setManual(false);
+  function seek(value: number, nextMode: Mode = "paused") {
+    setMode(nextMode);
     cursor.current = value;
     setPosition(value);
-    onStep(atStep(Math.floor(value * last), last));
+    onStep(atStep(stepAt(value, count), last));
   }
 
   // Keep 10 ms arrow steps without snapping playback to that interval.
@@ -79,59 +95,53 @@ export function Timeline({
 
   function toggle() {
     if (playing) {
-      setPlaying(false);
+      setMode("paused");
       return;
     }
-    const from = completed || manual ? 0 : position;
-    seek(from);
-    setPlaying(true);
+    seek(replay || manual ? 0 : position, "playing");
   }
 
-  const label = playing ? "Pause" : completed ? "Replay" : position ? "Resume" : "Play demo";
-  const Icon = playing ? PauseIcon : completed ? RefreshIcon : PlayIcon;
+  const label = playing ? "Pause" : replay ? "Replay" : position ? "Resume" : "Play demo";
+  const Icon = playing ? PauseIcon : replay ? RefreshIcon : PlayIcon;
   return (
     <div className="timeline">
-      <div className="row">
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          className="icon"
-          aria-label={label}
-          title={label}
-          onClick={toggle}
-        >
-          <Icon size={16} variant={completed ? "outline" : "solid"} />
-        </Button>
-        <input
-          type="range"
-          aria-label="Loading timeline"
-          value={position * duration}
-          min={0}
-          max={duration}
-          step="any"
-          aria-valuetext={
-            manual
-              ? initial.state
-              : steps[step] + ", " + ((position * duration) / 1000).toFixed(1) + " seconds"
-          }
-          onChange={(e) => seek(e.target.valueAsNumber / duration)}
-          onKeyDown={nudge}
-          style={{ "--progress": position * 100 + "%" } as React.CSSProperties}
-        />
-        <span className="clock">
-          {(Math.floor((position * duration) / 100) / 10).toFixed(1)} /{" "}
-          {(duration / 1000).toFixed(1)}s
-        </span>
-      </div>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        className="icon"
+        aria-label={label}
+        title={label}
+        onClick={toggle}
+      >
+        <Icon size={16} variant={replay ? "outline" : "solid"} />
+      </Button>
+      <input
+        type="range"
+        aria-label="Loading timeline"
+        value={position * duration}
+        min={0}
+        max={duration}
+        step="any"
+        aria-valuetext={
+          manual ? initial.state : steps[step] + ", " + seconds(position) + " seconds"
+        }
+        onChange={(e) => seek(e.target.valueAsNumber / duration)}
+        onKeyDown={nudge}
+        style={{ "--progress": position * 100 + "%" } as React.CSSProperties}
+      />
+      <span className="clock">
+        {seconds(position)}
+        <span> / {seconds(1)}</span>s
+      </span>
       <div className="steps" role="group" aria-label="Loading steps">
         {steps.map((name, i) => (
           <button
             aria-label={"Jump to " + name}
             key={name}
             aria-pressed={!manual && i === step}
-            onClick={() => seek(i / last)}
+            onClick={() => seek(i / count, "idle")}
           >
-            <small>{(((i / last) * duration) / 1000).toFixed(1)}s</small>
+            <small>{seconds(i / count)}s</small>
             {name}
           </button>
         ))}
