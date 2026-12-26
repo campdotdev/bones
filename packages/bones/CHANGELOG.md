@@ -1,5 +1,27 @@
 # bones
 
+## 0.6.0
+
+### Minor Changes
+
+- [#63](https://github.com/campdotdev/bones/pull/63) [`fb4af53`](https://github.com/campdotdev/bones/commit/fb4af5362bdc50ffb457fdc8a10750cf38971689) Thanks [@hunterbecton](https://github.com/hunterbecton)! - Bones now fills empty fields inside `data-bones` regions while `aria-busy="true"`. Populated fields stay visible during refresh. Each nested region controls its own loading state.
+
+  Empty paragraphs now fill their available height with bars. Set `min-block-size: 3lh` to keep three lines of space after the text arrives. Use `--bone-lines: 3` to reserve space only while loading.
+
+  This release changes the markup from 0.5. Add `data-bones` beside `aria-busy`. Replace `data-bones-type` with `data-bone` and `data-bones-auto="off"` with `data-bone="off"`. Put block markers on sized, empty wrappers. Use `--bone-width: 9ch` and `--bone-lines: 3` in place of the length and line attributes. Replace `data-bones-animate` with `--bone-animation` set to `bone-shimmer`, `bone-pulse`, or `none`. Reduced motion now stops animation. Rendering requires CSS `@scope`.
+
+- [#63](https://github.com/campdotdev/bones/pull/63) [`fb4af53`](https://github.com/campdotdev/bones/commit/fb4af5362bdc50ffb457fdc8a10750cf38971689) Thanks [@hunterbecton](https://github.com/hunterbecton)! - Use `data-bone="inline"` to align a single bar with lowercase text in a sentence. With Tailwind v4, import `@camp.dev/bones/tailwind` to add spacing to a loading bar with utilities such as `bone:ms-1`. The import includes the base stylesheet.
+
+- [#63](https://github.com/campdotdev/bones/pull/63) [`fb4af53`](https://github.com/campdotdev/bones/commit/fb4af5362bdc50ffb457fdc8a10750cf38971689) Thanks [@hunterbecton](https://github.com/hunterbecton)! - Set the number of loading bars with `data-bone-lines` or `--bone-lines`. Add `data-bone-reserve` to a field or region to keep the minimum height after loading. Set `data-bone-width` and `data-bone-radius` to size the skeleton. CSS variables override these attributes. Browsers without typed `attr()` support line counts from 1 through 6 and use the default width and radius.
+
+### Patch Changes
+
+- [#63](https://github.com/campdotdev/bones/pull/63) [`fb4af53`](https://github.com/campdotdev/bones/commit/fb4af5362bdc50ffb457fdc8a10750cf38971689) Thanks [@hunterbecton](https://github.com/hunterbecton)! - Single-line skeletons now occupy a full line of text in flex and grid layouts. Badges keep their height when the label loads.
+
+- [#63](https://github.com/campdotdev/bones/pull/63) [`fb4af53`](https://github.com/campdotdev/bones/commit/fb4af5362bdc50ffb457fdc8a10750cf38971689) Thanks [@hunterbecton](https://github.com/hunterbecton)! - Block skeletons now hide content behind them, including during pulse animations. Set `--bone-surface` to match a custom background or use `transparent` to restore the previous behavior. Text bars still blend into their surroundings.
+
+- [#65](https://github.com/campdotdev/bones/pull/65) [`cb53ffc`](https://github.com/campdotdev/bones/commit/cb53ffc81dc26e27a1399fe8be7c4bae9a669b48) Thanks [@hunterbecton](https://github.com/hunterbecton)! - `bone-pulse` now fades smoothly in Chromium and Firefox when skeletons inherit the text color.
+
 ## 0.5.0
 
 ### Minor Changes
