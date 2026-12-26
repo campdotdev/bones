@@ -3,21 +3,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 export const states = ["Loading", "Partial", "Loaded", "Refreshing", "Empty", "Error"] as const;
 export type State = (typeof states)[number];
-export type Props = { state: State };
-
-export function fields(state: State) {
-  const ready = state === "Loaded" || state === "Refreshing";
-  return { ready, partial: ready || state === "Partial" };
-}
-
-export const people = [
-  { name: "Olivia Martin", id: "maya", email: "olivia@example.com", amount: "$1,999.00" },
-  { name: "Jackson Lee", id: "noah", email: "jackson@example.com", amount: "$349.00" },
-  { name: "Isabella Nguyen", id: "elia", email: "isabella@example.com", amount: "$129.00" },
-  { name: "William Chen", id: "leo", email: "william@example.com", amount: "$499.00" },
-];
-
-export type Person = (typeof people)[number];
+export type Person = { id: string; name: string };
 
 // The parent request can finish before the browser has decoded the image.
 // Until a URL exists the empty box belongs to the surrounding region.
@@ -52,10 +38,12 @@ function usePhoto(id?: string) {
   };
 }
 
-export function Portrait({ person }: { person?: Person }) {
+type Marker = { "data-field"?: string };
+
+export function Portrait({ person, ...marker }: { person?: Person } & Marker) {
   const photo = usePhoto(person?.id);
   return (
-    <Avatar data-bone="block" {...photo.region}>
+    <Avatar {...marker} data-bone="block" {...photo.region}>
       {photo.src && <img alt="" className="size-full object-cover" src={photo.src} />}
       {photo.failed && person && (
         <AvatarFallback>
@@ -69,9 +57,13 @@ export function Portrait({ person }: { person?: Person }) {
   );
 }
 
-export function Identity({ person, detail }: { person?: Person; detail?: string }) {
+export function Identity({
+  person,
+  detail,
+  ...marker
+}: { person?: Person; detail?: string } & Marker) {
   return (
-    <div className="identity">
+    <div className="identity" {...marker}>
       <Portrait person={person} />
       <div className="byline">
         <span data-bone-width="12ch">{person?.name}</span>
@@ -81,10 +73,10 @@ export function Identity({ person, detail }: { person?: Person; detail?: string 
   );
 }
 
-export function Photo({ src, alt }: { src?: string; alt: string }) {
+export function Photo({ src, alt, ...marker }: { src?: string; alt: string } & Marker) {
   const photo = usePhoto(src);
   return (
-    <div className="photo" data-bone="block" {...photo.region}>
+    <div className="photo" {...marker} data-bone="block" {...photo.region}>
       {photo.src && <img src={photo.src} alt={alt} />}
       {photo.failed && <span>{alt} (image unavailable)</span>}
     </div>

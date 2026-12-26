@@ -1,37 +1,35 @@
 import { Select } from "@/components/ui/select";
-import { Slider } from "@/components/ui/slider";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { examples } from "@/examples";
+import { Playback } from "@/examples/playback";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, ScanLine, Inbox, CircleAlert } from "lucide-react";
+import { AlertIcon, EyeIcon, MailIcon } from "hairline-icons";
 import { type State, states } from "@/examples/shared";
 import type { Example } from "@/lib/catalog";
-import { measure, observe } from "@/lib/measure";
 
-export type View = "Compare" | "Preview" | "Overlay" | "Code";
+export type View = "Compare" | "Code";
 export type Motion = "Shimmer" | "Pulse" | "Static";
 
 export function Sample({
   example,
   state,
+  step,
   retry,
 }: {
   example: Example;
   state: State;
-  retry: () => void;
+  step?: number;
+  retry?: () => void;
 }) {
-  const Component = examples[example.component];
   const busy = state === "Loading" || state === "Partial" || state === "Refreshing";
   return (
     <div className="sample" data-bones data-bone-reserve={example.reserve} aria-busy={busy}>
       {state === "Error" || state === "Empty" ? (
         <div className="example-card notice" role="status">
-          {state === "Error" ? <CircleAlert /> : <Inbox />}
+          {state === "Error" ? <AlertIcon /> : <MailIcon />}
           <h3>{state === "Error" ? "Couldn’t load data" : "No results"}</h3>
           <button onClick={retry}>{state === "Error" ? "Try again" : "Reload example"}</button>
         </div>
       ) : (
-        <Component state={state} />
+        <Playback name={example.component} state={state} step={step} />
       )}
     </div>
   );
@@ -48,7 +46,7 @@ export function StateControl({
 }) {
   return (
     <Select
-      className="state-control"
+      className="state-label"
       label={label}
       value={state}
       options={states}
@@ -61,6 +59,7 @@ export function StateControl({
 export function Preview({
   example,
   state,
+  step,
   change,
   view,
   motion,
@@ -70,6 +69,7 @@ export function Preview({
 }: {
   example: Example;
   state: State;
+  step: number;
   change: (s: State) => void;
   view: View;
   motion: Motion;
@@ -77,24 +77,16 @@ export function Preview({
   retry: () => void;
   tint: string;
 }) {
-  const left = useRef<HTMLDivElement>(null);
-  const right = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
+  const [holding, setHolding] = useState(false);
   const [size, setSize] = useState(0);
-  const [blend, setBlend] = useState(50);
-  const [report, setReport] = useState<ReturnType<typeof measure>>([]);
   useEffect(() => {
-    const current = right.current!;
+    const current = frame.current!;
     const resize = new ResizeObserver(() => setSize(current.offsetWidth));
     resize.observe(current);
-    const stop = left.current && observe(current, left.current, setReport);
-    return () => {
-      resize.disconnect();
-      stop?.();
-    };
-  }, [view, example]);
+    return () => resize.disconnect();
+  }, []);
 
-  const changed = report.filter((row) => row.delta);
-  const overlay = view === "Overlay";
   const compare = view === "Compare";
   const style = {
     "--bone-animation": motion === "Static" ? "none" : `bone-${motion.toLowerCase()}`,
@@ -104,77 +96,54 @@ export function Preview({
     "--frame-size": width ? `${width}px` : "100%",
   };
   return (
-    <>
-      <div className="stage" style={style} data-view={view}>
-        <div className="panes">
-          {compare && (
-            <div className="pane">
-              <div className="pane-title">
-                <div className="row">
-                  <i className="status-dot" data-state="Loaded" />
-                  Loaded
-                </div>
-                <small>{size} px</small>
-              </div>
-              <div className="viewport">
-                <div ref={left} className="frame">
-                  <Sample example={example} state="Loaded" retry={retry} />
-                </div>
-              </div>
-            </div>
-          )}
+    <div className="stage" style={style} data-view={view}>
+      <div className="panes" data-holding={compare && holding}>
+        {compare && (
           <div className="pane">
             <div className="pane-title">
-              <StateControl state={state} change={change} />
-              {overlay && (
-                <div className="blend">
-                  Loaded
-                  <Slider label="Overlay opacity" value={blend} onValueChange={setBlend} />
-                  {blend}%
-                </div>
-              )}
+              <div className="state-label">
+                <i className="status-dot" data-state="Loaded" />
+                <span>Loaded</span>
+              </div>
               <small>{size} px</small>
             </div>
             <div className="viewport">
-              <div className="layers">
-                <div ref={right} className="frame">
-                  <Sample example={example} state={state} retry={retry} />
-                </div>
-                {overlay && (
-                  <div ref={left} inert className="frame overlay" style={{ opacity: blend / 100 }}>
-                    <Sample example={example} state="Loaded" retry={retry} />
-                  </div>
-                )}
+              <div className="frame">
+                <Sample example={example} state="Loaded" retry={retry} />
               </div>
+            </div>
+          </div>
+        )}
+        <div className="pane">
+          <div className="pane-title">
+            <StateControl state={state} change={change} />
+            {compare && (
+              <button
+                className="hold"
+                aria-pressed={holding}
+                onPointerDown={(e) => {
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  setHolding(true);
+                }}
+                onLostPointerCapture={() => setHolding(false)}
+                onKeyDown={(e) => {
+                  if (e.key === " " || e.key === "Enter") setHolding(true);
+                }}
+                onKeyUp={() => setHolding(false)}
+                onBlur={() => setHolding(false)}
+              >
+                <EyeIcon size={16} /> Hold to compare
+              </button>
+            )}
+            <small>{size} px</small>
+          </div>
+          <div className="viewport">
+            <div ref={frame} className="frame">
+              <Sample example={example} state={state} step={step} retry={retry} />
             </div>
           </div>
         </div>
       </div>
-      {(compare || overlay) && (
-        <Collapsible className="report">
-          <CollapsibleTrigger>
-            <ScanLine size={16} />
-            Layout changes{" "}
-            <span className="muted">
-              {changed.length} of {report.length} landmarks
-            </span>
-            <ChevronDown size={16} />
-          </CollapsibleTrigger>
-          <CollapsibleContent>
-            <p>
-              Position and size differences from {state.toLowerCase()} to loaded, rounded to the
-              nearest pixel. These measurements describe the two previews. They do not measure
-              cumulative layout shift over time.
-            </p>
-            {report.map(({ label, delta }) => (
-              <div className="between" key={label}>
-                <span>{label}</span>
-                <code>{delta || "Stable"}</code>
-              </div>
-            ))}
-          </CollapsibleContent>
-        </Collapsible>
-      )}
-    </>
+    </div>
   );
 }

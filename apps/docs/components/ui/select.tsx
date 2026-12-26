@@ -1,7 +1,7 @@
 "use client";
 
 import { Select as SelectPrimitive } from "@base-ui/react/select";
-import { Check, ChevronDown } from "lucide-react";
+import { CheckIcon, ChevronDownIcon } from "hairline-icons";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
@@ -51,7 +51,7 @@ export function Select<T extends string | number>({
           className="truncate"
           placeholder={placeholder}
         />
-        <ChevronDown aria-hidden="true" className="ms-auto size-3.5 text-fd-muted-foreground" />
+        <ChevronDownIcon size={16} className="ms-auto text-fd-muted-foreground" />
       </SelectPrimitive.Trigger>
       <SelectPrimitive.Portal>
         <SelectPrimitive.Positioner
@@ -74,7 +74,7 @@ export function Select<T extends string | number>({
                 >
                   <SelectPrimitive.ItemText>{item.label}</SelectPrimitive.ItemText>
                   <SelectPrimitive.ItemIndicator className="absolute end-2">
-                    <Check className="size-3.5" />
+                    <CheckIcon size={16} />
                   </SelectPrimitive.ItemIndicator>
                 </SelectPrimitive.Item>
               ))}

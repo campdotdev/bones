@@ -1,6 +1,7 @@
-import { readFileSync } from "node:fs";
+import { readExample } from "@/lib/example-source";
 import { notFound } from "next/navigation";
 import { catalog } from "@/lib/catalog";
+import { fitThumbnail } from "@/lib/thumbnail";
 import { Playground, PlaygroundGallery } from "@/components/playground/playground";
 
 type Props = { params: Promise<{ example: string }> };
@@ -17,18 +18,15 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function Page({ params }: Props) {
   const { example } = await params;
-  if (example === "gallery") return <PlaygroundGallery />;
+  if (example === "gallery") {
+    return (
+      <PlaygroundGallery>
+        <script>{`document.querySelectorAll(".gallery-item .frame").forEach(${fitThumbnail})`}</script>
+      </PlaygroundGallery>
+    );
+  }
   const item = catalog.find((item) => item.id === example);
   if (!item) notFound();
 
-  return (
-    <Playground
-      id={item.id}
-      sources={{
-        file: readFileSync(`examples/${item.file}.tsx`, "utf8"),
-        shared: readFileSync("examples/shared.tsx", "utf8"),
-        css: readFileSync("app/playground/examples.css", "utf8"),
-      }}
-    />
-  );
+  return <Playground key={item.id} id={item.id} source={readExample(item)} />;
 }

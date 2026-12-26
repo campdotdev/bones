@@ -41,7 +41,7 @@ async function checkViewports(page) {
     await page.setViewportSize({ width, height: 900 });
     sizes.push(
       await page.evaluate(() => {
-        const root = document.querySelector(".layers .sample");
+        const root = document.querySelector(".pane:last-child .sample");
         return {
           viewport: innerWidth,
           frame: root.clientWidth,
@@ -81,6 +81,11 @@ function validate({ examples, viewports }) {
         if (
           row.profile === "default" &&
           [
+            "Stay details",
+            "Sales overview",
+            "Product shelf",
+            "Restaurant availability",
+            "Team members",
             "Dashboard",
             "Article",
             "Data table",
@@ -269,6 +274,8 @@ async function run(browser, url) {
     }
     examples[title] = rows;
     await state.choose("Loading");
+    // The closing menu can still occupy its desktop position during the first mobile measurement.
+    await page.locator('[data-slot="select-content"]:visible').waitFor({ state: "hidden" });
     viewports[title] = await checkViewports(page);
   }
   assert.deepEqual(errors, []);

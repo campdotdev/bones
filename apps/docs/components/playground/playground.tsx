@@ -5,30 +5,29 @@ import { useTheme } from "next-themes";
 import { hasOpenPopup, usePlayground } from "./layout";
 import { useState, useEffect } from "react";
 import {
-  Info,
-  Columns2,
-  PanelTop,
-  Layers2,
-  Monitor,
-  Tablet,
-  Smartphone,
-  Ruler,
-  RotateCw,
-  CodeXml,
-  SlidersHorizontal,
-  Waves,
-  Play,
-  Pause,
-} from "lucide-react";
-import { catalog, levels } from "@/lib/catalog";
+  ActivityIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  CodeXmlIcon,
+  ColumnsIcon,
+  MonitorIcon,
+  RefreshIcon,
+  RulerIcon,
+  SettingsIcon,
+  SmartphoneIcon,
+  TabletIcon,
+} from "hairline-icons";
+import { catalog } from "@/lib/catalog";
 import type { State } from "@/examples/shared";
 import { Preview, type Motion, type View } from "./preview";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { Gallery } from "./gallery";
-import { Source, type Sources } from "./source";
+export { Gallery as PlaygroundGallery } from "./gallery";
+import { Source } from "./source";
+import type { ExampleSource } from "@/lib/example-source";
+import { Timeline, atStep, defaultSteps, type Playback } from "./timeline";
 
 function guideFor(component: string) {
   switch (component) {
@@ -51,27 +50,45 @@ function guideFor(component: string) {
 }
 
 const widths = [
-  ["Responsive", Monitor, 0],
-  ["Tablet", Tablet, 768],
-  ["Mobile", Smartphone, 375],
-  ["Custom", Ruler, -1],
+  ["Responsive", MonitorIcon, 0],
+  ["Tablet", TabletIcon, 768],
+  ["Mobile", SmartphoneIcon, 375],
+  ["Custom", RulerIcon, -1],
 ] as const;
 
-export function PlaygroundGallery() {
-  const { matches, group, setGroup, galleryState, setGalleryState, clearFilters } = usePlayground();
+function ExampleNavigation({ id }: { id: string }) {
+  const { visible } = usePlayground();
+  const index = visible.findIndex((item) => item.id === id);
+  const count = visible.length;
+  if (index < 0 || count < 2) return null;
+  const previous = visible[(index + count - 1) % count];
+  const next = visible[(index + 1) % count];
   return (
-    <Gallery
-      examples={matches}
-      group={group}
-      setGroup={setGroup}
-      state={galleryState}
-      setState={setGalleryState}
-      clearFilters={clearFilters}
-    />
+    <nav className="row example-nav" aria-label="Browse examples">
+      <span>
+        {index + 1} / {count}
+      </span>
+      <Link
+        className="icon"
+        href={"/playground/" + previous.id}
+        title={previous.name}
+        aria-label="Previous example"
+      >
+        <ChevronLeftIcon size={16} />
+      </Link>
+      <Link
+        className="icon"
+        href={"/playground/" + next.id}
+        title={next.name}
+        aria-label="Next example"
+      >
+        <ChevronRightIcon size={16} />
+      </Link>
+    </nav>
   );
 }
 
-export function Playground({ id, sources }: { id: string; sources: Sources }) {
+export function Playground({ id, source }: { id: string; source: ExampleSource }) {
   const example = catalog.find((item) => item.id === id)!;
   const guide = guideFor(example.component);
   const { resolvedTheme } = useTheme();
@@ -89,8 +106,16 @@ export function Playground({ id, sources }: { id: string; sources: Sources }) {
     duration,
     setDuration,
   } = usePlayground();
-  const [state, setState] = useState<State>("Loading");
-  const [playing, play] = useState(false);
+  const steps = example.steps ?? defaultSteps;
+  const last = steps.length - 1;
+  const [playback, setPlayback] = useState<Playback>(atStep(0, last));
+  const [session, setSession] = useState({ id: 0, autoplay: false });
+  function change(state: State, autoplay = false) {
+    const step = state === "Loaded" ? last : state === "Partial" ? 1 : 0;
+    setPlayback({ state, step });
+    setSession((prev) => ({ id: prev.id + 1, autoplay }));
+  }
+
   const [options, setOptions] = useState(false);
 
   useEffect(() => {
@@ -103,63 +128,26 @@ export function Playground({ id, sources }: { id: string; sources: Sources }) {
     return () => window.removeEventListener("keydown", key, true);
   }, [options]);
 
-  useEffect(() => {
-    if (!playing) return;
-    const middle = setTimeout(() => setState("Partial"), duration / 2);
-    const end = setTimeout(() => {
-      setState("Loaded");
-      play(false);
-    }, duration);
-    return () => {
-      clearTimeout(middle);
-      clearTimeout(end);
-    };
-  }, [playing, duration]);
-
-  function replay() {
-    setState("Loading");
-    play(true);
-  }
-
   return (
     <>
       <div className="heading">
-        <div>
-          <div className="row">
+        <div className="w-full">
+          <div className="between">
             <DocsTitle className="font-display">{example.name}</DocsTitle>
-            <span className="level" data-level={example.level} title={levels[example.level]}>
-              <i />
-              {example.level}
-            </span>
+            <ExampleNavigation id={id} />
           </div>
           <DocsDescription className="mb-0 mt-3 text-pretty">
             {example.note}
             {guide && (
               <>
                 {" "}
-                <Link className="text-fd-primary underline underline-offset-4" href={guide}>
+                <Link className="underline underline-offset-4 hover:text-fd-primary" href={guide}>
                   Read the guide
                 </Link>
               </>
             )}
           </DocsDescription>
         </div>
-        <Button
-          className="min-w-[91px] rounded-lg text-[13px] shadow-sm"
-          onClick={() => (playing ? play(false) : replay())}
-        >
-          {playing ? (
-            <>
-              <Pause />
-              Stop
-            </>
-          ) : (
-            <>
-              <Play fill="currentColor" />
-              Replay
-            </>
-          )}
-        </Button>
       </div>
       <div className="bench">
         <div className="toolbar">
@@ -169,19 +157,14 @@ export function Playground({ id, sources }: { id: string; sources: Sources }) {
             value={view}
             onValueChange={setView}
           >
-            {(
-              [
-                ["Compare", Columns2],
-                ["Preview", PanelTop],
-                ["Overlay", Layers2],
-                ["Code", CodeXml],
-              ] as const
-            ).map(([name, Icon]) => (
-              <ToggleGroupItem key={name} value={name}>
-                <Icon />
-                {name}
-              </ToggleGroupItem>
-            ))}
+            <ToggleGroupItem value="Compare">
+              <ColumnsIcon size={16} />
+              Compare
+            </ToggleGroupItem>
+            <ToggleGroupItem value="Code">
+              <CodeXmlIcon size={16} />
+              Code
+            </ToggleGroupItem>
           </ToggleGroup>
           <div className="row tools">
             <ToggleGroup
@@ -198,7 +181,7 @@ export function Playground({ id, sources }: { id: string; sources: Sources }) {
                   aria-label={name}
                   title={name}
                 >
-                  <Icon />
+                  <Icon size={16} />
                 </ToggleGroupItem>
               ))}
             </ToggleGroup>
@@ -208,7 +191,7 @@ export function Playground({ id, sources }: { id: string; sources: Sources }) {
               value={motion}
               onValueChange={setMotion}
               options={["Shimmer", "Pulse", "Static"]}
-              icon={<Waves />}
+              icon={<ActivityIcon size={16} />}
             />
             <Button
               variant="ghost"
@@ -219,7 +202,7 @@ export function Playground({ id, sources }: { id: string; sources: Sources }) {
               aria-expanded={options}
               onClick={() => setOptions(!options)}
             >
-              <SlidersHorizontal />
+              <SettingsIcon size={16} />
             </Button>
           </div>
         </div>
@@ -248,10 +231,10 @@ export function Playground({ id, sources }: { id: string; sources: Sources }) {
               />
             </label>
             <div className="row">
-              Replay
+              Demo duration
               <Select
                 className="rounded-md border bg-background px-2 py-1"
-                label="Replay duration"
+                label="Demo duration"
                 value={duration}
                 options={[1000, 2400, 5000]}
                 format={(ms) => (ms === 1000 ? "1 second" : ms / 1000 + " seconds")}
@@ -267,31 +250,33 @@ export function Playground({ id, sources }: { id: string; sources: Sources }) {
                 setDuration(2400);
               }}
             >
-              <RotateCw />
+              <RefreshIcon size={16} />
               Reset
             </Button>
           </div>
         )}
-        <div key={example.id} className="workarea" data-split={view === "Code"}>
+        <Timeline
+          key={session.id}
+          steps={steps}
+          duration={duration}
+          initial={playback}
+          autoplay={session.autoplay}
+          onStep={setPlayback}
+        />
+        <div className="workarea" data-split={view === "Code"}>
           <Preview
             example={example}
-            state={state}
-            change={(s) => {
-              play(false);
-              setState(s);
-            }}
+            state={playback.state}
+            step={playback.step}
+            change={change}
             width={device === -1 ? custom : device}
             view={view}
             motion={motion}
-            retry={replay}
+            retry={() => change("Loading", true)}
             tint={tint}
           />
-          <Source example={example} sources={sources} />
+          {view === "Code" && <Source example={example} source={source} />}
         </div>
-      </div>
-      <div className="hint">
-        <Info size={15} />
-        {levels[example.level]}
       </div>
     </>
   );

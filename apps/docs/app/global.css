@@ -27,6 +27,7 @@
   --color-fd-muted-foreground: light-dark(#606064, #aaaab0);
   --color-fd-border: light-dark(#dedee1, #343436);
   --color-fd-primary: light-dark(#222225, #f5f5f5);
+  --primary-wash: color-mix(in srgb, var(--color-fd-primary) 10%, transparent);
   --color-fd-primary-foreground: light-dark(white, var(--color-fd-card));
   --color-fd-card-foreground: var(--color-fd-foreground);
   --color-fd-popover: var(--color-fd-background);
@@ -36,6 +37,12 @@
   --color-fd-secondary-foreground: var(--color-fd-foreground);
   --color-fd-accent: var(--color-fd-border);
   --color-fd-accent-foreground: var(--color-fd-foreground);
+  --selected-background: light-dark(
+    color-mix(in srgb, var(--color-fd-primary) 7.5%, transparent),
+    var(--color-fd-accent)
+  );
+  --inspection-color: light-dark(#2659bf, #92baff);
+  --inspection-wash: color-mix(in srgb, var(--inspection-color) 10%, transparent);
   --color-fd-ring: var(--color-fd-primary);
 }
 
@@ -46,6 +53,18 @@
 #nd-sidebar {
   --color-fd-secondary: var(--color-fd-border);
   --color-fd-muted: var(--color-fd-border);
+}
+
+:root:not(.dark) :is(#nd-sidebar, #nd-sidebar-mobile) a[data-active="true"] {
+  background-color: var(--selected-background);
+}
+
+[data-theme-toggle] {
+  --color-fd-accent: var(--selected-background);
+}
+
+.prose a:not([data-card], .not-prose, .not-prose *) {
+  font-weight: inherit;
 }
 
 /* Map shadcn utilities to the same theme as the docs and playground. */

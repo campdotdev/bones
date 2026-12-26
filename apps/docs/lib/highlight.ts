@@ -1,20 +1,19 @@
 import { createHighlighterCore } from "shiki/core";
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
 import tsx from "shiki/langs/tsx.mjs";
-import css from "shiki/langs/css.mjs";
 import light from "shiki/themes/github-light.mjs";
 import dark from "shiki/themes/github-dark.mjs";
 
 const highlighter = createHighlighterCore({
-  langs: [tsx, css],
+  langs: [tsx],
   themes: [light, dark],
   engine: createJavaScriptRegexEngine(),
 });
 
-export async function highlight(source: string, lang: "tsx" | "css") {
+export async function highlight(source: string) {
   const lines = source.split("\n");
   return (await highlighter).codeToHtml(source, {
-    lang,
+    lang: "tsx",
     themes: { light: "github-light", dark: "github-dark" },
     defaultColor: false,
     transformers: [

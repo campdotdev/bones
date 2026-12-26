@@ -72,7 +72,6 @@
   }
   .date-range svg {
     color: var(--subtle);
-    width: 14px;
   }
   .metrics {
     display: grid;
@@ -118,6 +117,10 @@
     .metric {
       --bone-width: 5ch;
     }
+    .sales-total {
+      --bone-width: 7ch;
+    }
+    .sales-change,
     .growth {
       --bone-width: 6ch;
     }
@@ -208,6 +211,74 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+  .sample .stay {
+    position: relative;
+    overflow: hidden;
+    padding: 0;
+  }
+  .stay .photo {
+    aspect-ratio: 2.4;
+    border-radius: 13px 13px 0 0;
+  }
+  :is(.stay, .profile) .photo img {
+    object-position: 50% 25%;
+  }
+  .stay .save-stay {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    color: var(--active);
+    background: var(--paper);
+    box-shadow: 0 1px 4px #0002;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .stay .save-stay[aria-pressed="false"]:hover {
+      background: var(--soft);
+    }
+  }
+  .stay .save-stay[aria-pressed="true"] {
+    /* The translucent selection color needs a solid surface over the photo. */
+    background: linear-gradient(var(--selected-background) 0 0) var(--paper);
+  }
+  .stay-info {
+    padding: clamp(14px, 4cqw, 24px);
+  }
+  .stay-info h2 {
+    min-width: 0;
+    line-height: 1.4;
+  }
+  .rating,
+  .sales-change {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex: none;
+  }
+  .sales-total {
+    min-width: 0;
+    font-size: clamp(22px, 9cqw, 30px);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+  .sales-change,
+  .sales-plot:not(:empty) {
+    color: var(--success);
+  }
+  .shelf-item .photo {
+    aspect-ratio: 1.25;
+    margin-bottom: 10px;
+  }
+  .time-slot,
+  .time-slot button {
+    width: 100%;
+    height: 34px;
+    border-radius: 8px;
   }
   .products,
   .tiles {

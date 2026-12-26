@@ -5,48 +5,38 @@ import { DocsPage } from "fumadocs-ui/layouts/docs/page";
 import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import { useSidebar } from "fumadocs-ui/layouts/docs/slots/sidebar";
 import type { Root } from "fumadocs-core/page-tree";
-import { BookOpen, LayoutGrid, Search, SlidersHorizontal } from "lucide-react";
-import { Select } from "@/components/ui/select";
+import { BookOpenIcon, Grid2x2Icon, SearchIcon } from "hairline-icons";
 import { Input } from "@/components/ui/input";
 import { site } from "@/components/site";
-import { catalog, groups, levels } from "@/lib/catalog";
-import type { State } from "@/examples/shared";
+import { catalog, groups } from "@/lib/catalog";
 import type { Motion, View } from "./preview";
 
 // Keep filters and preview preferences when following links between examples.
 function useSettings() {
   const [query, setQuery] = useState("");
-  const [level, setLevel] = useState("All");
   const [group, setGroup] = useState("All");
-  const [galleryState, setGalleryState] = useState<State>("Loading");
+  const [showSkeletons, setShowSkeletons] = useState(false);
   const [view, setView] = useState<View>("Compare");
   const [motion, setMotion] = useState<Motion>("Shimmer");
   const [device, setDevice] = useState(0);
   const [custom, setCustom] = useState(420);
   const [tint, setTint] = useState("");
   const [duration, setDuration] = useState(2400);
-  const matches = catalog.filter(
-    (item) =>
-      (level === "All" || item.level === level) &&
-      [item.name, item.group, item.note]
-        .join(" ")
-        .toLowerCase()
-        .includes(query.trim().toLowerCase()),
+  const search = query.trim().toLowerCase();
+  const matches = catalog.filter((item) =>
+    [item.name, item.group, item.note].join(" ").toLowerCase().includes(search),
   );
   function clearFilters() {
-    setLevel("All");
     setGroup("All");
     setQuery("");
   }
   return {
     query,
     setQuery,
-    level,
-    setLevel,
     group,
     setGroup,
-    galleryState,
-    setGalleryState,
+    showSkeletons,
+    setShowSkeletons,
     view,
     setView,
     motion,
@@ -60,6 +50,7 @@ function useSettings() {
     duration,
     setDuration,
     matches,
+    visible: matches.filter((item) => group === "All" || item.group === group),
     clearFilters,
   };
 }
@@ -112,11 +103,11 @@ function SearchShortcut() {
 }
 
 function ExampleSearch() {
-  const { query, setQuery, matches, clearFilters } = usePlayground();
+  const { query, setQuery, matches } = usePlayground();
   return (
     <>
       <label className="flex min-h-9 items-center gap-2 rounded-lg border bg-fd-secondary/50 p-1.5 ps-2 text-sm text-fd-muted-foreground focus-within:ring-2 focus-within:ring-fd-ring">
-        <Search size={16} />
+        <SearchIcon size={16} />
         <Input
           type="search"
           aria-label="Search examples"
@@ -130,8 +121,8 @@ function ExampleSearch() {
       {!matches.length && (
         <p className="text-sm text-fd-muted-foreground">
           No matches.{" "}
-          <button onClick={clearFilters} className="underline">
-            Clear filters
+          <button onClick={() => setQuery("")} className="underline">
+            Clear search
           </button>
         </p>
       )}
@@ -139,26 +130,18 @@ function ExampleSearch() {
   );
 }
 
-function IntegrationFilter() {
-  const { level, setLevel } = usePlayground();
-  return (
-    <Select
-      label="Filter by integration"
-      value={level}
-      onValueChange={setLevel}
-      options={["All", ...Object.keys(levels)]}
-      format={(key) => (key === "All" ? "All integrations" : key)}
-      icon={<SlidersHorizontal size={16} />}
-      className="order-first mb-2 rounded-lg border p-2 text-fd-muted-foreground"
-    />
-  );
-}
-
 export function PlaygroundLayout({ children }: { children: ReactNode }) {
   const settings = useSettings();
   const tree: Root = {
     name: "Playground",
-    children: [{ type: "page", name: "Gallery", url: "/playground/gallery", icon: <LayoutGrid /> }],
+    children: [
+      {
+        type: "page",
+        name: "Gallery",
+        url: "/playground/gallery",
+        icon: <Grid2x2Icon size={16} />,
+      },
+    ],
   };
   for (const group of groups) {
     const items = settings.matches.filter((item) => item.group === group);
@@ -168,7 +151,7 @@ export function PlaygroundLayout({ children }: { children: ReactNode }) {
       tree.children.push({
         type: "page",
         name: item.name,
-        icon: <item.icon />,
+        icon: <item.icon size={16} />,
         url: "/playground/" + item.id,
       });
     }
@@ -178,9 +161,9 @@ export function PlaygroundLayout({ children }: { children: ReactNode }) {
       <DocsLayout
         {...site}
         tree={tree}
-        links={[{ text: "Documentation", url: "/", icon: <BookOpen /> }]}
+        links={[{ text: "Documentation", url: "/", icon: <BookOpenIcon size={16} /> }]}
         searchToggle={{ enabled: false }}
-        sidebar={{ prefetch: false, banner: <ExampleSearch />, footer: <IntegrationFilter /> }}
+        sidebar={{ prefetch: false, banner: <ExampleSearch /> }}
       >
         <SearchShortcut />
         <main className="playground">

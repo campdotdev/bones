@@ -1,7 +1,7 @@
 "use client";
 
 import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox";
-import { Check } from "lucide-react";
+import { CheckIcon } from "hairline-icons";
 import { cn } from "@/lib/utils";
 
 export function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
@@ -15,7 +15,7 @@ export function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) 
       {...props}
     >
       <CheckboxPrimitive.Indicator className="grid place-content-center">
-        <Check className="size-3.5" />
+        <CheckIcon size={14} />
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>
   );

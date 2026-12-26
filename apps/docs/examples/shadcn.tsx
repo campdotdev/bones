@@ -1,13 +1,13 @@
 import {
-  ArrowUpRight,
-  Bell,
-  BookOpen,
-  CircleCheck,
-  CreditCard,
-  Layers,
-  Package,
-  Users,
-} from "lucide-react";
+  ArrowUpRightIcon,
+  BellIcon,
+  BookOpenIcon,
+  CircleCheckIcon,
+  CreditCardIcon,
+  FilesIcon,
+  PackageIcon,
+  UsersIcon,
+} from "hairline-icons";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
@@ -20,27 +20,44 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { fields, Identity, people, Photo, Portrait, type Props } from "./shared";
+import { Identity, Photo, Portrait, type Person } from "./shared";
 
-export function TeamMembers({ state }: Props) {
-  const { partial, ready } = fields(state);
-  const roles = ["Owner", "Editor", "Viewer"];
-  const jobs = ["Design lead", "Engineering", "Marketing"];
+export function TeamMembers({
+  members,
+  access,
+}: {
+  members?: { id: string; name: string; job: string; avatar?: string }[];
+  access?: Record<string, string>;
+}) {
+  const rows = members ?? [undefined, undefined, undefined];
   return (
     <Card>
       <CardHeader className="flex flex-wrap items-center justify-between">
         <CardTitle className="row">
-          <Users size={17} />
+          <UsersIcon size={16} />
           Workspace access
         </CardTitle>
-        <Badge variant="secondary">3 seats</Badge>
+        <Badge variant="secondary">{rows.length} seats</Badge>
       </CardHeader>
       <CardContent className="grid grid-cols-1 gap-5">
-        {people.slice(0, 3).map((person, i) => (
-          <div key={person.id} className="between" data-check={person.name}>
-            <Identity person={partial ? person : undefined} detail={ready ? jobs[i] : undefined} />
-            <Badge variant="secondary" data-bone-width="5ch">
-              {ready && roles[i]}
+        {rows.map((member, i) => (
+          <div key={member?.id ?? `seat-${i}`} className="between" data-check={"Member " + i}>
+            <div className="identity">
+              <Portrait
+                data-field="Avatar"
+                person={member?.avatar ? { id: member.avatar, name: member.name } : undefined}
+              />
+              <div className="byline">
+                <span data-field="Name" data-bone-width="12ch">
+                  {member?.name}
+                </span>
+                <span data-field="Job title" data-bone-width="17ch">
+                  {member?.job}
+                </span>
+              </div>
+            </div>
+            <Badge data-field="Access" variant="secondary" data-bone-width="5ch">
+              {member && access?.[member.id]}
             </Badge>
           </div>
         ))}
@@ -49,40 +66,54 @@ export function TeamMembers({ state }: Props) {
   );
 }
 
-export function ProjectOverview({ state }: Props) {
-  const { partial, ready } = fields(state);
+export function ProjectOverview({
+  project,
+  details,
+}: {
+  project?: { title: string; team: string };
+  details?: { status: string; dueDate: string; visibility: string };
+}) {
   return (
     <Card>
       <CardHeader className="flex items-center gap-3">
         <div className="rounded-lg bg-accent p-3 text-accent-foreground">
-          <Layers size={20} />
+          <FilesIcon />
         </div>
         <div className="min-w-0">
-          <CardTitle className="leading-6" data-bone="text" data-bone-width="14ch">
-            {partial && "Studio redesign"}
+          <CardTitle
+            data-field="Title"
+            className="leading-6"
+            data-bone="text"
+            data-bone-width="14ch"
+          >
+            {project?.title}
           </CardTitle>
-          <CardDescription data-bone="text" data-bone-width="17ch">
-            {partial && "Design systems team"}
+          <CardDescription data-field="Team" data-bone="text" data-bone-width="17ch">
+            {project?.team}
           </CardDescription>
         </div>
       </CardHeader>
       <CardContent>
         <dl className="grid gap-4" data-check="Project details">
-          <div className="between">
+          <div className="flex items-center justify-between gap-3">
             <dt>Status</dt>
             <dd>
-              <Badge variant="secondary" data-bone-width="7ch">
-                {ready && "On track"}
+              <Badge data-field="Status" variant="secondary" data-bone-width="7ch">
+                {details?.status}
               </Badge>
             </dd>
           </div>
-          <div className="between">
+          <div className="flex items-center justify-between gap-3">
             <dt>Due date</dt>
-            <dd data-bone-width="11ch">{ready && "Mar 24, 2027"}</dd>
+            <dd data-field="Due date" data-bone-width="11ch">
+              {details?.dueDate}
+            </dd>
           </div>
-          <div className="between">
+          <div className="flex items-center justify-between gap-3">
             <dt>Visibility</dt>
-            <dd data-bone-width="6ch">{ready && "Private"}</dd>
+            <dd data-field="Visibility" data-bone-width="6ch">
+              {details?.visibility}
+            </dd>
           </div>
         </dl>
       </CardContent>
@@ -90,18 +121,19 @@ export function ProjectOverview({ state }: Props) {
   );
 }
 
-export function BillingHistory({ state }: Props) {
-  const { partial, ready } = fields(state);
-  const invoices = [
-    ["1042", "Due", "$120.00"],
-    ["1041", "Paid", "$85.00"],
-    ["1040", "Paid", "$85.00"],
-  ];
+export function BillingHistory({
+  invoices,
+  billing,
+}: {
+  invoices?: number[];
+  billing?: Record<number, { status: string; total: string }>;
+}) {
+  const rows = invoices ?? [undefined, undefined, undefined];
   return (
     <Card>
       <CardHeader>
         <CardTitle className="row">
-          <CreditCard size={17} />
+          <CreditCardIcon size={16} />
           Recent invoices
         </CardTitle>
       </CardHeader>
@@ -115,21 +147,28 @@ export function BillingHistory({ state }: Props) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {invoices.map(([id, status, total]) => (
-              <TableRow key={id} data-check={"Invoice " + id}>
-                <TableCell>
-                  <span data-bone-width="5ch">{partial && "#" + id}</span>
-                </TableCell>
-                <TableCell>
-                  <Badge variant="secondary" data-bone-width="4ch">
-                    {ready && status}
-                  </Badge>
-                </TableCell>
-                <TableCell className="text-right">
-                  <span data-bone-width="6ch">{ready && total}</span>
-                </TableCell>
-              </TableRow>
-            ))}
+            {rows.map((id, i) => {
+              const invoice = id === undefined ? undefined : billing?.[id];
+              return (
+                <TableRow key={id ?? i} data-check={"Invoice " + i}>
+                  <TableCell>
+                    <span data-field="Invoice" data-bone-width="5ch">
+                      {id !== undefined && "#" + id}
+                    </span>
+                  </TableCell>
+                  <TableCell>
+                    <Badge data-field="Payment status" variant="secondary" data-bone-width="4ch">
+                      {invoice?.status}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <span data-field="Total" data-bone-width="6ch">
+                      {invoice?.total}
+                    </span>
+                  </TableCell>
+                </TableRow>
+              );
+            })}
           </TableBody>
         </Table>
       </CardContent>
@@ -137,21 +176,23 @@ export function BillingHistory({ state }: Props) {
   );
 }
 
-export function AccountPreferences({ state }: Props) {
-  const { partial, ready } = fields(state);
+export function AccountPreferences({
+  user,
+  contact,
+}: {
+  user?: Person;
+  contact?: { email: string };
+}) {
   return (
     <Card>
       <CardHeader>
         <CardTitle className="row">
-          <Bell size={17} />
+          <BellIcon size={16} />
           Notifications
         </CardTitle>
       </CardHeader>
       <CardContent className="grid gap-4">
-        <Identity
-          person={partial ? people[0] : undefined}
-          detail={ready ? people[0].email : undefined}
-        />
+        <Identity data-field="Profile" person={user} detail={contact?.email} />
         {["Weekly digest", "Mentions"].map((label, index) => (
           <label key={label} data-check={label} className="between cursor-pointer border-t pt-4">
             {label}
@@ -163,49 +204,65 @@ export function AccountPreferences({ state }: Props) {
   );
 }
 
-export function StoreOrder({ state }: Props) {
-  const { partial, ready } = fields(state);
-  const items = [
-    ["headphones", "Studio headphones", "Graphite", "$199"],
-    ["watch", "Field watch", "Midnight", "$89"],
-  ];
+export function StoreOrder({
+  items,
+  totals,
+}: {
+  items?: { id: string; name: string; variant: string; price: string }[];
+  totals?: { subtotal: string };
+}) {
+  const rows = items ?? [undefined, undefined];
   return (
     <Card>
       <CardHeader>
         <CardTitle className="row">
-          <Package size={17} />
+          <PackageIcon size={16} />
           Order details
         </CardTitle>
       </CardHeader>
       <CardContent className="grid gap-5">
-        {items.map(([id, name, variant, price]) => (
-          <div className="row" key={id} data-check={name}>
+        {rows.map((item, i) => (
+          <div className="row" key={item?.id ?? i} data-check={"Item " + i}>
             <div className="order-thumbnail w-12 shrink-0">
-              <Photo src={partial ? id : undefined} alt={name} />
+              <Photo data-field="Product photo" src={item?.id} alt={item?.name ?? ""} />
             </div>
             <div className="byline flex-1">
-              <span data-bone-width="14ch">{partial && name}</span>
-              <span data-bone-width="8ch">{partial && variant}</span>
+              <span data-field="Product name" data-bone-width="14ch">
+                {item?.name}
+              </span>
+              <span data-field="Variant" data-bone-width="8ch">
+                {item?.variant}
+              </span>
             </div>
-            <span data-bone-width="4ch">{partial && price}</span>
+            <span data-field="Price" data-bone-width="4ch">
+              {item?.price}
+            </span>
           </div>
         ))}
         <div className="between border-t pt-4 font-medium" data-check="Subtotal">
-          Subtotal<span data-bone-width="5ch">{ready && "$288"}</span>
+          Subtotal
+          <span data-field="Subtotal" data-bone-width="5ch">
+            {totals?.subtotal}
+          </span>
         </div>
       </CardContent>
     </Card>
   );
 }
 
-export function MonthlyRevenue({ state }: Props) {
-  const { partial, ready } = fields(state);
-  const heights = [30, 42, 36, 55, 43, 67, 54, 74, 64, 85, 75, 96];
+export function MonthlyRevenue({
+  revenue,
+  comparison,
+}: {
+  revenue?: { total: string };
+  comparison?: { change: string; heights: number[] };
+}) {
+  const heights = comparison?.heights ?? [30, 42, 36, 55, 43, 67, 54, 74, 64, 85, 75, 96];
   return (
     <Card>
       <CardHeader className="flex flex-wrap items-center justify-between">
         <CardTitle className="row">
-          <ArrowUpRight size={17} />
+          <ArrowUpRightIcon size={16} />
           Revenue
         </CardTitle>
         <small className="muted">November</small>
@@ -214,31 +271,34 @@ export function MonthlyRevenue({ state }: Props) {
         <div className="flex flex-wrap items-center gap-3">
           <div className="text-3xl font-semibold tracking-tight">
             $
-            <span className="bone:ms-1" data-bone-width="6ch">
-              {partial && "18,420"}
+            <span data-field="Revenue" className="bone:ms-1" data-bone-width="6ch">
+              {revenue?.total}
             </span>
           </div>
           <Badge
             variant="secondary"
             data-check="Trend"
-            className={ready ? "bg-(--positive) text-(--success)" : undefined}
+            className={comparison ? "bg-(--positive) text-(--success)" : undefined}
           >
-            <ArrowUpRight />
-            <span data-bone-width="5ch">{ready && "12.4%"}</span>
+            <ArrowUpRightIcon size={16} />
+            <span data-field="Change" data-bone-width="5ch">
+              {comparison?.change}
+            </span>
           </Badge>
         </div>
         <div
           className="mt-6 flex h-20 items-end gap-2"
           role="img"
-          aria-label={ready ? "Revenue increased through November" : "Loading revenue chart"}
+          aria-label={comparison ? "Revenue increased through November" : "Loading revenue chart"}
           data-check="Chart"
         >
-          {heights.map((height) => (
+          {heights.map((height, i) => (
             <div
-              key={height}
+              data-field="Chart bar"
+              key={i}
               className="flex-1 rounded-t bg-primary/40 last:bg-primary"
               style={{ height: height + "%" }}
-              data-bone={ready ? undefined : "block"}
+              data-bone={comparison ? undefined : "block"}
             />
           ))}
         </div>
@@ -250,66 +310,82 @@ export function MonthlyRevenue({ state }: Props) {
   );
 }
 
-export function ArticlePreview({ state }: Props) {
-  const { partial, ready } = fields(state);
+export function ArticlePreview({
+  preview,
+  excerpt,
+}: {
+  preview?: { title: string; cover: string; readTime: string };
+  excerpt?: { text: string };
+}) {
   return (
     <Card>
       <CardContent>
-        <Photo src={partial ? "lake" : undefined} alt="A mountain lake" />
+        <Photo data-field="Cover" src={preview?.cover} alt="A wooden rowboat on an alpine lake" />
       </CardContent>
       <CardHeader data-check="Article details">
         <div className="row muted text-xs">
-          <BookOpen size={14} />
-          Field notes<span data-bone-width="8ch">{partial && "5 min read"}</span>
+          <BookOpenIcon size={16} />
+          Field notes
+          <span data-field="Read time" data-bone-width="8ch">
+            {preview?.readTime}
+          </span>
         </div>
-        <CardTitle className="text-lg" data-bone="text" data-bone-width="20ch">
-          {partial && "A quiet morning by the lake"}
+        <CardTitle data-field="Title" className="text-lg" data-bone="text" data-bone-width="20ch">
+          {preview?.title}
         </CardTitle>
-        <CardDescription data-bone-lines="2">
-          {ready &&
-            "Before the first ferry crosses the water, there’s a moment when the whole valley stands still."}
+        <CardDescription data-field="Description" data-bone-lines="2">
+          {excerpt?.text}
         </CardDescription>
       </CardHeader>
     </Card>
   );
 }
 
-export function ProjectChecklist({ state }: Props) {
-  const { partial, ready } = fields(state);
-  const tasks = ["Audit color contrast", "Test mobile layouts", "Publish release notes"];
+export function ProjectChecklist({
+  tasks,
+}: {
+  tasks?: ({ id: number; title: string; owner: Person; done: boolean } | undefined)[];
+}) {
+  const rows = tasks ?? [undefined, undefined, undefined];
+  const completed = tasks?.every(Boolean) ? tasks.filter((task) => task?.done).length : undefined;
   return (
     <Card>
       <CardHeader className="flex flex-wrap items-center justify-between">
         <CardTitle className="row">
-          <CircleCheck size={17} />
+          <CircleCheckIcon size={16} />
           Launch checklist
         </CardTitle>
         <small className="muted">
-          <span data-bone="inline" data-bone-width="3ch">
-            {ready && "2/3"}
+          <span data-field="Progress" data-bone="inline" data-bone-width="3ch">
+            {completed !== undefined && completed + "/" + rows.length}
           </span>{" "}
           done
         </small>
       </CardHeader>
       <CardContent className="divide-y">
-        {tasks.map((task, i) => {
-          const loaded = ready || (partial && i === 0);
-          return (
-            <div key={task} className="row py-3 first:pt-0 last:pb-0" data-check={task}>
-              <Checkbox
-                data-bone="off"
-                aria-label={"Task " + (i + 1)}
-                checked={loaded && i < 2}
-                disabled
-              />
-              <div className="byline flex-1">
-                <span data-bone-width="18ch">{loaded && task}</span>
-                <span data-bone-width="8ch">{loaded && people[i].name}</span>
-              </div>
-              <Portrait person={loaded ? people[i] : undefined} />
+        {rows.map((task, i) => (
+          <div
+            key={task?.id ?? `task-${i}`}
+            className="row py-3 first:pt-0 last:pb-0"
+            data-check={"Task " + i}
+          >
+            <Checkbox
+              data-bone="off"
+              aria-label={"Task " + (i + 1)}
+              checked={task?.done ?? false}
+              disabled
+            />
+            <div className="byline flex-1">
+              <span data-field="Task" data-bone-width="18ch">
+                {task?.title}
+              </span>
+              <span data-field="Owner" data-bone-width="8ch">
+                {task?.owner.name}
+              </span>
             </div>
-          );
-        })}
+            <Portrait data-field="Avatar" person={task?.owner} />
+          </div>
+        ))}
       </CardContent>
     </Card>
   );

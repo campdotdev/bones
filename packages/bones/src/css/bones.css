@@ -1,8 +1,9 @@
-/* Pulse the fill independently of the block's backing color and outline. */
-@property --bones-fill {
-  syntax: "<color>";
+/* Interpolating a fill based on currentColor can jump between keyframes.
+   Fade only the fill so the block's backing color and outline stay solid. */
+@property --bones-fill-opacity {
+  syntax: "<percentage>";
   inherits: false;
-  initial-value: transparent;
+  initial-value: 100%;
 }
 
 /* A configured line count is numeric, so it resolves to the registered
@@ -111,7 +112,11 @@
         &:not([data-bone="block"])::before,
         &[data-bone="block"] {
           --bones-color: var(--bone-base, color-mix(in srgb, currentColor 15%, transparent));
-          --bones-fill: var(--bones-color);
+          --bones-fill: color-mix(
+            in srgb,
+            var(--bones-color) var(--bones-fill-opacity, 100%),
+            transparent
+          );
           background: var(--bones-fill);
           animation: var(--bone-animation, bone-shimmer) var(--bone-duration, 1.5s) ease-in-out
             infinite;
@@ -243,6 +248,6 @@
 
 @keyframes bone-pulse {
   50% {
-    --bones-fill: color-mix(in srgb, var(--bones-color) 50%, transparent);
+    --bones-fill-opacity: 50%;
   }
 }

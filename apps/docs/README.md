@@ -4,34 +4,35 @@ Run `vp install` and `vp run docs` from the repository root. Open the local URL 
 
 ## Browse the gallery
 
-Open **Gallery** in the sidebar. Choose a category such as **shadcn/ui** or **Edge cases**, then switch all visible examples from **Loading** to **Loaded**. Select an example’s title to inspect it. Go back to return to the same category and loading state.
+Open **Gallery** in the sidebar to browse loaded examples. Choose a category such as **shadcn/ui** or **Edge cases**. Turn on **Show skeletons** to see the loading layouts. Select a card to inspect it. Go back to return to the same category and view.
+
+In **Scenarios**, open **Stay details** to see the price arrive before the photo. **Sales overview** loads totals before the chart. **Product shelf** loads photos separately. In **Restaurant availability**, choose a time while the second restaurant checks its tables.
 
 ## Inspect an example
 
-1. Select an example or press `/` to search. Copy the page URL to share an example.
-2. In **Compare**, use the **Loading** menu to change the right pane. **Replay** runs through loading, partial data, and completion using local fixtures. **Refreshing** keeps the previous values visible.
-3. Select a device width or use the ruler to set a custom width. **Preview** shows one copy. **Overlay** lets you adjust the opacity of the loaded reference.
-4. Expand **Layout changes** to compare each named element’s position and size relative to its pane. The report measures two rendered states. It cannot detect intermediate movement or calculate cumulative layout shift.
-5. Read the component below the preview or select **Code** to see both side by side. On narrow screens, **Code** puts the source first. Highlighted lines show Bones attributes, CSS variables, `bone:` utilities, and `aria-busy`.
-6. Select **Setup** to see the CSS import and the loading region around the component. Open **Files** for the full example file, shared helpers, and styles. **Copy code** copies the selected source without line numbers.
+1. Select an example or press `/` to search. Use the arrows beside the title to browse the filtered gallery. Copy the page URL to share an example.
+2. In **Compare**, select **Play demo** to load the example in stages. Pause, drag the timeline, or select a step to inspect it. Select **Replay** to run the sequence again. On small screens, press and hold **Hold to compare** to see the loaded version.
+3. Select a device width or use the ruler to set a custom width. Use the **Loading** menu to try other states such as **Refreshing**, **Empty**, and **Error**.
+4. Select **Code** to see the live example beside its source. On narrow screens, the source appears first. Long lines wrap automatically.
+5. In **Component**, hover over a field to highlight its JSX. Select the field or its code to keep both highlighted. Press Escape to clear the selection. **Setup** shows how TanStack Query passes data to the component and sets `aria-busy`.
 
-The `data-check` attributes identify elements for the layout report. Bones ignores them.
+The timeline controls when each field appears, including individual rows and images. To try real requests, open **Examples → Use TanStack Query** at `/examples#use-tanstack-query`. Select **Refresh** to fetch the project again while the previous values stay visible.
 
-Use **All integrations** to filter by how much markup an example needs. **Unsupported** examples deliberately include a case the stylesheet cannot infer. Try **Unmarked slots** to compare two versions of a shadcn card.
+Under **Edge cases**, open **Unmarked slots** to see why Bones skips unmarked divs. Compare the original shadcn card with a version that sets the title width and description line count.
 
 ## Check skeleton sizing
 
 Open **Social feed** at **Tablet** width. The caption uses `data-bone-lines="2"` and shrinks to one line when its text arrives. In **Typography**, the paragraph adds `data-bone-reserve` to keep its space.
 
-Open **Article** and switch between **Tablet** and **Mobile**. Here, the whole region uses `data-bone-reserve`. The headline keeps two lines of space. Below 390px, a container query changes the paragraph minimum from three lines to five. Check **Layout changes** to see whether the headline or the next paragraph moved.
+Open **Article** and switch between **Tablet** and **Mobile**. Here, the whole region uses `data-bone-reserve`. The headline keeps two lines of space. Below 390px, a container query changes the paragraph minimum from three lines to five. In **Compare**, check where the second paragraph starts in each pane.
 
-Open **Typography** to inspect a percentage width and a custom bar radius. Browsers without typed `attr()` use the default width and radius. In **Dashboard**, **Profile**, and the **Tailwind** examples, the components use `data-bone-width`. Open **Files** and choose **examples.css** to see the CSS variable fallbacks for browsers without typed `attr()`.
+Open **Typography** to inspect a percentage width and a custom bar radius. Browsers without typed `attr()` use the default width and radius. **Dashboard**, **Profile**, and the **Tailwind** examples use `data-bone-width` with [CSS variable fallbacks](app/playground/examples.css).
 
 Open **Flex and grid** and set a custom width of 240px. The first row pairs a two-line field with a badge that sizes itself around a percentage bar. The labels below can still wrap onto a different row when the text arrives.
 
 In **Tailwind**, open **Flex sizing** at 240px. Compare the equal columns in `flex-1` with the labels in `flex-auto`. In the mixed row, `min-w-8` keeps the count visible. Try **Truncation** at the same width to see how `min-w-0` lets the filename shrink. Widen **Width limits** to see where the second bar stops growing. In **Responsive grid**, drag the ruler past 360px and 640px to change the column count.
 
-Open **Type and spacing** to inspect a padded field that reserves two lines. In **Media**, each photo keeps its own busy state until it decodes. Open **Files** and choose **shared.tsx** to inspect the image handling.
+Open **Type and spacing** to inspect a padded field that reserves two lines. In **Media**, each photo keeps its own busy state until it decodes. See [the shared photo helper](examples/shared.tsx) for the image handling.
 
 ## Run the checks
 
@@ -69,6 +70,8 @@ The command fails on regressions such as collapsed bars, page overflow, or movem
 
 ## Add an example
 
-Export a named function from a file under [examples](examples). Register it in [the catalog](lib/catalog.ts). Render the same component for every data state and use a unique `data-check` label for each element you want to measure. Keep the initial loading state empty where the data belongs.
+Export a named function from a file under [examples](examples). Register it in [the catalog](lib/catalog.ts). Give the component optional data props and leave missing fields empty. Use a unique `data-check` label for each element you want to measure.
+
+Add sample responses in [data.ts](examples/data.ts) and list the matching prop names in [requests.ts](examples/queries/requests.ts). Setup starts the queries in parallel. The [timeline](examples/playback.tsx) uses the listed order to show partial data. For custom loading behavior, provide a panel in `examples/queries/<example-id>.tsx` and handle its stages in the timeline.
 
 The [UI components](components/ui) adapt [shadcn/ui](https://ui.shadcn.com/) to the Mono theme. Interactive components use [Base UI](https://base-ui.com/). See the [MIT license](components/ui/LICENSE). The examples use local copies of [Unsplash photographs](https://unsplash.com/license) and fictional customer records.

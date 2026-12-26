@@ -6,7 +6,7 @@ import { serve } from "./serve.mjs";
 // Check the generated Tailwind utilities in both the reference and live panes.
 // The frame, not the browser viewport, controls the grid breakpoints.
 async function checkTailwind(page, id, expectedWidth) {
-  const field = page.locator(".layers p[data-bone-width]").first();
+  const field = page.locator(".pane:last-child p[data-bone-width]").first();
   assert.equal(await field.getAttribute("data-bone-width"), expectedWidth, id);
   if (expectedWidth.endsWith("%")) {
     const fraction = await field.evaluate((el) => {
@@ -99,6 +99,100 @@ async function checkCodeScroll(viewport) {
   assert.ok(scrollable, "Long lines still scroll horizontally");
 }
 
+async function checkInlineLink(link) {
+  const style = await link.evaluate((el) => {
+    const { fontWeight, textDecorationLine } = getComputedStyle(el);
+    return {
+      fontWeight,
+      textDecorationLine,
+      surroundingWeight: getComputedStyle(el.parentElement).fontWeight,
+    };
+  });
+  assert.equal(style.fontWeight, style.surroundingWeight);
+  assert.equal(style.textDecorationLine, "underline");
+}
+
+async function checkInspectorScroll(page, preview) {
+  const queue = preview.locator('[data-field="Queue"]');
+  const pre = page.locator(".file pre.shiki");
+  await pre.waitFor();
+  const visible = () =>
+    page.waitForFunction(() => {
+      const editor = document.querySelector(".file pre");
+      const first = editor.querySelector('[data-field="Queue"][data-inspected]');
+      const last = editor.querySelector('[data-field="Queue"][data-inspected][data-end]');
+      if (!first || !last) return false;
+      const frame = editor.getBoundingClientRect();
+      const header = document.querySelector("#nd-subnav").getBoundingClientRect();
+      return (
+        first.getBoundingClientRect().top >= Math.max(frame.top, header.bottom) &&
+        last.getBoundingClientRect().bottom <= Math.min(frame.bottom, innerHeight)
+      );
+    });
+
+  const position = () => pre.evaluate((el) => ({ page: scrollY, code: el.scrollTop }));
+  const before = await position();
+  const motion = await pre.evaluateHandle((editor) => {
+    const result = { frames: 0, done: false };
+    const count = () => result.frames++;
+    editor.addEventListener("scroll", count);
+    editor.addEventListener(
+      "scrollend",
+      () => {
+        editor.removeEventListener("scroll", count);
+        result.done = true;
+      },
+      { once: true },
+    );
+    return result;
+  });
+  await queue.hover();
+  await page.waitForFunction((result) => result.done, motion);
+  assert.ok(await motion.evaluate((result) => result.frames > 1), "The editor scrolls smoothly");
+  await motion.dispose();
+  await visible();
+  const after = await position();
+  assert.equal(after.page, before.page, "Hover only scrolls the editor");
+  assert.ok(after.code > before.code, "The Mixed row reveals its JSX");
+  await queue.click();
+  assert.deepEqual(await position(), after, "Selecting visible code keeps it in place");
+  await preview.locator('[data-field="Flex item"]').first().hover();
+  await page.waitForFunction(
+    (top) => document.querySelector(".file pre").scrollTop < top - 10,
+    after.code,
+  );
+  await page.mouse.move(0, 0);
+  await page.waitForFunction(
+    (top) => Math.abs(document.querySelector(".file pre").scrollTop - top) <= 1,
+    after.code,
+  );
+  await visible();
+  assert.equal((await position()).page, after.page, "Restoring the pin keeps the page in place");
+  await page.keyboard.press("Escape");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await pre.evaluate((el) => {
+    el.scrollTop = 0;
+  });
+  await queue.click();
+  assert.ok(
+    Math.abs((await position()).code - after.code) <= 1,
+    "Reduced motion reveals the code immediately",
+  );
+  await page.keyboard.press("Escape");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+
+  const viewport = page.viewportSize();
+  await page.setViewportSize({ width: 320, height: 580 });
+  await pre.evaluate((el) => {
+    el.scrollTop = 0;
+    window.scrollTo(0, document.documentElement.scrollHeight);
+  });
+  await queue.click();
+  await visible();
+  await page.setViewportSize(viewport);
+}
+
 async function examplePalette(page, action, card) {
   const palette = {};
   const activeLink = page.locator('#nd-sidebar a[data-active="true"]');
@@ -111,7 +205,11 @@ async function examplePalette(page, action, card) {
     });
   for (const theme of ["dark", "light"]) {
     await page.locator("html." + theme).waitFor();
-    const primary = (await colors(activeLink)).color;
+    const { color: primary, backgroundColor } = await colors(activeLink);
+    if (theme === "light") {
+      const themeIcon = page.getByRole("button", { name: "Toggle Theme" }).locator(".bg-fd-accent");
+      assert.equal(backgroundColor, (await colors(themeIcon)).backgroundColor);
+    }
     const mono = theme === "dark" ? "rgb(245, 245, 245)" : "rgb(34, 34, 37)";
     assert.equal(primary, mono, theme + " sidebar uses Mono");
     const button = await colors(action);
@@ -120,6 +218,85 @@ async function examplePalette(page, action, card) {
     await page.getByRole("button", { name: "Toggle Theme" }).click();
   }
   return palette;
+}
+
+async function checkGalleryLoad(browser, url) {
+  const page = await browser.newPage({ viewport: { width: 1746, height: 1080 } });
+  // Hold the app scripts so the server-rendered gallery gets a paint before hydration.
+  const scripts = Promise.withResolvers();
+  await page.route(/\.js(\?|$)/, async (route) => {
+    await scripts.promise;
+    await route.continue();
+  });
+  await page.goto(new URL("/playground/gallery", url).href, { waitUntil: "commit" });
+  const frames = page.locator(".gallery-item .frame");
+  const overflow = () =>
+    frames.evaluateAll((items) =>
+      items
+        .filter((frame) => {
+          const box = frame.getBoundingClientRect();
+          const stage = frame.parentElement.getBoundingClientRect();
+          return (
+            box.left < stage.left ||
+            box.right > stage.right ||
+            box.top < stage.top ||
+            box.bottom > stage.bottom
+          );
+        })
+        .map((frame) => frame.closest(".gallery-item").querySelector(":scope > h2").textContent),
+    );
+  await frames.last().waitFor();
+  const count = await frames.count();
+  assert.equal(
+    await frames.locator('.sample[data-bones][aria-busy="true"]:visible').count(),
+    count,
+    "Every thumbnail shows its skeleton while app scripts load",
+  );
+  assert.deepEqual(await overflow(), [], "Thumbnails fit before hydration");
+  scripts.resolve();
+  const loaded = frames.locator('.sample[aria-busy="false"]:visible');
+  await loaded.last().waitFor();
+  assert.equal(await loaded.count(), count, "All examples load automatically");
+  assert.deepEqual(await overflow(), [], "Thumbnails fit after hydration");
+  const chart = page.locator(".sales-plot svg");
+  const chartColor = () => chart.evaluate((el) => getComputedStyle(el).color);
+  const original = await chartColor();
+  await page.locator(".gallery-grid").getByRole("link", { name: "Sales overview" }).hover();
+  assert.equal(await chartColor(), original, "Hovering the Gallery link preserves the chart color");
+  await page.close();
+}
+
+async function checkQueryDemo(browser, url) {
+  const page = await browser.newPage();
+  let details = Promise.withResolvers();
+  await page.route("**/data/project-details.json", async (route) => {
+    await details.promise;
+    await route.continue();
+  });
+  try {
+    await page.goto(new URL("/examples#use-tanstack-query", url).href, {
+      waitUntil: "domcontentloaded",
+    });
+    await page.locator("#use-tanstack-query").waitFor();
+    const demo = page.getByRole("region", { name: "Project overview" });
+    const busy = demo.locator('[data-bones][aria-busy="true"]');
+    const idle = demo.locator('[data-bones][aria-busy="false"]');
+    await busy.getByText("Studio redesign").waitFor();
+    const due = demo.locator('[data-field="Due date"]');
+    assert.equal(await due.evaluate((el) => getComputedStyle(el, "::before").content), '""');
+    details.resolve();
+    await idle.getByText("On track").waitFor();
+
+    details = Promise.withResolvers();
+    await demo.getByRole("button", { name: "Refresh" }).click();
+    await busy.getByText("On track").waitFor();
+    assert.equal(await due.textContent(), "Mar 24, 2027");
+    details.resolve();
+    await idle.getByText("On track").waitFor();
+  } finally {
+    details.resolve();
+    await page.close();
+  }
 }
 
 async function check(browser, url) {
@@ -133,8 +310,15 @@ async function check(browser, url) {
   );
   await page.evaluate(() => document.fonts.ready);
   const button = (name) => page.getByRole("button", { name, exact: true });
+  const background = (item) => item.evaluate((el) => getComputedStyle(el).backgroundColor);
+  const selectedDevice = page.locator('.devices [aria-pressed="true"]');
   const state = picker(page, "Loading state");
-  const preview = page.locator(".layers .sample").first();
+  const timeline = page.getByRole("slider", { name: "Loading timeline" });
+  const preview = page.locator(".pane:last-child .sample");
+  assert.deepEqual(await page.locator('[aria-label="View"] button').allTextContents(), [
+    "Compare",
+    "Code",
+  ]);
   const cases = await page
     .locator('#nd-sidebar a[href^="/playground/"]:not([href="/playground/gallery"])')
     .evaluateAll((links) => links.map((a) => [a.pathname.split("/").pop(), a.textContent]));
@@ -156,9 +340,62 @@ async function check(browser, url) {
       title,
     );
     assert.equal(await state.value(), "Loading", title);
+    assert.equal(await page.locator(".source-panel").count(), 0);
+    assert.equal(await page.locator(".sample").count(), 2);
+    await button("Code").click();
     const component = await page.locator(".file code").textContent();
     assert.match(component, /^export function /, title);
     assert.equal(component.match(/export function /g).length, 1, title);
+    assert.doesNotMatch(component, /data-(?:field|check)=/, title);
+    assert.deepEqual(await page.locator(".source-panel button").allTextContents(), [
+      "Component",
+      "Setup",
+    ]);
+    assert.equal(await page.locator(".source-panel [role=combobox]").count(), 0);
+    if (id === "flex-sizing") {
+      await checkInlineLink(page.getByRole("link", { name: "Read the guide" }));
+      await checkInspectorScroll(page, preview);
+    }
+    if (id === "stay-details") {
+      const photo = preview.locator(".photo");
+      await page.locator(".file pre.shiki").waitFor();
+      await photo.hover();
+      const line = page.locator(".file .line[data-inspected]").first();
+      assert.match(await line.textContent(), /<Photo/);
+      assert.equal(await line.evaluate((el) => getComputedStyle(el).boxShadow), "none");
+      assert.ok(
+        await photo.evaluate((el) => {
+          const style = getComputedStyle(el);
+          return (
+            style.outlineStyle === "solid" &&
+            parseFloat(style.outlineOffset) <= -parseFloat(style.outlineWidth)
+          );
+        }),
+        "The full outline stays inside the clipped photo",
+      );
+      await photo.click();
+      await page.mouse.move(0, 0);
+      assert.equal(await button("Inspect Cover photo").getAttribute("aria-pressed"), "true");
+      await button("Inspect Nightly rate").press("Enter");
+      assert.equal(
+        await preview.locator("[data-inspected]").getAttribute("data-field"),
+        "Nightly rate",
+      );
+      await page.keyboard.press("Escape");
+      assert.equal(await preview.locator("[data-inspected]").count(), 0);
+      await button("Setup").click();
+      await photo.click();
+      assert.match(await line.textContent(), /<Photo/);
+      await preview.locator('[data-field="Nightly rate"]').click();
+      await page.waitForFunction(() => {
+        const pre = document.querySelector(".file pre");
+        const last = pre.querySelector('[data-field="Nightly rate"][data-end][data-inspected]');
+        return last && last.getBoundingClientRect().bottom <= pre.getBoundingClientRect().bottom;
+      });
+      await page.keyboard.press("Escape");
+      assert.equal(await preview.locator("[data-inspected]").count(), 0);
+    }
+    await button("Compare").click();
     // Test actual paint. Empty nodes alone are insufficient evidence that the selector works.
     const paint = await preview.evaluate((root) => {
       const elements = [...root.querySelectorAll("*")];
@@ -180,6 +417,62 @@ async function check(browser, url) {
     assert(paint.count > 0, `No bars or blocks in ${title}`);
     assert.equal(paint.controls, 0, title);
     if (tailwind[id]) await checkTailwind(page, id, tailwind[id]);
+    if (id === "stay-details") {
+      const save = page.locator(".pane:first-child").getByRole("button", { name: "Save stay" });
+      await save.hover();
+      assert.match(
+        await background(save),
+        /^rgb\(/,
+        "The heart stays opaque over the photo on hover",
+      );
+      await save.click();
+      await page.mouse.move(0, 0);
+      assert.equal(await save.getAttribute("aria-pressed"), "true");
+      assert.match(await background(save), /^rgb\(/, "The saved heart keeps its opaque background");
+      await timeline.fill("600");
+      assert.equal(await button("Jump to Details").getAttribute("aria-pressed"), "true");
+      await button("Jump to Price").click();
+      assert.equal(await timeline.inputValue(), "1200");
+      assert.equal(await state.value(), "Partial");
+      assert.match(await preview.textContent(), /\$284/);
+      assert.equal(await preview.locator(".photo:empty").count(), 1);
+      await timeline.fill("1800");
+      assert.equal(await button("Jump to Photo").getAttribute("aria-pressed"), "true");
+      assert.equal(await state.value(), "Loaded");
+      await button("Jump to Loading").click();
+    }
+    if (id === "restaurant-availability") {
+      await button("Jump to First table").click();
+      const slot = preview.getByRole("button", { name: "Olive & Vine at 6:15 PM" });
+      await slot.click();
+      assert.equal(await preview.locator(".time-slot:empty").count(), 3);
+      await button("Jump to All tables").click();
+      assert.equal(await slot.getAttribute("aria-pressed"), "true");
+      await button("Jump to Loading").click();
+    }
+    if (id === "storefront") {
+      await button("Code").click();
+      // Switching to a shorter snippet should keep the tabs under the pointer.
+      const code = page.locator(".file pre.shiki");
+      const position = () =>
+        code.evaluate((pre) => ({
+          page: window.scrollY,
+          top: pre.getBoundingClientRect().top,
+          height: pre.clientHeight,
+          scroll: pre.scrollTop,
+        }));
+      await code.evaluate((pre) => {
+        window.scrollTo(0, document.documentElement.scrollHeight);
+        pre.scrollTop = 120;
+      });
+      const componentPosition = await position();
+      assert.ok(componentPosition.scroll > 0);
+      await button("Setup").click();
+      assert.deepEqual(await position(), { ...componentPosition, scroll: 0 });
+      await button("Component").click();
+      assert.deepEqual(await position(), componentPosition);
+      await button("Compare").click();
+    }
     if (id === "dashboard" || id === "badges") {
       const selector = id === "dashboard" ? ".growth" : '[data-slot="badge"]';
       const [loaded, loading] = await page.locator(".sample").evaluateAll(
@@ -204,7 +497,7 @@ async function check(browser, url) {
     }
     if (id === "team-members") {
       await button("Custom").click();
-      await page.getByRole("slider").fill("240");
+      await page.getByRole("slider", { name: "Custom width" }).fill("240");
       for (const phase of ["Loading", "Partial", "Loaded"]) {
         await state.choose(phase);
         const fits = await preview.evaluate((root) =>
@@ -223,6 +516,9 @@ async function check(browser, url) {
       const avatar = preview.locator('[data-slot="avatar"]');
       for (const theme of ["Light", "Dark"]) {
         if (theme === "Dark") await button("Toggle Theme").click();
+        await page.locator("html." + theme.toLowerCase()).waitFor();
+        const themeIcon = button("Toggle Theme").locator(".bg-fd-accent");
+        assert.equal(await background(selectedDevice), await background(themeIcon));
         const { surface, backing, overlap, height } = await avatar.evaluate((node) => {
           const card = node.closest(".profile");
           const cover = card.querySelector(".photo").getBoundingClientRect();
@@ -259,19 +555,6 @@ async function check(browser, url) {
       await file.locator(".bone-line").first().waitFor();
       assert.match(await file.locator(".bone-line").first().textContent(), /data-bone-width="75%"/);
       assert.equal(await file.locator("code").textContent(), component);
-      // Exercise the real copy button without writing to the system clipboard.
-      await page.evaluate(() => {
-        Object.defineProperty(navigator, "clipboard", {
-          configurable: true,
-          value: {
-            writeText: async (text) => {
-              window.copiedCode = text;
-            },
-          },
-        });
-      });
-      await button("Copy code").click();
-      assert.equal(await page.evaluate(() => window.copiedCode), component);
       for (const width of [320, 1360]) {
         await page.setViewportSize({ width, height: 860 });
         const { beside, wrapped, fits } = await page.evaluate(() => {
@@ -288,24 +571,14 @@ async function check(browser, url) {
           { beside: width > 320, wrapped: true, fits: true },
         );
       }
-      await button("Wrap lines").click();
-      await checkCodeScroll(file.locator("pre"));
-      await button("Wrap lines").click();
-      await picker(page, "Source file").choose("tailwind.tsx");
-      assert.match(await file.textContent(), /export function FlexSizing/);
-      await picker(page, "Source file").choose("shared.tsx");
-      assert.match(await file.textContent(), /export function fields/);
-      await picker(page, "Source file").choose("examples.css");
-      await file.locator(".shiki").waitFor();
-      assert.match(await file.textContent(), /\.sample/);
-      await button("Component").click();
       await button("Compare").click();
     }
     if (id === "article") {
       assert.equal(await preview.getAttribute("data-bone-reserve"), "true");
+      await button("Code").click();
       await button("Setup").click();
       assert.match(await page.locator(".file code").textContent(), /data-bones data-bone-reserve/);
-      await button("Component").click();
+      await button("Compare").click();
       for (const [device, lines] of [
         ["Tablet", 3],
         ["Mobile", 5],
@@ -441,35 +714,59 @@ async function check(browser, url) {
       `Dashboard pane sizes at ${width}px`,
     );
     assert.equal(dimensions.overflow, false, `Page overflow at ${width}px`);
+    // Scrub just inside each label's leading edge, including on narrow screens.
+    const track = await timeline.boundingBox();
+    for (const phase of ["Partial", "Loaded", "Loading"]) {
+      const step = button("Jump to " + phase);
+      const box = await step.boundingBox();
+      await page.mouse.click(box.x + 6, track.y + track.height / 2);
+      assert.equal(await step.getAttribute("aria-pressed"), "true", `${phase} at ${width}px`);
+      assert.equal(await state.value(), phase);
+    }
   }
   const report = page.getByRole("button", { name: /^Layout changes/ });
-  await report.click();
-  await page.locator(".report p").waitFor();
-  await report.click();
-  assert.equal(await report.getAttribute("aria-expanded"), "false");
+  assert.equal(await report.count(), 0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const hold = button("Hold to compare");
+  await hold.focus();
+  await page.keyboard.down("Space");
+  assert.ok(await page.locator(".pane:first-child .sample").isVisible());
+  assert.equal(await preview.isVisible(), false);
+  await page.keyboard.up("Space");
+  assert.ok(await preview.isVisible());
+  await page.setViewportSize({ width: 1440, height: 900 });
   await button("Mobile").click();
   assert.equal(await preview.evaluate((el) => el.offsetWidth), 375);
   await button("Custom").click();
-  await page.getByRole("slider").fill("315");
+  await page.getByRole("slider", { name: "Custom width" }).fill("315");
   assert.equal(await preview.evaluate((el) => el.offsetWidth), 315);
   await button("Responsive").click();
-  await button("Overlay").click();
-  await page.getByRole("slider", { name: "Overlay opacity" }).fill("72");
-  assert.equal(
-    await page.locator(".overlay").evaluate((el) => getComputedStyle(el).opacity),
-    "0.72",
-  );
-  await button("Preview").click();
+  await state.choose("Loaded");
+  const loadedLabel = page.locator(".pane-title").first().getByText("Loaded", { exact: true });
+  const reference = await loadedLabel.boundingBox();
+  assert.ok(reference);
+  await button("Code").click();
   assert.equal(await page.locator(".sample").count(), 1);
+  assert.equal(await report.count(), 0);
+  assert.deepEqual(
+    await loadedLabel.boundingBox(),
+    reference,
+    "Loaded stays in place across views",
+  );
+  await state.choose("Loading");
   const animation = () =>
     preview.locator(".plot").evaluate((el) => getComputedStyle(el).animationName);
   await button("Playground settings").click();
-  const duration = picker(page, "Replay duration");
+  const duration = picker(page, "Demo duration");
   await duration.choose("1 second");
   assert.equal(await duration.value(), "1 second");
+  await button("Jump to Loaded").click();
+  assert.equal(await button("Jump to Loaded").locator("small").textContent(), "0.7s");
+  assert.equal(await page.locator(".timeline .clock").textContent(), "0.7 / 1.0s");
+  await button("Jump to Loading").click();
   await button("Reset").click();
   assert.equal(await duration.value(), "2.4 seconds");
-  await page.getByRole("combobox", { name: "Replay duration" }).click();
+  await page.getByRole("combobox", { name: "Demo duration" }).click();
   await page.getByRole("listbox").waitFor();
   await page.keyboard.press("Escape");
   await page.getByRole("listbox").waitFor({ state: "hidden" });
@@ -481,12 +778,15 @@ async function check(browser, url) {
   await page.emulateMedia({ reducedMotion: "reduce" });
   assert.equal(await animation(), "none");
   await button("Toggle Theme").click();
-  await button("Expand code").click();
-  const dialog = page.getByRole("dialog", { name: "Dashboard source" });
-  await dialog.locator(".shiki").waitFor();
-  assert.match(await dialog.locator(".file").textContent(), /function Dashboard/);
+  const source = page.locator(".source-panel");
+  await source.locator(".shiki").waitFor();
+  assert.equal(
+    await source.locator(".file").evaluate((el) => getComputedStyle(el).animationName),
+    "none",
+  );
+  assert.match(await source.locator(".file").textContent(), /function Dashboard/);
   assert.ok(
-    await dialog
+    await source
       .locator(".file .line")
       .first()
       .evaluate(
@@ -496,21 +796,41 @@ async function check(browser, url) {
       ),
     "Code clears the line numbers",
   );
-  await picker(page, "Source file", dialog).choose("shared.tsx");
-  assert.match(await dialog.locator(".file").textContent(), /export function fields/);
-  await dialog.getByRole("combobox", { name: "Source file" }).press("Enter");
-  await page.getByRole("listbox").waitFor();
-  await page.keyboard.press("Escape");
-  await page.getByRole("listbox").waitFor({ state: "hidden" });
-  assert.ok(await dialog.isVisible());
-  await page.keyboard.press("Escape");
-  await dialog.waitFor({ state: "hidden" });
+  assert.equal(await state.value(), "Loading");
+  const iconLeft = (name) =>
+    button(name)
+      .locator("svg")
+      .evaluate((icon) => icon.getBoundingClientRect().left);
+  const playLeft = await iconLeft("Play demo");
+  assert.equal(await button("Play demo").textContent(), "");
+  await button("Play demo").click();
+  assert.equal(await iconLeft("Pause"), playLeft);
+  await button("Pause").click();
+  // Keep fractional frame positions while retaining 10 ms keyboard increments.
+  await timeline.fill("808.25");
+  assert.ok(Math.abs(Number(await timeline.inputValue()) - 808.25) < 0.01);
+  await timeline.press("ArrowRight");
+  assert.ok(Math.abs(Number(await timeline.inputValue()) - 818.25) < 0.01);
+  assert.equal(await state.value(), "Partial");
+  assert.equal(await iconLeft("Resume"), playLeft);
+  await timeline.fill("1600");
+  assert.equal(await state.value(), "Loaded");
+  assert.equal(await iconLeft("Resume"), playLeft);
+  await button("Resume").click();
+  assert.equal(await iconLeft("Replay"), playLeft);
+  assert.equal(await timeline.inputValue(), "2400");
+  assert.equal(await state.value(), "Loaded");
   await button("Replay").click();
-  await page.waitForFunction(
-    () =>
-      document.querySelector('[aria-label="Loading state"] [data-slot="select-value"]')
-        .textContent === "Loaded",
-  );
+  await button("Pause").waitFor();
+  assert.equal(await state.value(), "Loading");
+  await button("Jump to Loaded").click();
+  assert.ok(await button("Replay").isVisible());
+  await state.choose("Error");
+  await button("Try again").click();
+  await button("Pause").waitFor();
+  await page.locator('#nd-sidebar a[href="/playground/storefront"]').click();
+  await button("Play demo").waitFor();
+  assert.equal(await state.value(), "Loading");
   await page.keyboard.press("/");
   await page.waitForSelector('input[aria-label="Search examples"]:focus');
   await page.getByLabel("Search examples").fill("RTL");
@@ -528,7 +848,10 @@ async function check(browser, url) {
   await page.getByLabel("Search examples").clear();
   assert.equal(await gallery.locator(".gallery-item").count(), cases.length);
   const category = picker(page, "Gallery category");
-  const galleryState = picker(page, "Gallery state");
+  const skeletons = page.getByRole("switch", { name: "Show skeletons" });
+  assert.equal(await skeletons.isChecked(), false);
+  assert.equal(await gallery.locator('.sample[aria-busy="false"]').count(), cases.length);
+  await skeletons.click();
   await category.choose("shadcn/ui");
   assert.equal(await gallery.locator(".gallery-item").count(), 8);
   const gap = () =>
@@ -536,7 +859,7 @@ async function check(browser, url) {
       .locator('[class~="bone:ms-1"]')
       .evaluate((el) => getComputedStyle(el, "::before").marginInlineStart);
   assert.equal(await gap(), "4px");
-  const chart = gallery.getByRole("img", { name: "Loading revenue chart" });
+  const chart = gallery.locator('[aria-label="Loading revenue chart"]');
   assert.equal(await chart.locator('[data-bone="block"]').count(), 12);
   assert.equal(
     await chart
@@ -550,26 +873,57 @@ async function check(browser, url) {
     await thumbnail.evaluate((el) => el.offsetHeight === el.offsetWidth && el.offsetWidth > 0),
     true,
   );
-  await galleryState.choose("Loaded");
+  await skeletons.click();
   assert.equal(await gap(), "0px");
   assert.equal(await gallery.locator('.sample[aria-busy="false"]').count(), 8);
   await gallery.getByRole("link", { name: "Team members" }).click();
   await page.getByRole("heading", { name: "Team members" }).waitFor();
+  const nav = page.getByRole("navigation", { name: "Browse examples" });
+  assert.match(await nav.textContent(), /1 \/ 8/);
+  await nav.getByRole("link", { name: "Previous example" }).click();
+  await page.waitForFunction(() =>
+    document.querySelector(".example-nav")?.textContent.includes("8 / 8"),
+  );
+  assert.equal(
+    await nav.getByRole("link", { name: "Next example" }).getAttribute("href"),
+    "/playground/team-members",
+  );
+  await page.goBack();
+  await page.getByRole("heading", { name: "Team members" }).waitFor();
+  await button("Compare").click();
+  const selected = await background(selectedDevice);
+  assert.notEqual(selected, await background(button("Code")));
+  assert.equal(await background(button("Compare")), selected);
+  await button("Code").click();
+  assert.equal(await background(button("Code")), selected);
+  assert.equal(await background(button("Component")), selected);
   assert.match(await page.locator(".file code").textContent(), /function TeamMembers/);
+  await button("Setup").click();
+  assert.equal(await background(button("Setup")), selected);
+  assert.notEqual(await background(button("Component")), selected);
+  const setup = await page.locator(".file code").textContent();
+  assert.match(setup, /<TeamMembers members=\{members.data\} access=\{access.data\}/);
+  assert.equal(
+    await page.getByRole("link", { name: "Set up TanStack Query" }).getAttribute("href"),
+    "/examples#use-tanstack-query",
+  );
   await page.goBack();
   await gallery.waitFor();
   assert.equal(await category.value(), "shadcn/ui");
-  assert.equal(await galleryState.value(), "Loaded");
+  assert.equal(await skeletons.isChecked(), false);
   await page.setViewportSize({ width: 320, height: 760 });
   await category.choose("All categories");
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
   await button("Open Sidebar").click();
-  const integration = picker(page, "Filter by integration");
-  await integration.choose("Configured");
-  assert.equal(await integration.value(), "Configured");
-  await integration.choose("All integrations");
+  const sidebar = page.locator("#nd-sidebar-mobile");
+  const search = sidebar.getByLabel("Search examples");
+  await search.fill("no matching example");
+  await sidebar.getByRole("button", { name: "Clear search" }).click();
+  assert.equal(await search.inputValue(), "");
+  assert.equal(await sidebar.locator('a[href^="/playground/"]').count(), cases.length + 1);
   await page.getByRole("link", { name: "Documentation", exact: true }).click();
   await page.waitForURL(new URL("/", url).href);
+  await checkInlineLink(page.locator(".prose p a").first());
   const code = page.locator(".comparison-grid figure .fd-scroll-container");
   await checkCodeScroll(code);
   await page.setViewportSize({ width: 2048, height: 900 });
@@ -595,7 +949,7 @@ async function check(browser, url) {
   assert.equal(await linkTop(), docsLinkTop, "The link below search stays put across routes");
   const galleryPalette = await examplePalette(
     page,
-    button("Delivery details"),
+    gallery.locator("button").filter({ hasText: "Delivery details" }),
     gallery.locator(".example-card").first(),
   );
   assert.deepEqual(galleryPalette, docsPalette, "Examples share card and action colors");
@@ -617,6 +971,8 @@ try {
   for (const engine of [chromium, firefox, webkit]) {
     const browser = await engine.launch();
     try {
+      await checkQueryDemo(browser, site.url);
+      await checkGalleryLoad(browser, site.url);
       await check(browser, site.url);
     } finally {
       await browser.close();

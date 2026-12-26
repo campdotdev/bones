@@ -1,54 +1,44 @@
 import { useId, useState } from "react";
-import { ArrowUpRight, CalendarDays } from "lucide-react";
+import { ArrowUpRightIcon, CalendarIcon } from "hairline-icons";
 import { Select } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
-import { fields, Identity, people, type Props } from "./shared";
+import { Identity, type Person } from "./shared";
 
 const periods = [
-  {
-    label: "Last 7 days",
-    revenue: "$24,780",
-    orders: "1,429",
-    growth: ["12.4%", "8.2%"],
-    ticks: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-    points: [
-      22, 33, 30, 42, 37, 45, 53, 47, 52, 45, 37, 40, 58, 65, 61, 69, 74, 66, 60, 62, 77, 89, 81,
-      85, 94,
-    ],
-  },
-  {
-    label: "Last 30 days",
-    revenue: "$92,658",
-    orders: "5,074",
-    growth: ["9.8%", "5.1%"],
-    ticks: ["1", "6", "11", "16", "21", "26", "30"],
-    points: [
-      40, 45, 48, 36, 30, 37, 51, 46, 55, 64, 60, 53, 66, 69, 65, 72, 68, 84, 94, 78, 83, 80, 76,
-      89, 86,
-    ],
-  },
+  { label: "Last 7 days", ticks: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] },
+  { label: "Last 30 days", ticks: ["1", "6", "11", "16", "21", "26", "30"] },
 ];
 
-function RevenueChart({ period, ready }: { period: (typeof periods)[number]; ready: boolean }) {
+function RevenueChart({
+  period,
+  points,
+  growth,
+  ...marker
+}: {
+  period: (typeof periods)[number];
+  points?: number[];
+  growth?: string;
+  "data-field"?: string;
+}) {
   const fillId = useId();
-  const line = period.points
-    .map((value, i) => {
-      const x = (i * 420) / (period.points.length - 1);
+  const line = points
+    ?.map((value, i) => {
+      const x = (i * 420) / (points.length - 1);
       const y = 145 - value * 1.4;
       if (i === 0) return `M 0 ${y}`;
-      const mid = x - 210 / (period.points.length - 1);
-      return `C ${mid} ${145 - period.points[i - 1] * 1.4} ${mid} ${y} ${x} ${y}`;
+      const mid = x - 210 / (points.length - 1);
+      return `C ${mid} ${145 - points[i - 1] * 1.4} ${mid} ${y} ${x} ${y}`;
     })
     .join(" ");
   return (
     <div data-check="Revenue chart">
-      <div className="plot" data-bone="block">
-        {ready && (
+      <div className="plot" {...marker} data-bone="block">
+        {line && (
           <svg
             viewBox="0 0 420 150"
             preserveAspectRatio="none"
             role="img"
-            aria-label={`Revenue trend, up ${period.growth[0]} over the ${period.label.toLowerCase()}`}
+            aria-label={`Revenue trend${growth ? ", up " + growth : ""} over the ${period.label.toLowerCase()}`}
           >
             <defs>
               <linearGradient id={fillId} x1="0" x2="0" y1="0" y2="1">
@@ -79,11 +69,19 @@ function RevenueChart({ period, ready }: { period: (typeof periods)[number]; rea
   );
 }
 
-export function Dashboard({ state }: Props) {
-  const { partial, ready } = fields(state);
+export function Dashboard({
+  metrics,
+  history,
+  sales,
+}: {
+  metrics?: { revenue: string; orders: string; growth: string[] }[];
+  history?: number[][];
+  sales?: (Person & { email: string; amount: string })[];
+}) {
   const [index, setIndex] = useState(0);
-  const period = periods[index];
+  const period = metrics?.[index];
   const [all, setAll] = useState(false);
+  const rows = sales ?? Array.from<undefined>({ length: 4 });
   return (
     <Card className="dashboard example-card">
       <div className="between">
@@ -91,7 +89,7 @@ export function Dashboard({ state }: Props) {
         <Select
           className="date-range"
           label="Reporting period"
-          icon={<CalendarDays size={14} />}
+          icon={<CalendarIcon size={16} />}
           value={index}
           options={periods.map((_, i) => i)}
           format={(i) => periods[i].label}
@@ -103,13 +101,13 @@ export function Dashboard({ state }: Props) {
           <div key={label}>
             <div className="muted">{label}</div>
             <div className="metric">
-              <span data-bone-width={i ? "4.3ch" : "5.8ch"}>
-                {partial && (i ? period.orders : period.revenue)}
+              <span data-field="Metric" data-bone-width={i ? "4.3ch" : "5.8ch"}>
+                {i ? period?.orders : period?.revenue}
               </span>
-              <span className="growth" data-bone-width="6ch">
-                {partial && (
+              <span data-field="Growth" className="growth" data-bone-width="6ch">
+                {period && (
                   <>
-                    <ArrowUpRight size={13} />
+                    <ArrowUpRightIcon size={13} />
                     {period.growth[i]}
                   </>
                 )}
@@ -118,7 +116,12 @@ export function Dashboard({ state }: Props) {
           </div>
         ))}
       </div>
-      <RevenueChart period={period} ready={ready} />
+      <RevenueChart
+        data-field="Revenue chart"
+        period={periods[index]}
+        points={history?.[index]}
+        growth={period?.growth[0]}
+      />
       <div className="sales" data-check="Recent sales">
         <div className="between">
           <h3>Recent sales</h3>
@@ -126,14 +129,11 @@ export function Dashboard({ state }: Props) {
             {all ? "Show less" : "View all"}
           </button>
         </div>
-        {people.slice(0, all ? 4 : 3).map((person, i) => (
-          <div className="between sale" data-check={`Sale ${i + 1}`} key={person.id}>
-            <Identity
-              person={ready ? person : undefined}
-              detail={ready ? person.email : undefined}
-            />
-            <span className="amount" data-bone-width={i ? "6ch" : "7ch"}>
-              {ready && person.amount}
+        {rows.slice(0, all ? 4 : 3).map((person, i) => (
+          <div className="between sale" data-check={`Sale ${i + 1}`} key={person?.id ?? i}>
+            <Identity data-field="Customer" person={person} detail={person?.email} />
+            <span data-field="Amount" className="amount" data-bone-width={i ? "6ch" : "7ch"}>
+              {person?.amount}
             </span>
           </div>
         ))}

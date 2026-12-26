@@ -1,5 +1,11 @@
 import { useState } from "react";
-import { ArrowDownUp, Bookmark, Check, Heart, ShoppingBag } from "lucide-react";
+import {
+  ArrowUpDownIcon,
+  BookmarkIcon,
+  CheckIcon,
+  HeartIcon,
+  ShoppingBagIcon,
+} from "hairline-icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -12,43 +18,46 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { fields, Identity, people, Photo, Portrait, type Props } from "./shared";
+import { Identity, Photo, Portrait, type Person } from "./shared";
 
-const products = [
-  ["headphones", "Studio headphones", "$249"],
-  ["watch", "Classic watch", "$180"],
-  ["camera", "Digital camera", "$849"],
-  ["speaker", "Portable speaker", "$135"],
-];
+type Product = { id: string; title: string; price: string };
 
-export function Storefront({ state }: Props) {
-  const { ready, partial } = fields(state);
+export function Storefront({ featured, products }: { featured?: Product[]; products?: Product[] }) {
   const [cart, setCart] = useState<string[]>([]);
+  const rows = [
+    ...(featured ?? [undefined, undefined]),
+    ...(products ?? [undefined, undefined, undefined]),
+  ];
   return (
     <div className="stack">
       <div className="between">
         <h2>New arrivals</h2>
         <Badge variant="secondary">
-          <ShoppingBag /> Bag ({cart.length})
+          <ShoppingBagIcon size={16} /> Bag ({cart.length})
         </Badge>
       </div>
       <div className="products">
-        {products.map(([id, title, price], i) => {
-          const available = ready || (partial && i < 2);
+        {rows.map((product, i) => {
+          const id = product?.id;
           return (
-            <Card key={id} className="product" data-check={`Product ${i + 1}`}>
-              <Photo src={available ? id : undefined} alt={title} />
-              <h3 data-bone-width="13ch">{available && title}</h3>
-              <span data-bone-width="4ch">{available && price}</span>
+            <Card key={id ?? i} className="product" data-check={`Product ${i + 1}`}>
+              <Photo data-field="Product photo" src={id} alt={product?.title ?? ""} />
+              <h3 data-field="Product name" data-bone-width="13ch">
+                {product?.title}
+              </h3>
+              <span data-field="Price" data-bone-width="4ch">
+                {product?.price}
+              </span>
               <Button
                 size="sm"
                 variant="outline"
-                disabled={!available}
+                disabled={!id}
                 onClick={() =>
+                  id &&
                   setCart(cart.includes(id) ? cart.filter((item) => item !== id) : [...cart, id])
                 }
               >
-                {cart.includes(id) ? "Remove" : "Add to bag"}
+                {id && cart.includes(id) ? "Remove" : "Add to bag"}
               </Button>
             </Card>
           );
@@ -58,28 +67,27 @@ export function Storefront({ state }: Props) {
   );
 }
 
-export function Feed({ state }: Props) {
-  const { partial, ready } = fields(state);
+export function Feed({
+  post,
+}: {
+  post?: { author: Person; date: string; caption: string; photo?: string };
+}) {
   const [liked, setLiked] = useState(false);
   const [saved, setSaved] = useState(false);
   return (
     <Card className="example-card stack">
-      <Identity
-        person={partial ? people[0] : undefined}
-        detail={partial ? "Yesterday at 4:38 PM" : undefined}
-      />
-      <p data-bone-lines="2">
-        {partial &&
-          "Out of office for a few days. A quiet morning on the lake before the next leg of the trip."}
+      <Identity data-field="Author" person={post?.author} detail={post?.date} />
+      <p data-field="Caption" data-bone-lines="2">
+        {post?.caption}
       </p>
-      <Photo src={ready ? "lake" : undefined} alt="A boat on an alpine lake" />
+      <Photo data-field="Photo" src={post?.photo} alt="A boat on an alpine lake" />
       <div className="between" data-check="Post actions">
         <Button variant="ghost" size="sm" aria-pressed={liked} onClick={() => setLiked(!liked)}>
-          <Heart fill={liked ? "currentColor" : "none"} />
+          <HeartIcon size={16} variant={liked ? "solid" : "outline"} />
           {liked ? "Liked" : "Like"}
         </Button>
         <Button variant="ghost" size="sm" aria-pressed={saved} onClick={() => setSaved(!saved)}>
-          <Bookmark fill={saved ? "currentColor" : "none"} />
+          <BookmarkIcon size={16} variant={saved ? "solid" : "outline"} />
           {saved ? "Saved" : "Save"}
         </Button>
       </div>
@@ -87,11 +95,17 @@ export function Feed({ state }: Props) {
   );
 }
 
-const subjects = ["New project brief", "Flight itinerary", "Design review", "A few notes"];
-export function Inbox({ state }: Props) {
-  const { partial, ready } = fields(state);
+type Message = { id: number; sender: Person; subject: string; body: string };
+
+export function Inbox({ unread, earlier }: { unread?: Message[]; earlier?: Message[] }) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<number>();
+  const rows = [...(unread ?? [undefined, undefined]), ...(earlier ?? [undefined, undefined])];
+  const matches = rows.filter(
+    (message) =>
+      !message ||
+      (message.sender.name + " " + message.subject).toLowerCase().includes(query.toLowerCase()),
+  );
   return (
     <Card className="example-card stack">
       <h2>Inbox</h2>
@@ -102,92 +116,88 @@ export function Inbox({ state }: Props) {
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
-      {people.map((person, i) => {
-        const visible = ready || (partial && i < 2);
-        if (visible && !(person.name + subjects[i]).toLowerCase().includes(query.toLowerCase()))
-          return null;
-        return (
-          <div key={person.id} data-check={`Message ${i + 1}`}>
-            <div className="between">
-              <Identity
-                person={visible ? person : undefined}
-                detail={visible ? subjects[i] : undefined}
-              />
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={!visible}
-                aria-expanded={open === i}
-                onClick={() => setOpen(open === i ? undefined : i)}
-              >
-                {open === i ? "Close" : "Read"}
-              </Button>
-            </div>
-            {visible && open === i && (
-              <p className="mt-3">
-                {
-                  [
-                    "The team is ready to start on Monday. Will you join us?",
-                    "We land at noon and leave for the lake at two.",
-                    "Can we make the table headings easier to read?",
-                    "Thanks for sending your sketches over. I like the second one.",
-                  ][i]
-                }
-              </p>
-            )}
+      {matches.map((message, i) => (
+        <div key={message?.id ?? "row-" + i} data-check={`Message ${i + 1}`}>
+          <div className="between">
+            <Identity
+              data-field="Sender and subject"
+              person={message?.sender}
+              detail={message?.subject}
+            />
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={!message}
+              aria-expanded={!!message && open === message.id}
+              onClick={() => setOpen(open === message?.id ? undefined : message?.id)}
+            >
+              {message && open === message.id ? "Close" : "Read"}
+            </Button>
           </div>
-        );
-      })}
-      {ready &&
-        !people.some((p, i) =>
-          (p.name + subjects[i]).toLowerCase().includes(query.toLowerCase()),
-        ) && <p>No matching messages.</p>}
+          {message && open === message.id && <p className="mt-3">{message.body}</p>}
+        </div>
+      ))}
+      {matches.length === 0 && <p>No matching messages.</p>}
     </Card>
   );
 }
 
-export function Profile({ state }: Props) {
-  const { partial, ready } = fields(state);
+export function Profile({
+  user,
+  profile,
+}: {
+  user?: Person & { handle: string };
+  profile?: { cover: string; bio: string; posts: number; followers: number };
+}) {
   const [follow, setFollow] = useState(false);
   return (
     <Card className="example-card stack profile">
-      <Photo src={ready ? "mountains" : undefined} alt="Cabin by the water" />
+      <Photo data-field="Cover photo" src={profile?.cover} alt="Cabin by the water" />
       <div className="between">
-        <Portrait person={partial ? people[0] : undefined} />
-        <Button size="sm" disabled={!partial} onClick={() => setFollow(!follow)}>
+        <Portrait data-field="Avatar" person={user} />
+        <Button size="sm" disabled={!user} onClick={() => setFollow(!follow)}>
           {follow ? "Following" : "Follow"}
         </Button>
       </div>
       <div>
-        <h2>{partial && people[0].name}</h2>
-        <span className="muted">{partial && "@olivia"}</span>
+        <h2 data-field="Name">{user?.name}</h2>
+        <span data-field="Handle" className="muted">
+          {user?.handle}
+        </span>
       </div>
-      <p data-bone-lines="2" data-bone-reserve>
-        {ready &&
-          "Designer and photographer based in Lisbon. Keeping a field journal of quiet places."}
+      <p data-field="Biography" data-bone-lines="2" data-bone-reserve>
+        {profile?.bio}
       </p>
       <div className="row" data-check="Profile stats">
         <strong>
-          <span data-bone-width="3ch">{ready && "148"}</span> posts
+          <span data-field="Posts" data-bone-width="3ch">
+            {profile?.posts}
+          </span>{" "}
+          posts
         </strong>
         <strong>
-          <span data-bone-width="3ch">{ready && (follow ? "925" : "924")}</span> followers
+          <span data-field="Followers" data-bone-width="3ch">
+            {profile && profile.followers + (follow ? 1 : 0)}
+          </span>{" "}
+          followers
         </strong>
       </div>
     </Card>
   );
 }
 
-export function Settings({ state }: Props) {
-  const { partial, ready } = fields(state);
+export function Settings({
+  account,
+  settings,
+}: {
+  account?: Person & { workspace: string };
+  settings?: { name: string; email: string };
+}) {
   const [saved, setSaved] = useState(false);
   return (
     <Card className="example-card stack">
       <h2>Account settings</h2>
-      <Identity
-        person={partial ? people[1] : undefined}
-        detail={partial ? "Personal workspace" : undefined}
-      />
+      <Identity data-field="Account" person={account} detail={account?.workspace} />
       <form
         className="stack"
         onChange={() => setSaved(false)}
@@ -199,12 +209,12 @@ export function Settings({ state }: Props) {
         {["Display name", "Email address"].map((label, i) => (
           <label className="stack gap-2" key={label}>
             {label}
-            <div className="input-frame" data-bone="block">
-              {ready && (
+            <div data-field="Input" className="input-frame" data-bone="block">
+              {settings && (
                 <Input
                   type={i ? "email" : "text"}
                   required
-                  defaultValue={i ? people[1].email : people[1].name}
+                  defaultValue={i ? settings.email : settings.name}
                 />
               )}
             </div>
@@ -214,10 +224,10 @@ export function Settings({ state }: Props) {
           <input type="checkbox" defaultChecked />
           Weekly digest
         </label>
-        <Button disabled={!ready} data-check="Submit">
+        <Button disabled={!settings} data-check="Submit">
           {saved ? (
             <>
-              <Check />
+              <CheckIcon size={16} />
               Saved locally
             </>
           ) : (
@@ -229,35 +239,45 @@ export function Settings({ state }: Props) {
   );
 }
 
-export function Article({ state }: Props) {
-  const { partial, ready } = fields(state);
+export function Article({
+  headline,
+  article,
+}: {
+  headline?: { title: string; author: Person; date: string };
+  article?: { cover: string; intro: string; paragraph: string };
+}) {
   return (
     <article className="example-card story stack">
       <div className="muted">Field notes · No. 18</div>
-      <h2 data-bone-lines="2" data-check="Headline">
-        {partial && "A slower route through the Alps"}
+      <h2 data-field="Headline" data-bone-lines="2" data-check="Headline">
+        {headline?.title}
       </h2>
-      <Identity
-        person={partial ? people[2] : undefined}
-        detail={partial ? "May 19 · 4 min read" : undefined}
+      <Identity data-field="Author" person={headline?.author} detail={headline?.date} />
+      <Photo
+        data-field="Cover"
+        src={article?.cover}
+        alt="A timber cabin among pines on the lakeshore"
       />
-      <Photo src={ready ? "mountains" : undefined} alt="A mountain lake framed by trees" />
-      <p data-bone-lines="3">
-        {ready &&
-          "There’s a small wooden cabin where the trail meets the lake. We arrived just before sunrise, when the only sound was a pair of boots on the gravel."}
+      <p data-field="Introduction" data-bone-lines="3">
+        {article?.intro}
       </p>
-      <p data-bone-lines="3" data-check="Second paragraph">
-        {ready &&
-          "The longer route takes another hour. It follows the water around the bend, past a stand of pine trees and up to the ridge."}
+      <p data-field="Paragraph" data-bone-lines="3" data-check="Second paragraph">
+        {article?.paragraph}
       </p>
     </article>
   );
 }
 
-export function Orders({ state }: Props) {
-  const { partial, ready } = fields(state);
+export function Orders({
+  orders,
+  payments,
+}: {
+  orders?: { id: number; customer: string }[];
+  payments?: Record<number, { status: string; amount: string }>;
+}) {
   const [reverse, setReverse] = useState(false);
-  const rows = reverse ? [...people].reverse() : people;
+  const rows = orders ? [...orders] : Array.from<undefined>({ length: 4 });
+  if (reverse) rows.reverse();
   return (
     <Card className="example-card stack">
       <h2>Transactions</h2>
@@ -266,7 +286,7 @@ export function Orders({ state }: Props) {
           <TableRow>
             <TableHead aria-sort={reverse ? "descending" : "ascending"}>
               <button className="row" onClick={() => setReverse(!reverse)}>
-                Order <ArrowDownUp size={14} />
+                Order <ArrowUpDownIcon size={16} />
               </button>
             </TableHead>
             <TableHead>Customer</TableHead>
@@ -275,23 +295,27 @@ export function Orders({ state }: Props) {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {rows.map((person, i) => (
-            <TableRow key={person.id} data-check={`Order ${i + 1}`}>
+          {rows.map((order, i) => (
+            <TableRow key={order?.id ?? i} data-check={`Order ${i + 1}`}>
               <TableCell>
-                <span data-bone-width="6ch">
-                  {partial && "#" + (1024 + people.indexOf(person))}
+                <span data-field="Order number" data-bone-width="6ch">
+                  {order && "#" + order.id}
                 </span>
               </TableCell>
               <TableCell>
-                <span data-bone-width="12ch">{partial && person.name}</span>
+                <span data-field="Customer" data-bone-width="12ch">
+                  {order?.customer}
+                </span>
               </TableCell>
               <TableCell>
-                <Badge variant="secondary" data-bone-width="4ch">
-                  {ready && (person.id === "leo" ? "Pending" : "Paid")}
+                <Badge data-field="Status" variant="secondary" data-bone-width="4ch">
+                  {order && payments?.[order.id]?.status}
                 </Badge>
               </TableCell>
               <TableCell className="text-right">
-                <span data-bone-width="6ch">{ready && person.amount}</span>
+                <span data-field="Amount" data-bone-width="6ch">
+                  {order && payments?.[order.id]?.amount}
+                </span>
               </TableCell>
             </TableRow>
           ))}

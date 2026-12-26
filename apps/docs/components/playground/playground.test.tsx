@@ -1,9 +1,11 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, test, vi } from "vite-plus/test";
-import { Photo, Portrait, people } from "@/examples/shared";
+import { people } from "@/examples/data";
+import { Photo, Portrait } from "@/examples/shared";
 import { catalog, groups } from "@/lib/catalog";
-import { measure } from "@/lib/measure";
+import { readExample } from "@/lib/example-source";
 import { Sample } from "./preview";
+import { Timeline, defaultSteps } from "./timeline";
 
 afterEach(() => {
   cleanup();
@@ -61,8 +63,61 @@ test("every example has one stable link", () => {
   for (const group of groups) expect(catalog.some((item) => item.group === group)).toBe(true);
 });
 
+test("each loading state occupies a full interval before playback ends", () => {
+  let tick: FrameRequestCallback;
+  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
+    tick = callback;
+    return 1;
+  });
+  vi.stubGlobal("cancelAnimationFrame", () => {});
+  const onStep = vi.fn();
+  render(
+    <Timeline
+      steps={defaultSteps}
+      duration={2400}
+      initial={{ step: 0, state: "Loading" }}
+      autoplay
+      onStep={onStep}
+    />,
+  );
+  function frame(ms: number, state: string) {
+    act(() => tick(ms));
+    expect(screen.getByRole("button", { name: "Jump to " + state, pressed: true })).toBeDefined();
+    expect(onStep.mock.lastCall?.[0].state).toBe(state);
+  }
+  frame(0, "Loading");
+  frame(799, "Loading");
+  frame(800, "Partial");
+  frame(1599, "Partial");
+  frame(1600, "Loaded");
+  expect(screen.getByRole("button", { name: "Pause" })).toBeDefined();
+  frame(2400, "Loaded");
+  expect(screen.getByRole("button", { name: "Replay" })).toBeDefined();
+  expect(onStep).toHaveBeenCalledTimes(3);
+});
+
 for (const example of catalog) {
   describe(example.name, () => {
+    test("connects preview fields to distinct JSX ranges in the displayed source", () => {
+      controlImages();
+      const { component, fields } = readExample(example);
+      const { container } = render(<Sample example={example} state="Loading" retry={() => {}} />);
+      const names = Array.from(container.querySelectorAll("[data-field]"), (el) =>
+        el.getAttribute("data-field"),
+      );
+      expect(component).not.toMatch(/data-(?:check|field)=/);
+      expect(fields.length).toBeGreaterThan(0);
+      expect(new Set(names)).toEqual(new Set(fields.map((field) => field.name)));
+      expect(new Set(fields.map((field) => field.name)).size).toBe(fields.length);
+      let previous = 0;
+      for (const field of fields) {
+        expect(field.start).toBeGreaterThan(previous);
+        const lines = component.split("\n").slice(field.start - 1, field.end);
+        expect(lines[0]).toMatch(/<\w/);
+        expect(lines.at(-1)).toContain(">");
+        previous = field.end;
+      }
+    });
     test("streams values, retains populated content during refresh and clears busy on completion", async () => {
       const requests = controlImages();
       const decode = () =>
@@ -111,14 +166,15 @@ test("empty and error states have no active loaders and let the user retry", () 
 
 test("the chart and sales rows reuse their geometry across partial and loaded states", async () => {
   controlImages();
+  const dashboard = catalog.find((item) => item.id === "dashboard")!;
   const { container, rerender } = render(
-    <Sample example={catalog[0]} state="Partial" retry={() => {}} />,
+    <Sample example={dashboard} state="Partial" retry={() => {}} />,
   );
   const plot = container.querySelector(".plot")!;
   expect(plot.matches('[data-bone="block"]:empty')).toBe(true);
   expect(screen.getByText("$24,780")).toBeDefined();
   expect(container.querySelectorAll(".sale")).toHaveLength(3);
-  rerender(<Sample example={catalog[0]} state="Loaded" retry={() => {}} />);
+  rerender(<Sample example={dashboard} state="Loaded" retry={() => {}} />);
   expect(within(plot as HTMLElement).getByRole("img")).toBeDefined();
   fireEvent.click(screen.getByRole("combobox"));
   const month = await screen.findByRole("option", { name: "Last 30 days" });
@@ -127,24 +183,4 @@ test("the chart and sales rows reuse their geometry across partial and loaded st
   expect(screen.getByText("$92,658")).toBeDefined();
   fireEvent.click(screen.getByText("View all"));
   expect(container.querySelectorAll(".sale")).toHaveLength(4);
-});
-
-test("layout measurements discount pane offsets and identify moved and missing elements", () => {
-  function pane(left: number, top: number, height: number, label: string) {
-    const root = document.createElement("div");
-    root.getBoundingClientRect = () => new DOMRect(left, top, 400, height);
-    for (const name of ["Heading", label]) {
-      const field = document.createElement("div");
-      field.dataset.check = name;
-      field.getBoundingClientRect = () => new DOMRect(left + 10, top + height - 20, 100, 20);
-      root.append(field);
-    }
-    return root;
-  }
-  expect(measure(pane(600, 10, 80, "Before"), pane(10, 500, 100, "After"))).toEqual([
-    { label: "Example", delta: "height +20px" },
-    { label: "Heading", delta: "y +20px" },
-    { label: "Before", delta: "Removed" },
-    { label: "After", delta: "Added" },
-  ]);
 });
