@@ -1,5 +1,12 @@
 # bones-vanilla
 
+## 0.0.5
+
+### Patch Changes
+
+- Updated dependencies [[`fb4af53`](https://github.com/campdotdev/bones/commit/fb4af5362bdc50ffb457fdc8a10750cf38971689), [`fb4af53`](https://github.com/campdotdev/bones/commit/fb4af5362bdc50ffb457fdc8a10750cf38971689), [`fb4af53`](https://github.com/campdotdev/bones/commit/fb4af5362bdc50ffb457fdc8a10750cf38971689), [`fb4af53`](https://github.com/campdotdev/bones/commit/fb4af5362bdc50ffb457fdc8a10750cf38971689), [`fb4af53`](https://github.com/campdotdev/bones/commit/fb4af5362bdc50ffb457fdc8a10750cf38971689), [`cb53ffc`](https://github.com/campdotdev/bones/commit/cb53ffc81dc26e27a1399fe8be7c4bae9a669b48)]:
+  - @camp.dev/bones@0.6.0
+
 ## 0.0.4
 
 ### Patch Changes
