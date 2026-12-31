@@ -15,6 +15,14 @@ vp run verify
 
 Open `test-results/report.html` to filter by site or browser and expand rows with screenshots. The report embeds the images and works offline. The runner also saves `test-results/results.json` and failure screenshots. If a check fails, run `node report.mjs` to generate the report from the current results.
 
+### Read a CI report
+
+The [CI workflow](../.github/workflows/ci.yml) runs **Bones: Framework integrations** on pull requests and pushes to `main`. It installs this workspace from its own lockfile and builds the three framework sites once for all browsers.
+
+Download `bones-integration-results` from the workflow run within 14 days. Open `report.html` and filter by **Failed** to find the browser, scenario, viewport width and assertion. The artifact also includes `results.json` and any failure screenshots. If the job stops before it records a scenario, check the job log instead.
+
+### Try a site locally
+
 Rebuild after changing the stylesheet or site source. The build copies the docs’ [shadcn Card](../apps/docs/components/ui/card.tsx) and [Table](../apps/docs/components/ui/table.tsx) into an ignored directory and adjusts their utility import. The experiments use the same components for pending and loaded data.
 
 To try the sites manually, run `vp run start`. Use `LAB_PORT` to change the first of four consecutive loopback ports. On profile pages, append `?run=long`, `?run=rtl`, `?run=empty`, `?run=error` or `?run=fast` to change the response. The RTL tests also set the document direction. Manual requests normally take 1.5 seconds.
