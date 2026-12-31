@@ -1,0 +1,15 @@
+---
+import '../../../shared/react.css';
+import Member from '../Member.astro';
+import {Profile} from '../../../shared/Profile';
+const run=Astro.url.searchParams.get('run')??'normal';
+---
+<html lang="en">
+  <head><meta name="viewport" content="width=device-width,initial-scale=1"/></head>
+  <body><main>
+    <h1>Astro · Server island</h1>
+    <Member server:defer run={run}>
+      <Profile slot="fallback" busy />
+    </Member>
+  </main></body>
+</html>

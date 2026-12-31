@@ -188,3 +188,5 @@ vp test --run
 ```
 
 Open [the playground](packages/bones/sandbox/auto.html) to try first load, partial data, and refresh without a server.
+
+Run the [framework integration tests](experiments/README.md) to compare loading and loaded layouts in Chromium, Firefox and WebKit. CI runs the same sites on pull requests and pushes to `main`. Download `bones-integration-results` from the workflow run for screenshots and layout measurements.

@@ -1,0 +1,119 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: light dark;
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+  color: light-dark(#20283d, #edf1fa);
+  background: light-dark(#f0f3f8, #111522);
+  --surface: light-dark(white, #1b2032);
+  --line: light-dark(#dae0eb, #333d54);
+  --muted: light-dark(#535e79, #b2bcd3);
+  --accent: light-dark(#3858b7, #a7baff);
+}
+body {
+  margin: 0;
+}
+main {
+  max-width: 30rem;
+  margin: 5vh auto;
+  padding: 16px;
+}
+h1 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 16px;
+  color: var(--muted);
+}
+h2,
+p {
+  margin: 0;
+}
+[data-panel] {
+  background: var(--surface);
+  border-color: var(--line);
+  --bone-surface: var(--surface);
+  overflow-wrap: anywhere;
+}
+.panel {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  display: grid;
+  gap: 12px;
+}
+[data-field="avatar"] {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: var(--line);
+  color: var(--accent);
+  font-weight: bold;
+}
+[data-field="name"] {
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 650;
+  --bone-width: 10ch;
+}
+[data-field="bio"] {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 22px;
+  min-height: 44px;
+  --bone-width: 92%;
+}
+span[data-field="seats"] {
+  display: inline-block;
+  min-width: 3ch;
+  --bone-width: 3ch;
+  text-align: end;
+}
+footer,
+[data-slot="card-footer"] {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+button,
+a {
+  font: inherit;
+  color: var(--accent);
+  cursor: pointer;
+}
+button {
+  margin-top: 16px;
+  padding: 6px 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+[role="status"] {
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 12px;
+}
+[data-row] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 5ch;
+  gap: 8px;
+  padding-block: 8px;
+  border-bottom: 1px solid var(--line);
+}
+[data-row] span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-row] span:last-child {
+  text-align: end;
+  --bone-width: 3ch;
+}

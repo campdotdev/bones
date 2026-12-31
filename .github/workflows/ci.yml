@@ -93,6 +93,54 @@ jobs:
             packages/bones/tests/browser/__screenshots__/
             packages/bones/.vitest-attachments/
 
+  integrations:
+    name: "Bones: Framework integrations"
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: experiments
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up the experiments workspace
+        uses: voidzero-dev/setup-vp@v1.23.3
+        with:
+          working-directory: experiments
+          node-version: "26.5.0"
+          cache: true
+          run-install: false
+
+      - name: Install dependencies
+        run: vp install --frozen-lockfile
+
+      - name: Install Playwright browsers
+        run: vp exec playwright install --with-deps chromium firefox webkit
+
+      - name: Build Next.js, Astro and SvelteKit sites
+        run: vp run build
+
+      - name: Test loading states in all three browsers
+        run: vp run verify
+
+      - name: Generate a report from partial results
+        if: failure() && hashFiles('experiments/test-results/results.json') != ''
+        run: node report.mjs
+
+      - name: Upload integration report and measurements
+        if: ${{ !cancelled() && hashFiles('experiments/test-results/results.json') != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: bones-integration-results
+          path: |
+            experiments/test-results/report.html
+            experiments/test-results/results.json
+            experiments/test-results/*-failure.png
+          retention-days: 14
+
   # ── Vanilla demo ───────────────────────────────────────────
   vanilla-check:
     name: "Vanilla: Types"

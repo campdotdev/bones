@@ -1,0 +1,15 @@
+<div id="directory">
+  <section data-panel data-bones :aria-busy="pending" class="panel">
+    <strong>Team directory</strong>
+    <div v-for="(row,index) in rows" :key="row?.id ?? index" data-row>
+      <span data-field="name">{{row?.name}}</span>
+      <span data-field="seats">{{row?.seats}}</span>
+    </div>
+    <div role="status">{{message}}</div>
+    <footer data-bones :aria-busy="total == null">
+      <strong>Total seats</strong><span data-field="seats">{{total}}</span>
+    </footer>
+  </section>
+  <button @click="refresh">Refresh</button>
+</div>
+<script type="module" src="/list.js"></script>

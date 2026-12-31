@@ -1,0 +1,6 @@
+@import "tailwindcss" source(none);
+@import "@camp.dev/bones/tailwind";
+@import "./site.css";
+@source "./generated";
+@source "./Profile.jsx";
+@source "../next/app";

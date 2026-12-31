@@ -1,0 +1,35 @@
+{
+  "name": "bones-experiments",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node prepare.mjs && next build next && astro build --root astro && cd kit && vp build",
+    "start": "node run.mjs --serve",
+    "verify": "node run.mjs && node report.mjs"
+  },
+  "dependencies": {
+    "@astrojs/node": "11.2.3",
+    "@astrojs/react": "7.1.11",
+    "@camp.dev/bones": "link:../packages/bones",
+    "@sveltejs/adapter-node": "6.0.9",
+    "@sveltejs/kit": "3.7.1",
+    "@sveltejs/vite-plugin-svelte": "7.4.0",
+    "@tailwindcss/postcss": "4.3.5",
+    "@tanstack/react-query": "5.109.0",
+    "astro": "7.5.5",
+    "clsx": "^2.1.1",
+    "htmx.org": "2.0.11",
+    "next": "16.5.3",
+    "playwright": "1.66.1",
+    "pngjs": "7.0.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "svelte": "5.64.0",
+    "tailwind-merge": "^3.5.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "^6.0.2",
+    "vite-plus": "1.12.0",
+    "vue": "3.5.48"
+  },
+  "packageManager": "pnpm@10.33.0"
+}
