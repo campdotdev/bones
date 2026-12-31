@@ -266,6 +266,31 @@ async function checkGalleryLoad(browser, url) {
   await page.close();
 }
 
+async function checkColumnsDemo(browser, url) {
+  const page = await browser.newPage();
+  try {
+    await page.goto(new URL("/examples#keep-table-columns-in-place", url).href);
+    const demo = page.getByRole("group", { name: "Table columns" });
+    const fixed = demo.getByRole("table", { name: "Fixed columns" });
+    const seat = fixed.locator("tbody td").nth(1);
+    const position = () => seat.evaluate((el) => el.getBoundingClientRect().left);
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [320, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await demo.getByRole("button", { name: "Loading" }).click();
+      await demo.locator('table[aria-busy="true"]').first().waitFor();
+      assert.equal(await seat.evaluate((el) => getComputedStyle(el, "::before").content), '""');
+      const left = await position();
+      await demo.getByRole("button", { name: "Loaded" }).click();
+      await fixed.getByRole("cell", { name: "0", exact: true }).waitFor();
+      assert.ok(Math.abs((await position()) - left) <= 1, "The seats column stays in place");
+      assert.ok(await demo.evaluate((el) => el.scrollWidth <= el.clientWidth));
+    }
+  } finally {
+    await page.close();
+  }
+}
+
 async function checkQueryDemo(browser, url) {
   const page = await browser.newPage();
   let details = Promise.withResolvers();
@@ -971,6 +996,7 @@ try {
   for (const engine of [chromium, firefox, webkit]) {
     const browser = await engine.launch();
     try {
+      await checkColumnsDemo(browser, site.url);
       await checkQueryDemo(browser, site.url);
       await checkGalleryLoad(browser, site.url);
       await check(browser, site.url);

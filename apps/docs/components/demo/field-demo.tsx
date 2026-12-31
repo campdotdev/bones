@@ -1,6 +1,14 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import styles from "./field-demo.module.css";
 
 function Pair({
@@ -55,7 +63,46 @@ function Avatar({ loading }: { loading: boolean }) {
   );
 }
 
+function SeatsTable({ loading, fixed }: { loading: boolean; fixed: boolean }) {
+  const members = [
+    { name: "Ari Park", seats: 0 },
+    { name: "Lena Ortiz", seats: 8 },
+    { name: "Mina Rao", seats: 3 },
+  ];
+  return (
+    <Table
+      aria-label={fixed ? "Fixed columns" : "Automatic columns"}
+      className={fixed ? "table-fixed" : "table-auto"}
+      data-bones
+      aria-busy={loading}
+    >
+      <TableHeader>
+        <TableRow>
+          <TableHead>Member</TableHead>
+          <TableHead className={fixed ? "w-20" : undefined}>Seats</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {members.map(({ name, seats }) => (
+          <TableRow key={name}>
+            <TableCell data-bone="text" className="truncate">
+              {!loading && name}
+            </TableCell>
+            <TableCell data-bone="text">{!loading && seats}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+}
+
 const examples = {
+  columns: (loading: boolean) => (
+    <Pair labels={["Automatic widths", "Fixed widths"]}>
+      <SeatsTable loading={loading} fixed={false} />
+      <SeatsTable loading={loading} fixed />
+    </Pair>
+  ),
   reserve: (loading: boolean) => (
     <Pair labels={["Natural height", "Three lines reserved"]}>
       <Bio loading={loading} />

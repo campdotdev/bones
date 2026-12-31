@@ -27,6 +27,8 @@ For a plain HTML page, use a stylesheet link in the head.
 <link rel="stylesheet" href="https://unpkg.com/@camp.dev/bones/src/css/bones.css" />
 ```
 
+If a web component renders its fields inside a shadow root, include the stylesheet in the shadow root too. Put both loading attributes on an element inside that root. A document stylesheet cannot reach those fields. See the [web component example](https://github.com/campdotdev/bones/blob/main/experiments/static/shadow.js).
+
 ## Mark the loading region
 
 The card needs a name, a biography, and a join date. You already know the label "Joined", so you can show it while the other fields load.
@@ -75,6 +77,8 @@ card.setAttribute("aria-busy", "false");
 ```
 
 Each bar disappears as its field receives content. Clear the busy state even if the request fails or returns an empty value.
+
+If a user can switch profiles before a request finishes, cancel the previous request. Only the current request should fill the fields or clear `aria-busy`. The [plain JavaScript example](https://github.com/campdotdev/bones/blob/main/experiments/static/member.js) uses `AbortController` and checks `signal.aborted` in `finally`.
 
 ## Use the same markup in React
 

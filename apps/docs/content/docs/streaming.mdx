@@ -1,6 +1,6 @@
 ---
 title: Streaming
-description: Bones works with whatever streams your HTML.
+description: Send empty fields first, then fill them as the server returns data.
 ---
 
 A dashboard can show the heading "This week" while the server calculates deployment totals. The first part of the response includes the heading and an empty paragraph. A later part fills in the numbers.
@@ -11,13 +11,81 @@ Mark the section with `data-bones aria-busy="true"` in the initial HTML. Clear t
 
 ## With a framework
 
-In React and Next.js, the Suspense fallback is the component with `data-bones aria-busy="true"` and no data, and React's streaming renderer swaps the content in. See [Getting started](/getting-started).
+Render the same component twice. The fallback gets empty fields and a busy state. The resolved component gets the data and clears the busy state. Both use the same layout, including any [space reserved for text](/styling#reserve-space-for-a-group-of-fields).
 
-Astro server islands, Turbo Streams, and htmx each render a placeholder and replace it later. Put `data-bones aria-busy="true"` on the region and leave its fields empty.
+### Next.js
+
+Put the slow request inside the async child of a [Suspense boundary](/examples#use-suspense). If the page awaits the request before returning the boundary, there is nothing left for the fallback to show.
+
+In the [Next.js profile](https://github.com/campdotdev/bones/blob/main/experiments/next/app/page.jsx), the fallback renders `<Profile busy />`. The child renders the same card with the member, an empty result or an error. Only the fallback is busy.
+
+### Astro
+
+Put the empty card in the fallback slot of a deferred server island. The page can render immediately. Astro requests the island separately and replaces the fallback when the response arrives.
+
+```astro
+<Member server:defer>
+  <Profile slot="fallback" busy />
+</Member>
+```
+
+Fetch the member [inside the island](https://github.com/campdotdev/bones/blob/main/experiments/astro/src/Member.astro). Import Bones on the page so the fallback has its styles before the island loads. If the browser owns the request, [hydrate a React component](https://github.com/campdotdev/bones/blob/main/experiments/astro/src/pages/query.astro) and use its query state instead.
+
+### SvelteKit
+
+Return a promise from the [server load function](https://github.com/campdotdev/bones/blob/main/experiments/kit/src/routes/+page.server.js). This example resolves it to either `{ person }` or `{ error: true }`. Use the same snippet in both branches of the [page's await block](https://github.com/campdotdev/bones/blob/main/experiments/kit/src/routes/+page.svelte).
+
+```svelte
+{#await data.result}
+  {@render profile({ busy: true })}
+{:then result}
+  {@render profile(result)}
+{/await}
+```
+
+## Replace a fragment with htmx
+
+Keep the trigger outside the region it replaces. In the [htmx example](https://github.com/campdotdev/bones/blob/main/experiments/static/htmx.js), the first request starts on page load. Clicking **Refresh** marks the current card busy again, so populated fields stay visible.
+
+```html
+<section id="member" data-bones aria-busy="true">
+  <h2></h2>
+  <p></p>
+  <div role="status"></div>
+</section>
+<button
+  id="refresh"
+  hx-get="/member"
+  hx-trigger="load, click"
+  hx-target="#member"
+  hx-swap="outerHTML"
+  hx-sync="this:replace"
+>
+  Refresh
+</button>
+```
+
+Return the whole section with the same `id` and `aria-busy="false"`. If the request fails before the swap, clear the busy state on the existing section and show an error. Look up the section each time because a successful swap replaces the element.
+
+```js
+const refresh = document.querySelector("#refresh");
+refresh.addEventListener("htmx:beforeRequest", () => {
+  document.querySelector("#member").ariaBusy = "true";
+});
+for (const event of ["htmx:responseError", "htmx:sendError", "htmx:timeout"]) {
+  refresh.addEventListener(event, () => {
+    const card = document.querySelector("#member");
+    card.ariaBusy = "false";
+    card.querySelector('[role="status"]').textContent = "Could not load member.";
+  });
+}
+```
 
 ## Without a framework
 
-Browsers render streamed HTML in order. To fill a region near the top of the page with content that arrives later, send the content inside a `<template>` and a one-line script moves it into place. That is the whole mechanism.
+Browsers render streamed HTML in order. To fill a region near the top of the page with content that arrives later, send the content inside a `<template>` and use a script to move it into place.
+
+Bones can draw bars with JavaScript disabled, but the swap script still needs to run. If users need the data without JavaScript, send the populated fields in the original HTML.
 
 **The shell.** The head, the body up to and including every slow region, and the swap function. Do not close `body` or `html`; both closing tags are optional, and later chunks parse inside the still-open body.
 

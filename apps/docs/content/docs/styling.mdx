@@ -36,6 +36,8 @@ Put `data-bone-reserve` on the card. Set a line count on each field that needs s
 
 Use `data-bone-reserve="false"` on a field that can shrink within a reserved region. A nested `data-bones` region controls its own reservations.
 
+Try your longest names and translated biographies at the narrowest width you support. In our [profile test](https://github.com/campdotdev/bones/tree/main/experiments) at 320px, reserving two lines for the name and four for the biography kept all three sample profiles the same height. The short profile took 70px more space. Reserve the extra lines when keeping the next control in place is worth that space.
+
 The biography fits on fewer lines when the card is wide. In the preview, a container query changes the count from three to two at `30rem`. The override applies to the bars and the loaded paragraph.
 
 ```css

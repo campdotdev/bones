@@ -49,6 +49,21 @@ function Stats({ views, likes, loading }) {
 
 Only the likes count gets a bar. Use `data-bone="off"` for intentionally empty fields or decorative spans that use their own pseudo-elements.
 
+If two requests can finish in either order, give each its own busy state. In this Vue directory, the total can stay busy after the list finishes. The nested `data-bones` keeps the parent from drawing a bar over an empty total when only the list is loading.
+
+```html
+<section data-bones :aria-busy="membersPending">
+  <ul>
+    <li v-for="(member, index) in rows" :key="member?.id ?? index">
+      <span>{{ member?.name }}</span>
+    </li>
+  </ul>
+  <footer data-bones :aria-busy="totalPending">Total seats <span>{{ total }}</span></footer>
+</section>
+```
+
+Start with [empty rows](#render-a-list) and clear each busy state on success or failure. See the [Vue requests](https://github.com/campdotdev/bones/blob/main/experiments/static/list.js).
+
 ## Use shadcn/ui components
 
 An account card can show the user's name while it waits for a job title. The name and title share one loading state.
@@ -80,11 +95,41 @@ function AccountTitle(props) {
 }
 ```
 
-- **Tables.** Add `data-bone="text"` to cells waiting for a value. Leave empty action cells unmarked.
 - **Badges.** An empty `span` gets a bar automatically. If you use `render={<a href="/account" />}` to render a link, add `data-bone="text"` to `Badge`. If the badge contains an icon, wrap the changing label in a `span`.
 - **Avatars.** Put `data-bone="block"` on a sized `AvatarFallback` to fill the circle while you wait for initials.
 
 Open [Team members](/playground/team-members) in the playground. Select **Names** to see names and job titles, then **Avatars** to add portraits while access levels load.
+
+## Keep table columns in place
+
+Select **Loaded** and watch the **Seats** heading. In the first table, the browser sizes each column from its contents. When names replace the bars, the heading moves sideways even though the rows stay the same height.
+
+<FieldDemo example="columns" title="Table columns" />
+
+Give the table a width and use `table-fixed`. Set a width on the Seats header in the first row and let the name column take the remaining space. Mark each waiting cell with `data-bone="text"`. Leave intentionally empty cells unmarked.
+
+```jsx
+<Table className="w-full table-fixed" data-bones aria-busy={loading}>
+  <TableHeader>
+    <TableRow>
+      <TableHead>Member</TableHead>
+      <TableHead className="w-20">Seats</TableHead>
+    </TableRow>
+  </TableHeader>
+  <TableBody>
+    {rows.map((member, index) => (
+      <TableRow key={member?.id ?? index}>
+        <TableCell className="truncate" data-bone="text">
+          {member?.name}
+        </TableCell>
+        <TableCell data-bone="text">{member?.seats}</TableCell>
+      </TableRow>
+    ))}
+  </TableBody>
+</Table>
+```
+
+If the column still moves, inspect the rendered `table`. Its computed `table-layout` should be `fixed`. Check that your components forward `className` and that Tailwind scans the file containing these utilities.
 
 ## Render a list
 
@@ -96,7 +141,7 @@ Create the rows only while the user list is missing. An empty response is a vali
 
 ```jsx
 function Users({ users, loading }) {
-  const rows = users ?? Array.from({ length: 4 });
+  const rows = users ?? (loading ? Array.from({ length: 4 }) : []);
   return (
     <ul data-bones aria-busy={loading}>
       {rows.map((user, i) => (
@@ -109,7 +154,9 @@ function Users({ users, loading }) {
 }
 ```
 
-Give a row its own `data-bones` attribute only if it loads independently.
+Use the page size or a known count when you can. Bones can fill an empty field, but it can't predict how many rows the server will return. In our [directory test](https://github.com/campdotdev/bones/tree/main/experiments), three placeholder rows followed by five results pushed the content below them down by 110px. One result moved it up by the same amount.
+
+If that movement would displace a control, give the list a minimum height for a full page. Short pages will leave some blank space. Give a row its own `data-bones` attribute only if it loads independently.
 
 ## Use TanStack Query
 
@@ -120,6 +167,10 @@ This card fetches the project and its details in parallel. Each field fills in a
 In [Project overview](/playground/project-overview), open **Code → Setup** to see the two `useQuery` calls that power this card. The playground simulates the responses so you can pause between them.
 
 Pass each query's `data` to the component and set `aria-busy` to `project.isFetching || details.isFetching`. Bones draws bars only in empty fields. If a request fails before any data arrives, use `isLoadingError` to show an error message.
+
+When the server already has part of the data, pass it through the query cache. In the [Next.js directory](https://github.com/campdotdev/bones/tree/main/experiments/next/app/team), the server fetches the total and passes the dehydrated cache to `HydrationBoundary`. The client uses the same query key and a one-minute `staleTime`. The total appears in the first HTML and stays visible while the browser fetches the rows.
+
+Use `query.data ?? emptyRows` to keep cached rows visible during a refresh. If the refresh fails, keep the rows and show the error beside them. Use `??` for numeric values too, so a count of zero stays visible.
 
 To try this in your app, install `@tanstack/react-query` and wrap the component tree in a provider once. Keep the same client across renders so the cache survives.
 
@@ -166,7 +217,7 @@ export default function Page() {
 }
 ```
 
-Render `<Users loading />` on its own to preview the skeleton.
+Render `<Users loading />` on its own to preview the skeleton. See [Streaming](/streaming#with-a-framework) for Next.js, Astro and SvelteKit.
 
 ## Keep controls usable
 
