@@ -1,0 +1,13 @@
+---
+import '../../../shared/react.css';
+import Query from '../../../shared/Query';
+import {profileUrl} from '../../../shared/load';
+const run=Astro.url.searchParams.get('run')??'normal';
+---
+<html lang="en">
+  <head><meta name="viewport" content="width=device-width,initial-scale=1"/></head>
+  <body><main>
+    <h1>Astro · React island</h1>
+    <Query client:load url={profileUrl(process.env.LAB_ORIGIN,run)} />
+  </main></body>
+</html>

@@ -1,0 +1,4 @@
+.astro/
+.svelte-kit/
+kit/build/
+shared/generated/

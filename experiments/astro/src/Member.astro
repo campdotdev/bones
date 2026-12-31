@@ -1,0 +1,6 @@
+---
+import {Profile} from '../../shared/Profile';
+import {load,profileUrl} from '../../shared/load';
+const result=await load(profileUrl(process.env.LAB_ORIGIN,Astro.props.run)).then(person=>({person}),()=>({error:true}));
+---
+<Profile {...result}/>
